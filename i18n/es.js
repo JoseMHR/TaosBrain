@@ -67,6 +67,11 @@ TAOS.traduccion('es', {
     'trad.traduciendo': 'Traduciendo…',
     'trad.hecha': 'Traducción automática del navegador (en tu equipo). Puede contener errores.',
     'trad.original': 'Ver original en español',
-    'trad.error': 'No se pudo traducir automáticamente en este navegador.'
+    'trad.error': 'No se pudo traducir automáticamente en este navegador.',
+    'footer.copy': '© 2026 TaosBrain · Creado por José Manuel Heredia (Taos)',
+    'footer.portfolio': 'Web Personal & CV',
+    'footer.libros': 'Novelas: La Saga Lázaro',
+    'footer.motor': 'Motor JRPG: Taos Game Maker',
+    'footer.juego': 'Videojuego: Ecos de la Verdad'
   }
 });

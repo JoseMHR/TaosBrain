@@ -617,9 +617,26 @@
     app.innerHTML = html;
   }
 
+  function montarPieGlobal() {
+    var pie = el('footer', { class: 'pie-global' });
+    var urlSaga = LANG === 'es' ? 'https://josemhr.github.io/SagaLazaro/' : 'https://josemhr.github.io/SagaLazaro/?lang=en';
+    pie.innerHTML =
+      '<div class="pie-global-interior">' +
+        '<div class="pie-global-enlaces">' +
+          '<a href="https://josemhr.github.io/JoseMHR/" target="_blank" rel="noopener">💼 ' + esc(t('footer.portfolio')) + '</a>' +
+          '<a href="' + urlSaga + '" target="_blank" rel="noopener">📖 ' + esc(t('footer.libros')) + '</a>' +
+          '<a href="https://josemhr.github.io/TaosGameMaker/" target="_blank" rel="noopener">⚔️ ' + esc(t('footer.motor')) + '</a>' +
+          '<a href="https://play.google.com/store/apps/details?id=com.taosworld.ecosdelaverdad" target="_blank" rel="noopener">🎮 ' + esc(t('footer.juego')) + '</a>' +
+        '</div>' +
+        '<div class="pie-global-copy">' + esc(t('footer.copy')) + '</div>' +
+      '</div>';
+    document.body.appendChild(pie);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     montarFondo();
     if (document.body.dataset.tema) { paginaTema(document.body.dataset.tema); } else { paginaInicio(); }
+    montarPieGlobal();
   });
 
   window.TaosBrain = { area: area, tema: tema, t: t, idioma: LANG };

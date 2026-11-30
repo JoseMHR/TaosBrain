@@ -64,7 +64,12 @@ TAOS.traduccion('it', {
     'trad.traduciendo': "Traduzione in corso…",
     'trad.hecha': "Traduzione automatica del browser (sul tuo dispositivo). Può contenere errori.",
     'trad.original': "Vedi l'originale in spagnolo",
-    'trad.error': "Impossibile tradurre automaticamente in questo browser."
+    'trad.error': "Impossibile tradurre automaticamente in questo browser.",
+    'footer.copy': "© 2026 TaosBrain · Creato da José Manuel Heredia (Taos)",
+    'footer.portfolio': "Sito Personale & CV",
+    'footer.libros': "Romanzi: La Saga Lazzaro",
+    'footer.motor': "Motore JRPG: Taos Game Maker",
+    'footer.juego': "Gioco: Echoes of Truth"
   },
   areas: {
     'ia': { nombre: "Intelligenza Artificiale", corto: "IA", resumen: "LLM, agenti, modelli, context engineering e sviluppo con l'IA." },

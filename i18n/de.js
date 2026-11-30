@@ -64,7 +64,12 @@ TAOS.traduccion('de', {
     'trad.traduciendo': 'Wird übersetzt…',
     'trad.hecha': 'Automatische Übersetzung des Browsers (auf deinem Gerät). Kann Fehler enthalten.',
     'trad.original': 'Spanisches Original anzeigen',
-    'trad.error': 'Automatische Übersetzung ist in diesem Browser nicht möglich.'
+    'trad.error': 'Automatische Übersetzung ist in diesem Browser nicht möglich.',
+    'footer.copy': '© 2026 TaosBrain · Erstellt von José Manuel Heredia (Taos)',
+    'footer.portfolio': 'Persönliche Website & Lebenslauf',
+    'footer.libros': 'Romane: Die Lazarus-Saga',
+    'footer.motor': 'JRPG-Engine: Taos Game Maker',
+    'footer.juego': 'Spiel: Echoes of Truth'
   },
   areas: {
     'ia': { nombre: 'Künstliche Intelligenz', corto: 'KI', resumen: 'LLMs, Agenten, Modelle, Context Engineering und Entwicklung mit KI.' },
