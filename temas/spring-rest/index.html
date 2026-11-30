@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API REST con Spring MVC · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-rest">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>API REST con <span class="degradado">Spring MVC</span></h1>
+    <p class="lead">Mapear rutas HTTP a métodos Java, validar la entrada y devolver errores claros.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b><code>@RestController</code></b> es un bean cuyos métodos atienden peticiones HTTP. Las anotaciones <b><code>@GetMapping</code>, <code>@PostMapping</code>…</b> mapean ruta y verbo; los parámetros salen de la URL (<code>@PathVariable</code>, <code>@RequestParam</code>) o del cuerpo JSON (<code>@RequestBody</code>), y lo que devuelves se convierte a JSON.</p>
+      <p>Con <b>Bean Validation</b> (<code>@Valid</code>, <code>@NotNull</code>, <code>@Pattern</code>) la entrada se valida antes de tu código, y un <b><code>@RestControllerAdvice</code></b> traduce las excepciones a respuestas <b><code>ProblemDetail</code></b> (RFC 9457).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Flujo de una petición: el cliente envía POST /pedidos, el DispatcherServlet elige el controller, se valida el cuerpo, el controller llama al servicio y devuelve ResponseEntity 201; si hay una excepción, RestControllerAdvice devuelve un ProblemDetail">
+        <defs>
+          <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+          <marker id="fp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="50" width="110" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="65" y="76" font-weight="700">Cliente</text><text x="65" y="95" class="t2">POST /pedidos</text>
+          <rect x="160" y="50" width="135" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="227" y="76" font-weight="700">Dispatcher</text><text x="227" y="95" class="t2">Servlet: elige ruta</text>
+          <rect x="335" y="50" width="135" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="402" y="76" font-weight="700">Controller</text><text x="402" y="95" class="t2">JSON → DTO + @Valid</text>
+          <rect x="510" y="50" width="110" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="565" y="76" font-weight="700">Servicio</text><text x="565" y="95" class="t2">lógica</text>
+          <rect x="650" y="50" width="100" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="700" y="76" font-weight="700">Repositorio</text><text x="700" y="95" class="t2">BD</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2">
+          <line x1="122" y1="70" x2="157" y2="70" marker-end="url(#fr)"/>
+          <line x1="297" y1="70" x2="332" y2="70" marker-end="url(#fr)"/>
+          <line x1="472" y1="70" x2="507" y2="70" marker-end="url(#fr)"/>
+          <line x1="622" y1="70" x2="647" y2="70" marker-end="url(#fr)"/>
+        </g>
+        <!-- respuesta OK -->
+        <path d="M402,112 L402,140 L65,140 L65,114" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#fr)"/>
+        <text x="235" y="134" font-size="12" text-anchor="middle">ResponseEntity 201 + JSON</text>
+        <!-- error -->
+        <rect x="250" y="165" width="300" height="50" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="400" y="187" font-size="13" text-anchor="middle" font-weight="700">@RestControllerAdvice</text>
+        <text x="400" y="205" font-size="12" text-anchor="middle" class="t2">excepción → ProblemDetail (400, 404…)</text>
+        <line x1="402" y1="142" x2="402" y2="162" stroke="var(--peligro)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#fp)"/>
+        <path d="M248,190 L40,190 L40,114" fill="none" stroke="var(--peligro)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#fp)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="PedidoController.java"><code>package com.ejemplo.tienda.pedido;
+
+@RestController
+@RequestMapping("/pedidos")
+public class PedidoController {
+
+  private final PedidoService servicio;
+
+  public PedidoController(PedidoService servicio) {
+    this.servicio = servicio;
+  }
+
+  @GetMapping("/{id}")
+  public PedidoDto obtener(@PathVariable @Pattern(regexp = "^[A-Z0-9]{8}$") String id) {
+    return servicio.obtener(id);                       // 200 + JSON
+  }
+
+  @GetMapping
+  public List&lt;PedidoDto&gt; listar(@RequestParam(defaultValue = "0") int pagina,
+      @RequestParam(required = false) String estado) {
+    return servicio.listar(pagina, estado);
+  }
+
+  @PostMapping
+  public ResponseEntity&lt;PedidoDto&gt; crear(@Valid @RequestBody NuevoPedidoDto dto) {
+    PedidoDto creado = servicio.crear(dto);
+    return ResponseEntity.created(URI.create("/pedidos/" + creado.id())).body(creado);  // 201
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)               // 204
+  public void borrar(@PathVariable String id) {
+    servicio.borrar(id);
+  }
+}</code></pre>
+    <div class="rejilla dos" style="margin:0">
+      <pre data-archivo="NuevoPedidoDto.java"><code>public record NuevoPedidoDto(
+    @NotBlank @Pattern(regexp = "^C[0-9]{6}$") String clienteId,
+    @NotEmpty List&lt;@Valid LineaDto&gt; lineas,
+    @Email String emailAviso) {}
+
+public record LineaDto(
+    @NotBlank String sku,
+    @Positive int cantidad) {}</code></pre>
+      <pre data-archivo="ErroresApi.java"><code>@RestControllerAdvice
+public class ErroresApi {
+
+  @ExceptionHandler(PedidoNoEncontradoException.class)
+  public ProblemDetail noEncontrado(PedidoNoEncontradoException ex) {
+    ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+        HttpStatus.NOT_FOUND, ex.getMessage());
+    pd.setTitle("Pedido no encontrado");
+    return pd;   // application/problem+json
+  }
+}</code></pre>
+    </div>
+    <p class="tenue">Un <code>@Valid</code> que falla lanza <code>MethodArgumentNotValidException</code> (400); desde Spring Framework 6.1 las restricciones en <code>@PathVariable</code>/<code>@RequestParam</code> se validan solas (<code>HandlerMethodValidationException</code>). Con <code>spring.mvc.problemdetails.enabled=true</code> Boot ya devuelve <code>ProblemDetail</code> para los errores estándar de Spring MVC.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Olvidar <code>@Valid</code></b> en el <code>@RequestBody</code> o en DTOs anidados: las anotaciones de los campos se ignoran.</li>
+      <li><b>Exponer entidades JPA</b> como respuesta: filtra campos internos y provoca cargas perezosas. Devuelve DTOs (records).</li>
+      <li><b>Lógica de negocio en el controller</b>: debe solo traducir HTTP ↔ servicio.</li>
+      <li><b>Strings de entrada sin restringir</b>: un <code>@Pattern</code> estricto evita inyecciones en logs y cabeceras.</li>
+      <li><b>Devolver 200 con <code>{"error": …}</code></b>: usa el código HTTP correcto y un <code>ProblemDetail</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html">Spring Framework · Annotated Controllers</a><span>Mapeos, argumentos de métodos y valores de retorno</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html">Spring Framework · Error Responses</a><span>ProblemDetail, ErrorResponse y RFC 9457</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html">Spring Framework · Bean Validation</a><span>Integración de Jakarta Validation en Spring</span></li>
+      <li><a href="https://spring.io/guides/gs/rest-service">Spring Guide · Building a RESTful Web Service</a><span>Primer servicio REST paso a paso</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

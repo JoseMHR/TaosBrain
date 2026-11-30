@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings und semantische Suche · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="embeddings">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Embeddings und <span class="degradado">semantische</span> Suche</h1>
+    <p class="lead">Text in Vektoren verwandeln, um nach Bedeutung zu suchen statt nach exakten Wörtern.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p>Ein <b>Embedding</b> ist ein <b>Zahlenvektor</b> (hunderte oder tausende Dimensionen), den ein Modell aus einem Text erzeugt. Texte mit <b>ähnlicher Bedeutung</b> liegen in diesem Raum <b>nah beieinander</b>, auch wenn sie keine Wörter teilen: «meinen Einkauf zurückgeben» und «Rückgaberichtlinie».</p>
+      <p>Die Nähe misst man mit der <b>Kosinus-Ähnlichkeit</b> (1 = gleiche Richtung, 0 = nichts gemein). Ein <b>Vector Store</b> speichert die Vektoren mit ihrem Text und findet schnell die ähnlichsten zu einer Anfrage. Er ist die Grundlage der semantischen Suche und von <a href="../rag/">RAG</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 340" role="img" aria-label="2D-Ebene mit nach Bedeutung gruppierten Sätzen: Rückgaben, Versand und Konto. Eine Anfrage über ein kaputtes Produkt landet nahe der Rückgabe-Gruppe">
+        <line x1="30" y1="320" x2="740" y2="320" stroke="var(--borde)"/>
+        <line x1="30" y1="320" x2="30" y2="15" stroke="var(--borde)"/>
+        <!-- Grupo devoluciones -->
+        <ellipse cx="195" cy="108" rx="160" ry="58" fill="var(--acento)" fill-opacity=".08" stroke="var(--acento)" stroke-dasharray="5 4"/>
+        <text x="60" y="44" font-size="13" font-weight="700" fill="var(--acento)">Rückgaben</text>
+        <circle cx="140" cy="80" r="6" fill="var(--acento)"/><text x="152" y="84" font-size="12">Wie sende ich eine Bestellung zurück?</text>
+        <circle cx="160" cy="110" r="6" fill="var(--acento)"/><text x="172" y="114" font-size="12">Ich will meinen Einkauf zurückgeben</text>
+        <circle cx="140" cy="138" r="6" fill="var(--acento)"/><text x="152" y="142" font-size="12">Rückgaberichtlinie</text>
+        <!-- Grupo envíos -->
+        <ellipse cx="580" cy="100" rx="150" ry="55" fill="var(--acento-2)" fill-opacity=".08" stroke="var(--acento-2)" stroke-dasharray="5 4"/>
+        <text x="470" y="38" font-size="13" font-weight="700" fill="var(--acento-2)">Versand</text>
+        <circle cx="490" cy="72" r="6" fill="var(--acento-2)"/><text x="502" y="76" font-size="12">Wie lange dauert der Versand?</text>
+        <circle cx="510" cy="102" r="6" fill="var(--acento-2)"/><text x="522" y="106" font-size="12">Lieferfrist</text>
+        <circle cx="490" cy="130" r="6" fill="var(--acento-2)"/><text x="502" y="134" font-size="12">Mein Paket kommt nicht an</text>
+        <!-- Grupo cuenta -->
+        <ellipse cx="580" cy="258" rx="150" ry="50" fill="var(--ok)" fill-opacity=".08" stroke="var(--ok)" stroke-dasharray="5 4"/>
+        <text x="470" y="200" font-size="13" font-weight="700" fill="var(--ok)">Konto</text>
+        <circle cx="490" cy="232" r="6" fill="var(--ok)"/><text x="502" y="236" font-size="12">Mein Passwort ändern</text>
+        <circle cx="510" cy="260" r="6" fill="var(--ok)"/><text x="522" y="264" font-size="12">Ich kann mich nicht anmelden</text>
+        <circle cx="490" cy="288" r="6" fill="var(--ok)"/><text x="502" y="292" font-size="12">Passwort vergessen</text>
+        <!-- Consulta -->
+        <line x1="110" y1="230" x2="138" y2="146" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="70" y="190" font-size="12" font-weight="700" fill="var(--aviso)">0,89</text>
+        <line x1="116" y1="234" x2="482" y2="284" stroke="var(--peligro)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="300" y="275" font-size="12" font-weight="700" fill="var(--peligro)">0,14</text>
+        <polygon points="110,218 114,228 125,228 116,234 119,245 110,238 101,245 104,234 95,228 106,228" fill="var(--aviso)"/>
+        <text x="132" y="226" font-size="12" font-weight="700">Anfrage: «kam kaputt an, kann ich es zurückschicken?»</text>
+        <text x="740" y="336" text-anchor="end" font-size="11" class="t2">Echte Vektoren haben hunderte oder tausende Dimensionen; hier 2, damit man es sieht</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="busqueda.py"><code>import numpy as np
+
+def coseno(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+# embed() = Aufruf des Embedding-Modells deines Anbieters (IMMER dasselbe Modell)
+docs = ["Rückgaberichtlinie: 30 Tage", "Lieferfristen", "Passwort ändern"]
+indice = [(d, embed(d)) for d in docs]            # wird einmal berechnet und gespeichert
+
+q = embed("Kann ich ein kaputtes Produkt zurückschicken?")
+top = sorted(indice, key=lambda dv: coseno(q, dv[1]), reverse=True)[:2]
+print([d for d, _ in top])   # ['Rückgaberichtlinie: 30 Tage', ...]</code></pre>
+    <div class="nota consejo">Mit wenigen tausend Texten reicht ein Array im Speicher. Bei mehr nutze einen <b>Vector Store</b> (eine Erweiterung deiner Datenbank, wie pgvector in PostgreSQL, oder eine eigene Engine): speichert <code>Vektor + Text + Metadaten</code> und sucht ungefähre Nachbarn mit Indizes wie HNSW.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Modelle mischen</b>: Anfrage und Dokumente müssen mit demselben Modell vektorisiert werden. Wechselst du das Modell, indexiere alles neu.</li>
+      <li><b>Exakte Treffer erwarten</b>: die semantische Suche scheitert bei Codes, Referenzen oder Eigennamen. Kombiniere sie mit Keyword-Suche (<b>hybride</b> Suche, BM25).</li>
+      <li><b>Ein Vektor pro riesigem Dokument</b>: die Bedeutung verwässert. Zerlege in Fragmente mit je einem Thema.</li>
+      <li><b>Einen Ähnlichkeits-Schwellenwert kopieren</b>: die Werte hängen vom Modell ab. Kalibriere ihn mit Beispielen aus deinen Daten.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://developers.google.com/machine-learning/crash-course/embeddings">Google · ML Crash Course: Embeddings</a><span>Was ein Embedding ist und warum es nach Bedeutung gruppiert, mit visuellen Beispielen</span></li>
+      <li><a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a><span>Wie man Embeddings per API bekommt, Kosinus-Ähnlichkeit und Anwendungsfälle</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/embeddings">Google AI · Gemini embeddings</a><span>Task-Typen (Suche, Klassifikation) und Vektorgröße</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

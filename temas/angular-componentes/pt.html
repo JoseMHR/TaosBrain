@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Componentes standalone · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-componentes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Componentes <span class="degradado">standalone</span></h1>
+    <p class="lead">A peça básica do Angular: template, estilos, inputs e outputs.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>componente</b> é uma classe TypeScript com <code>@Component</code> que une um <b>template</b> HTML, uns <b>estilos</b> e um <b>seletor</b> (<code>&lt;app-producto&gt;</code>). No Angular moderno são <b>standalone</b> por defeito: importam diretamente o que usam, sem <code>NgModule</code>.</p>
+      <p>Recebem dados do pai com <b><code>input()</code></b>, avisam o pai com <b><code>output()</code></b> e usam o control flow <b><code>@if</code> / <code>@for</code> / <code>@switch</code></b> no template.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 600 270" role="img" aria-label="Árvore de componentes: o pai passa dados aos filhos através de inputs e os filhos emitem eventos ao pai através de outputs">
+        <rect x="200" y="15" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="300" y="40" text-anchor="middle">CatalogoComponent</text>
+        <text x="300" y="58" text-anchor="middle" class="t2" font-size="12">pai: tem o estado</text>
+        <rect x="30" y="190" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="130" y="215" text-anchor="middle">ProductoComponent</text>
+        <text x="130" y="233" text-anchor="middle" class="t2" font-size="12">filho (um por produto)</text>
+        <rect x="370" y="190" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="470" y="215" text-anchor="middle">CarritoResumen</text>
+        <text x="470" y="233" text-anchor="middle" class="t2" font-size="12">filho</text>
+        <!-- inputs: bajan -->
+        <line x1="240" y1="72" x2="110" y2="186" stroke="var(--ok)" stroke-width="2.5"/>
+        <polygon points="104,190 108,178 116,186" fill="var(--ok)"/>
+        <line x1="370" y1="72" x2="460" y2="186" stroke="var(--ok)" stroke-width="2.5"/>
+        <polygon points="466,190 452,184 462,177" fill="var(--ok)"/>
+        <text x="20" y="120" fill="var(--ok)">[producto]="p"</text>
+        <text x="20" y="138" class="t2" font-size="12">input(): dados descem</text>
+        <!-- outputs: suben -->
+        <line x1="160" y1="186" x2="270" y2="76" stroke="var(--aviso)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <polygon points="274,72 270,86 262,78" fill="var(--aviso)"/>
+        <text x="215" y="160" fill="var(--aviso)">(agregar)="sumar($event)"</text>
+        <text x="215" y="178" class="t2" font-size="12">output(): eventos sobem</text>
+        <text x="455" y="120" fill="var(--ok)">[total]="total()"</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="producto.component.ts"><code>import { Component, input, output, computed } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+@Component({
+  selector: 'app-producto',
+  imports: [CurrencyPipe],               // o que o template usa
+  templateUrl: './producto.component.html',
+  styleUrl: './producto.component.css',
+})
+export class ProductoComponent {
+  producto = input.required&lt;Producto&gt;();  // dado do pai (signal)
+  destacado = input(false);               // com valor por defeito
+  agregar = output&lt;Producto&gt;();           // evento para o pai
+
+  sinStock = computed(() =&gt; this.producto().stock === 0);
+
+  alPulsar() { this.agregar.emit(this.producto()); }
+}</code></pre>
+    <pre data-archivo="producto.component.html"><code>&lt;article [class.destacado]="destacado()"&gt;
+  &lt;h3&gt;{{ producto().nombre }}&lt;/h3&gt;
+  &lt;img [src]="producto().imagen" [alt]="producto().nombre"&gt;
+  &lt;p&gt;{{ producto().precio | currency:'EUR' }}&lt;/p&gt;
+
+  @if (sinStock()) {
+    &lt;span class="aviso"&gt;Esgotado&lt;/span&gt;
+  } @else {
+    &lt;button (click)="alPulsar()"&gt;Adicionar ao carrinho&lt;/button&gt;
+  }
+&lt;/article&gt;</code></pre>
+    <pre data-archivo="catalogo.component.html"><code>@for (p of productos(); track p.id) {
+  &lt;app-producto [producto]="p" (agregar)="carrito.sumar($event)" /&gt;
+} @empty {
+  &lt;p&gt;Não há produtos&lt;/p&gt;
+}
+
+@switch (estado()) {
+  @case ('cargando') { &lt;p&gt;A carregar…&lt;/p&gt; }
+  @case ('error')    { &lt;p&gt;Erro ao carregar&lt;/p&gt; }
+  @default           { &lt;p&gt;{{ productos().length }} produtos&lt;/p&gt; }
+}</code></pre>
+    <div class="tabla-scroll"><table>
+      <tr><th>Sintaxe</th><th>Para quê</th></tr>
+      <tr><td><code>{{ expr }}</code></td><td>Interpolar texto</td></tr>
+      <tr><td><code>[prop]="expr"</code></td><td>Binding de propriedade (dados → DOM / filho)</td></tr>
+      <tr><td><code>(evento)="metodo($event)"</code></td><td>Binding de evento (DOM / filho → classe)</td></tr>
+      <tr><td><code>constructor</code> · <code>ngOnInit</code> · <code>ngOnDestroy</code></td><td>Ciclo de vida básico: criar, inicializar (inputs já disponíveis), limpar. Também <code>afterNextRender</code> para tocar no DOM.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Esquecer os parêntesis ao ler um signal</b>: no template é <code>producto().nombre</code>, não <code>producto.nombre</code>.</li>
+      <li><b>Não importar o que o template usa</b>: pipes, outros componentes ou diretivas devem ir em <code>imports</code>.</li>
+      <li><b>Modificar um input a partir do filho</b>: <code>input()</code> é só de leitura; emita um <code>output</code> e deixe o pai mudar o estado (ou use <code>model()</code> para double binding).</li>
+      <li><b><code>@for</code> sem um <code>track</code> estável</b>: use um id (<code>track p.id</code>), não o objeto inteiro, para não recriar o DOM.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/components">angular.dev · Components</a><span>Anatomia de um componente, seletores, imports e estilos</span></li>
+      <li><a href="https://angular.dev/guide/components/inputs">angular.dev · Inputs</a><span>input(), input.required, transformações e model()</span></li>
+      <li><a href="https://angular.dev/guide/components/outputs">angular.dev · Outputs</a><span>output() e emissão de eventos para o pai</span></li>
+      <li><a href="https://angular.dev/guide/templates/control-flow">angular.dev · Control flow</a><span>@if, @for com track e @switch</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

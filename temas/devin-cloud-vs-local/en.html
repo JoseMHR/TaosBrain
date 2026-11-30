@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devin: Cloud vs Local · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .mapa { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.2rem 0; }
+    .mapa .lado { border-radius: 16px; padding: 1.1rem; border: 1px solid var(--borde); background: var(--panel); }
+    .mapa .lado h3 { margin: 0 0 .4rem; }
+    .mapa .lado.nube { border-top: 4px solid #4cc3ff; }
+    .mapa .lado.local { border-top: 4px solid #3ecf8e; }
+    .mapa .superficies { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
+    .mapa .puente { grid-column: 1 / -1; text-align: center; padding: .7rem; border: 1px dashed var(--borde); border-radius: 12px; color: var(--texto-2); }
+    .mapa .puente code { margin: 0 .2rem; }
+    @media (max-width: 700px) { .mapa { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="devin-cloud-vs-local">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Devin: <span class="degradado">Cloud vs Local</span></h1>
+    <p class="lead">What Devin is, what parts it has, where each one runs and how to choose between sending the work to the cloud or doing it on your machine.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Devin</b> is a <b>coding agent</b>: it gets a goal, makes a plan, uses tools (edit,
+        build, run tests) and corrects itself until the goal is met.</p>
+      <p>It is the same agent in <b>two places</b>: <b>Devin Cloud</b> works on its own virtual machine in the cloud,
+        asynchronously and in parallel; <b>Devin Local</b> works on your computer (terminal or IDE), with your files and your
+        network. With <code>/handoff</code> and <code>/pickup</code> you move the work from one to the other.</p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 280" role="img"
+        aria-label="Devin Cloud works on a virtual machine in the cloud; Devin Local works on your computer. With /handoff the work moves from local to the cloud, with /pickup from the cloud to local, and with Local Hands a cloud session uses your machine">
+        <defs>
+          <marker id="fl-dcl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="250" height="200" rx="14" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="2" />
+        <text x="145" y="52" text-anchor="middle" font-size="17" font-weight="700">Devin Cloud</text>
+        <text x="145" y="84" text-anchor="middle" class="t2" font-size="13">virtual machine in the cloud</text>
+        <text x="145" y="108" text-anchor="middle" class="t2" font-size="12">keeps going if you close your laptop</text>
+        <text x="145" y="132" text-anchor="middle" class="t2" font-size="13">several tasks in parallel</text>
+        <text x="145" y="156" text-anchor="middle" class="t2" font-size="13">delivers a PR</text>
+        <text x="145" y="200" text-anchor="middle" font-size="11">web · Slack · API · devin --cloud</text>
+  
+        <rect x="370" y="20" width="250" height="200" rx="14" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2" />
+        <text x="495" y="52" text-anchor="middle" font-size="17" font-weight="700">Devin Local</text>
+        <text x="495" y="84" text-anchor="middle" class="t2" font-size="11">your computer, your network, your VPN</text>
+        <text x="495" y="108" text-anchor="middle" class="t2" font-size="13">interactive: you approve</text>
+        <text x="495" y="132" text-anchor="middle" class="t2" font-size="13">uses your tools</text>
+        <text x="495" y="156" text-anchor="middle" class="t2" font-size="13">changes in your repo</text>
+        <text x="495" y="200" text-anchor="middle" font-size="11">Devin CLI · Devin Desktop</text>
+  
+        <text x="320" y="68" text-anchor="middle" font-size="12">/handoff</text>
+        <path d="M362 78 L278 78" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-dcl)" />
+        <text x="320" y="118" text-anchor="middle" font-size="12">/pickup</text>
+        <path d="M278 128 L362 128" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-dcl)" />
+        <text x="320" y="168" text-anchor="middle" font-size="12">Local Hands</text>
+        <path d="M278 178 L362 178" stroke="var(--acento)" stroke-width="2" stroke-dasharray="5 4" fill="none"
+          marker-end="url(#fl-dcl)" />
+  
+        <text x="320" y="258" text-anchor="middle" class="t2" font-size="12">Long, autonomous or parallel → Cloud ·
+          Interactive or needs your environment → Local</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <b>Devin</b> is the software engineering agent from <b>Cognition</b>. It is <b>the same agent with two places to work</b>:
+      <ul>
+        <li><b>Devin Cloud</b>: works on <b>its own virtual machine</b> (shell, browser, IDE). It keeps going if you close your laptop, you can launch several at once, and it delivers <b>PRs</b>.</li>
+        <li><b>Devin Local</b>: works <b>on your computer</b>, with your files, your VPN and your tools. You use it from the terminal (<b>Devin CLI</b>) or from the IDE (<b>Devin Desktop</b>, formerly Windsurf).</li>
+      </ul>
+      You move work from one to the other with <code>/handoff</code> and <code>/pickup</code>. Rule of thumb: <b>long, autonomous or parallel task → Cloud</b>; <b>interactive task or one that needs your environment → Local</b>.
+    </div>
+  </section>
+
+  <section id="que-es-devin">
+    <h2>What Devin is (and what it isn't)</h2>
+    <p>An <b>agent</b> is not autocomplete or a chat: it gets a goal, <b>plans</b>, uses <b>tools</b> (read and edit files, run commands, browse, call APIs) and <b>corrects itself</b> in a loop until the goal is met. The "brain" is a <b>language model</b> (LLM) that you choose; Devin provides the <b>harness</b>: tools, permissions, memory, rules, subagents.</p>
+    <div class="flujo">
+      <div class="paso"><b>Goal</b>"Add field X to endpoint Y with tests"</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Plan</b>Reads code, decides the steps</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Tools</b>edits, builds, runs tests</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Verify</b>does it pass? if not, fix it</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Deliver</b>diff, commit or PR</div>
+    </div>
+    <div class="nota hecho">On <b>June 2, 2026 Windsurf was renamed Devin Desktop</b>, and its local agent <b>Cascade</b> was replaced by <b>Devin Local</b> (rewritten in Rust, same harness as Devin CLI, up to 30% more token-efficient and with subagents). In Desktop 3.9.19 (Sep 8, 2026) Cascade was removed completely.</div>
+    <div class="nota empresa">If you use Devin from your IDE or your terminal, you are using <b>Devin Local</b>: the agent runs on
+      your computer, reads your working folder and follows your <code>AGENTS.md</code>, your skills and your hooks.</div>
+  </section>
+
+  <section id="mapa">
+    <h2>The map of parts</h2>
+    <div class="mapa">
+      <div class="lado nube">
+        <span class="etq tenue">Runs in Cognition's cloud</span>
+        <h3>Devin Cloud</h3>
+        <div class="superficies"><span class="chip">Web app.devin.ai</span><span class="chip">Slack / Teams</span><span class="chip">API</span><span class="chip">devin --cloud</span><span class="chip">Automations</span></div>
+        <p>Each session has <b>its own VM</b>: terminal, browser, IDE and the cloned repo. It works <b>asynchronously</b>; you review the result (usually a PR).</p>
+      </div>
+      <div class="lado local">
+        <span class="etq tenue">Runs on your computer</span>
+        <h3>Devin Local</h3>
+        <div class="superficies"><span class="chip">Devin CLI (terminal)</span><span class="chip">Devin Desktop (IDE)</span><span class="chip">Zed / JetBrains / Xcode via ACP</span></div>
+        <p>It uses <b>your files, your network, your VPN, your Maven</b>. It is <b>interactive</b>: it asks permission for sensitive actions and you steer it in real time.</p>
+      </div>
+      <div class="puente">Bridges: <code>/handoff</code> local &rarr; cloud · <code>/pickup</code> cloud &rarr; local · <b>Local Hands</b>: a cloud session uses your machine (with your approval) · <code>/ssh</code> into the VM</div>
+    </div>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">Cloud</span><h4>Ask Devin + DeepWiki</h4><p>Ask questions about an indexed repo and plan before writing code; DeepWiki generates documentation and diagrams of the repo.</p></div>
+      <div class="caja"><span class="etq">Cloud</span><h4>Devin Review</h4><p>Reviews PRs, finds bugs and, with Auto-Fix, responds to comments and CI failures.</p></div>
+      <div class="caja"><span class="etq">Cloud</span><h4>Managed Devins</h4><p>One Devin splits work across several Devins in parallel.</p></div>
+      <div class="caja"><span class="etq">Cloud</span><h4>Automations</h4><p>Scheduled or event-triggered sessions (e.g. daily error triage).</p></div>
+      <div class="caja"><span class="etq">Local</span><h4>Modes</h4><p><b>Normal</b> (does the work), <b>Plan</b> (explores and proposes without touching anything), <b>Ask</b> (only answers).</p></div>
+      <div class="caja"><span class="etq">Local</span><h4>Extensibility</h4><p><code>AGENTS.md</code>, <b>skills</b>, <b>hooks</b>, <b>MCP</b> (Jira, GitHub…), <b>subagents</b>, permissions and sandbox.</p></div>
+    </div>
+  </section>
+
+  <section id="comparativa">
+    <h2>Side-by-side comparison</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Aspect</th><th>Devin Cloud</th><th>Devin Local (CLI / Desktop)</th></tr></thead>
+      <tbody>
+        <tr><td>Where it runs</td><td>Its own VM in the cloud (Linux; macOS/Windows if your organization offers it)</td><td>Your computer</td></tr>
+        <tr><td>Access to your network / VPN / internal repos</td><td><span class="parcial">Only if configured</span> (blueprints, secrets, VPN, Outposts) or via Local Hands</td><td><span class="si">Yes</span>, whatever access you have</td></tr>
+        <tr><td>Keeps going if you close your laptop</td><td><span class="si">Yes</span></td><td><span class="no">No</span></td></tr>
+        <tr><td>Several tasks in parallel</td><td><span class="si">Yes</span>, each with its own VM</td><td><span class="parcial">Limited</span> (subagents, worktrees)</td></tr>
+        <tr><td>Browser / GUI / recordings</td><td><span class="si">Yes</span> (Computer Use, test videos)</td><td><span class="parcial">Doesn't control your screen</span></td></tr>
+        <tr><td>Interaction</td><td>Asynchronous: you give it the task and review</td><td>Synchronous: you talk and approve step by step</td></tr>
+        <tr><td>Setup</td><td>Configure the repo environment (blueprint) once</td><td>None: it uses what you already have installed</td></tr>
+        <tr><td>What you pay for (Enterprise, ACU)</td><td>Model tokens <b>+ compute, VM and infrastructure</b></td><td><b>Inference only</b>: tokens converted to ACUs</td></tr>
+        <tr><td>Model choice</td><td>Agent selector: Lite, Normal, Ultra, Fusion, SWE-2</td><td>Any model in the selector (<code>/model</code>), Fusion, Adaptive</td></tr>
+        <tr><td>Best for</td><td>Well-defined backlog, migrations, flaky tests, long tasks, reviewing PRs</td><td>Exploring code, debugging with your environment, tasks that need your judgment, anything that needs the VPN</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">According to the billing documentation: <i>"For local agents — Cascade, Devin CLI, Devin Local — ACUs are based on inference… For cloud agents… ACUs reflect a mix of tokens, compute, VMs, and other infrastructure costs."</i></div>
+  </section>
+
+  <section id="puentes">
+    <h2>Moving work from one side to the other</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Local → Cloud (/handoff)">
+        <p>When the task grows or you want it to keep going without you:</p>
+        <pre><code>/handoff fix the integration tests that fail in CI</code></pre>
+        <p>It is sent to a cloud session: <b>repo and current branch</b>, <b>conversation context</b> and <b>uncommitted changes</b>.</p>
+        <div class="nota aviso">Uncommitted changes <b>travel to the cloud</b>. If anything must not leave your machine, stash it first.</div>
+      </div>
+      <div class="tab" data-titulo="Cloud → Local (/pickup)">
+        <p>From a cloud session open in the CLI, <code>/pickup</code> (or <code>/handoff</code>) checks out the PR branch and opens a local session on it so you can take over.</p>
+        <pre><code>devin --cloud -r            # pick a recent session
+/pickup                     # bring the PR branch to your machine</code></pre>
+      </div>
+      <div class="tab" data-titulo="Cloud from the terminal">
+        <pre><code>devin --cloud                          # interactive cloud session
+devin --cloud -p "fix flaky CI tests"  # one prompt, prints the answer and exits
+devin --cloud -r                       # resume
+/repo  /platform  /model               # before the first message
+/ssh                                   # shell on the session's VM</code></pre>
+      </div>
+      <div class="tab" data-titulo="Local Hands">
+        <p>A <b>cloud</b> session can ask to <b>use your machine</b> (commands and files, not your screen) when it needs something only you have: VPN, a checkout with changes, local logs.</p>
+        <ol class="pasos">
+          <li>Devin shows the <i>Local machine access requested</i> card.</li>
+          <li>You approve in Devin Desktop or run <code>devin connect &lt;CODE&gt;</code>.</li>
+          <li>Every tool call asks for your permission (unless you turn on bypass).</li>
+        </ol>
+        <div class="nota hecho">In <b>enterprise</b> organizations Local Hands is <b>off by default</b>; an admin turns it on. Some actions (credentials, private keys, <code>sudo</code>, deletions, Git config) <b>always</b> ask for permission, even with bypass.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="coste">
+    <h2>How you pay</h2>
+    <div class="rejilla dos">
+      <div class="caja"><span class="etq">Individual / team plans</span><h4>Quota + extra at API prices</h4>
+        <ul><li><b>Free</b>: light quota, limited models.</li><li><b>Pro</b> $20/month · <b>Max</b> $200/month · <b>Teams</b> $80/month + $40/seat.</li><li>Daily and weekly quota shared between Cloud, CLI and Desktop.</li></ul></div>
+      <div class="caja destacada"><span class="etq">Enterprise</span>
+        <h4>ACU: Agent Compute Units</h4>
+        <ul><li>The ACU price is set by the contract.</li><li>What you consume depends mainly on the <b>model</b> and the <b>tokens</b>.</li><li>Cloud adds compute and VM: for the same task it usually costs more.</li></ul></div>
+    </div>
+    <div class="nota aviso"><b>Subagents</b>: exploration subagents use a cheap model (SWE-1.6 by default), but <i>general</i> subagents <b>inherit your model</b>. With an expensive model, each general subagent costs as much as another session.</div>
+    <div class="nota consejo">Check what you have spent with <code>/session-stats</code> (or <code>/stats</code>) in the CLI. Details on models and prices are in the <a href="../modelos-llm/index.html">LLM models</a> topic.</div>
+  </section>
+
+  <section id="cuando">
+    <h2>Which one do I use? Decision guide</h2>
+    <ol class="pasos">
+      <li><b>Does it need something that only exists on your machine or behind the VPN</b> (internal artifact repository, development
+        database, corporate Jira/Confluence)? &rarr; <b>Local</b> (or Cloud with Local Hands if enabled).</li>
+      <li><b>Is it exploratory, does it need decisions from you</b> or touch sensitive code? &rarr; <b>Local</b>, starting in <b>Plan</b> mode.</li>
+      <li><b>Is it well defined, with a clear success criterion</b> (green tests, CI passes), and would it take a person &lt; 3 h? &rarr; a good candidate for <b>Cloud</b>.</li>
+      <li><b>Do you want to run several at once</b> or have it keep going while you do something else? &rarr; <b>Cloud</b>.</li>
+      <li><b>Does it need a browser, screenshots or end-to-end testing of the app</b>? &rarr; <b>Cloud</b>.</li>
+    </ol>
+    <div class="nota inferencia">In companies with internal repos and dependencies behind the corporate network, it is common
+      for <b>Local to be the everyday mode</b> and for Cloud to be used only on repos the organization has connected and
+      configured (blueprint, secrets, GitHub access). Before using Cloud with company code, check what your organization
+      allows.</div>
+  </section>
+
+  <section id="chuleta">
+    <h2>Command cheat sheet</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>devin</code></td><td>Local session in the current directory</td></tr>
+        <tr><td><code>/model</code> · <code>/fusion</code></td><td>Choose a model or a Fusion pair</td></tr>
+        <tr><td><code>/plan</code> · <code>/normal</code> · <code>/ask &lt;question&gt;</code></td><td>Plan mode (read-only) · back to doing · one-off question without touching code</td></tr>
+        <tr><td><code>Shift+Tab</code> · <code>/mode</code></td><td>Permission mode (normal, accept-edits, smart, bypass)</td></tr>
+        <tr><td><code>/handoff [task]</code></td><td>Send the session to the cloud</td></tr>
+        <tr><td><code>devin --cloud</code></td><td>Open a cloud session from the terminal</td></tr>
+        <tr><td><code>/pickup</code></td><td>Bring a cloud session's PR branch to local</td></tr>
+        <tr><td><code>devin connect &lt;CODE&gt;</code></td><td>Lend your machine to a cloud session (Local Hands)</td></tr>
+        <tr><td><code>/session-stats</code></td><td>Tokens and cost per model for the session</td></tr>
+        <tr><td><code>/goal</code></td><td>Keep working until a goal is met</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">What is Devin Local?</p>
+      <ol>
+        <li>A version of Devin Cloud installed on a company server</li>
+        <li>The new name of Windsurf</li>
+        <li>The agent that runs on your machine, Cascade's successor, with the same harness as Devin CLI</li>
+      </ol>
+      <p class="explicacion">Windsurf became <b>Devin Desktop</b> (the IDE). <b>Devin Local</b> is the agent that runs inside Desktop and shares its harness with the CLI. Running on your own infrastructure would be <b>Devin Outposts</b>.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">You want Devin to migrate 30 tests while you are in a meeting. What do you use?</p>
+      <ol><li>Devin Local in Plan mode</li><li>Devin Cloud (or <code>/handoff</code> from local)</li><li>Neither: agents don't work unsupervised</li></ol>
+      <p class="explicacion">It is a long, autonomous and verifiable task: its natural place is Cloud, which keeps going even if you close your laptop.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">On an Enterprise plan, why does the same task usually cost more in Cloud?</p>
+      <ol><li>Because on top of tokens you pay for compute, VM and infrastructure</li><li>Because Cloud only supports expensive models</li><li>It doesn't cost more: the price is identical</li></ol>
+      <p class="explicacion">Locally, ACUs are inference only; in the cloud, the virtual machine and the platform are added.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">You are about to run <code>/handoff</code> and you have an uncommitted file with data that must not leave your machine. What happens?</p>
+      <ol><li>Nothing: the handoff only sends the conversation</li><li>It is sent along with the uncommitted changes: stash first</li><li>The handoff fails if there are uncommitted changes</li></ol>
+      <p class="explicacion">The documentation states that the in-progress diff travels to the cloud session.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/cli/cloud">Devin Cloud in the Devin CLI</a><span>Opening and resuming cloud sessions
+          from the terminal (accessed 2026-10-30).</span></li>
+      <li><a href="https://docs.devin.ai/cli/handoff">Hand off to cloud Devins</a><span>How /handoff and /pickup work
+          and what is sent to the cloud.</span></li>
+      <li><a href="https://docs.devin.ai/work-with-devin/local-hands">Local Hands for Devin Cloud
+          Sessions</a><span>Lending your machine to a cloud session, with approval.</span></li>
+      <li><a href="https://docs.devin.ai/desktop/devin-desktop-faq">Devin Desktop FAQ</a><span>The change from Windsurf to
+          Devin Desktop.</span></li>
+      <li><a href="https://docs.devin.ai/desktop/devin-local">Devin Local</a><span>The local agent that replaces
+          Cascade.</span></li>
+      <li><a href="https://docs.devin.ai/desktop/changelog">Devin Desktop changelog</a><span>Release notes (v3.9.19,
+          removal of Cascade).</span></li>
+      <li><a href="https://docs.devin.ai/essential-guidelines/when-to-use-devin">When to Use Devin</a><span>Which tasks
+          fit best with a cloud agent.</span></li>
+      <li><a href="https://docs.devin.ai/get-started/first-run">Your First Session</a><span>First steps with a Devin
+          session.</span></li>
+      <li><a href="https://docs.devin.ai/desktop/accounts/usage">Plans and Usage (ACU)</a><span>How ACUs are calculated
+          locally and in the cloud.</span></li>
+      <li><a href="https://docs.devin.ai/admin/billing/self-serve">Self-serve plans</a><span>Individual and team
+          plans.</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

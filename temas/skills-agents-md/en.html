@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Well-made skills and AGENTS.md · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .contexto { display: flex; height: 46px; border-radius: 12px; overflow: hidden; border: 1px solid var(--borde); margin: 1rem 0 .4rem; font-size: .78rem; }
+    .contexto div { display: grid; place-items: center; color: #fff; padding: 0 .4rem; text-align: center; }
+    .leyenda { font-size: .82rem; color: var(--texto-2); }
+  </style>
+</head>
+<body data-tema="skills-agents-md">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Skills and AGENTS.md <span class="degradado">done right</span></h1>
+    <p class="lead">Two ways to give an agent knowledge: what it <b>always</b> has in front of it (AGENTS.md) and what it loads <b>only when needed</b> (skills). When to use each, how Devin loads them and how to write them so they work.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>AGENTS.md</b> is a Markdown file in the repository with what an agent needs to know <b>at all times</b> (commands, conventions, limits); it is loaded at the start of every session. A <b>skill</b> is a folder with a <code>SKILL.md</code>: at startup the agent only sees its name and description, and reads the rest <b>only when the task calls for it</b>.</p>
+      <p>Both are open standards. The rule: keep AGENTS.md short, and put the details of each task in skills.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 700 270" role="img" aria-label="AGENTS.md goes into the agent's context in full at the start; for skills only their name and description go in, and the full SKILL.md is loaded only when the task calls for it.">
+        <defs>
+          <marker id="fl-skills-agents-md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="20" y="50" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="105" y="76" text-anchor="middle" font-size="14" font-weight="600">AGENTS.md</text>
+        <text x="105" y="94" text-anchor="middle" class="t2" font-size="12">loaded at the start</text>
+        <rect x="20" y="150" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="105" y="176" text-anchor="middle" font-size="14" font-weight="600">Skills</text>
+        <text x="105" y="194" text-anchor="middle" class="t2" font-size="12">folder + SKILL.md</text>
+        <rect x="250" y="30" width="200" height="200" rx="12" fill="none" stroke="var(--borde)" stroke-width="2"/>
+        <text x="350" y="54" text-anchor="middle" font-size="14" font-weight="600">Agent context</text>
+        <rect x="265" y="68" width="170" height="34" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="350" y="90" text-anchor="middle" font-size="13" font-weight="600">full AGENTS.md</text>
+        <rect x="265" y="112" width="170" height="34" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="1.5"/>
+        <text x="350" y="134" text-anchor="middle" font-size="13" font-weight="600">skill names</text>
+        <rect x="265" y="156" width="170" height="60" rx="10" fill="none" stroke="var(--borde)" stroke-dasharray="5 4"/>
+        <text x="350" y="191" text-anchor="middle" class="t2" font-size="13">your task and files</text>
+        <path d="M190 80 L263 84" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-skills-agents-md)"/>
+        <path d="M190 180 L263 132" stroke="var(--acento-2)" stroke-width="2" fill="none" marker-end="url(#fl-skills-agents-md)"/>
+        <rect x="510" y="95" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="595" y="121" text-anchor="middle" font-size="14" font-weight="600">Full SKILL.md</text>
+        <text x="595" y="139" text-anchor="middle" class="t2" font-size="12">only if the task needs it</text>
+        <path d="M508 125 L437 180" stroke="var(--acento)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#fl-skills-agents-md)"/>
+        <text x="350" y="256" text-anchor="middle" class="t2" font-size="12">Short AGENTS.md (it always takes up space); the details go in skills loaded on demand</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>AGENTS.md</b> = the "README for agents": it is loaded <b>at the start of every session</b> and always takes up context. It should be <b>short</b>: commands, non-obvious conventions, limits and pointers.</li>
+        <li><b>Skill</b> = a folder with a <code>SKILL.md</code> (frontmatter + instructions). At startup only its <b>name and description</b> are visible; the body comes in when the task calls for it (<i>progressive disclosure</i>).</li>
+        <li>Devin's recommendation: <i>"Rules and AGENTS should be kept as small as possible"</i>, and use a rule that <b>points to the skills</b> for each scenario.</li>
+        <li>A skill's <b>description</b> is its trigger: it must say what it does and <b>when to use it</b> (and when not to).</li>
+        <li>Both are open standards: AGENTS.md (Agentic AI Foundation, Linux Foundation) and Agent Skills (created by Anthropic). They work in Devin, Codex, Cursor, Claude Code…</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cual">
+    <h2>Where does each thing go?</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>I have…</th><th>It goes in</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Build/test commands, structure, limits ("never push")</td><td><b>AGENTS.md</b></td><td>Needed in almost every task</td></tr>
+        <tr><td>How to create a mapper, a usecase, a Flyway migration</td><td><b>Skill</b></td><td>Only needed for that particular task</td></tr>
+        <tr><td>Something that must hold every time, no exceptions</td><td><b>Hook</b> or test</td><td>Deterministic: it doesn't depend on the model obeying</td></tr>
+        <tr><td>Access to Jira, GitHub, Sonar</td><td><b>MCP</b></td><td>It is a tool, not an instruction</td></tr>
+        <tr><td>Long architecture documentation</td><td><b>Separate file</b> linked from AGENTS.md or the skill</td><td>Read only if needed</td></tr>
+        <tr><td>Personal preferences that aren't the team's</td><td><b>AGENTS.local.md</b> or <code>~/.config/devin/AGENTS.md</code></td><td>Keeps the repo clean</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Why it matters: context is finite</h3>
+    <div class="contexto">
+      <div style="flex:2;background:#2f5bff">system</div>
+      <div style="flex:3;background:#1aa3ff">AGENTS.md</div>
+      <div style="flex:1;background:#0b3dbf">skills (name only)</div>
+      <div style="flex:2;background:#4fd6ff;color:#05122b">MCP tools</div>
+      <div style="flex:6;background:var(--panel-2);color:var(--texto-2)">conversation, files, results…</div>
+    </div>
+    <p class="leyenda">Illustrative diagram: everything fixed you load at the start takes space and attention away from the real work, on every turn.</p>
+  </section>
+
+  <section id="carga">
+    <h2>How Devin loads them</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>File</th><th>When it is loaded</th></tr></thead>
+      <tbody>
+        <tr><td><code>~/.config/devin/AGENTS.md</code></td><td>Always, in every project (global rules)</td></tr>
+        <tr><td><code>AGENTS.md</code> at the workspace root</td><td>At the start of the session</td></tr>
+        <tr><td><code>AGENTS.md</code> in subfolders</td><td><b>On demand</b>, when the agent touches files in that folder</td></tr>
+        <tr><td><code>AGENTS.local.md</code></td><td>Alongside AGENTS.md (personal, outside git)</td></tr>
+        <tr><td><code>.devin/rules/*.md</code></td><td>Depending on their <code>trigger</code>: <code>always_on</code>, <code>glob</code>, <code>model_decision</code>, <code>manual</code></td></tr>
+        <tr><td>It also reads</td><td><code>CLAUDE.md</code>, <code>.windsurfrules</code>, <code>.cursor/rules</code> (compatibility)</td></tr>
+        <tr><td>Skills</td><td><code>.devin/skills/&lt;n&gt;/SKILL.md</code> (project) and <code>~/.config/devin/skills/</code> (global); invoked with <code>/name</code> or chosen by the model</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">You notice it in practice: if you work in a root folder with several repos inside, as soon as the agent opens files from one of them it automatically loads that repo's <code>AGENTS.md</code>. That is the on-demand mode for subfolders.</div>
+    <div class="nota aviso">There is a <b>size limit</b>. Devin injects up to <b>16 KiB</b> (16,384 bytes) per rules file: a 28 KB global <code>AGENTS.md</code> arrives <b>truncated</b>, and the agent simply doesn't see anything after the cut. Measure the size of your rules (<code>wc -c</code>).</div>
+  </section>
+
+  <section id="agents-md">
+    <h2>A good AGENTS.md</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4 class="si">Include</h4><ul>
+        <li>Exact commands (build, test, local startup) and the flags you really use.</li>
+        <li>What is <b>not obvious</b> about the repo: "the logic lives in the library, this is only wiring".</li>
+        <li>Limits: always / ask first / never.</li>
+        <li>Pointers: "to create an endpoint, use skill X"; "architecture in <code>overview.md</code>".</li>
+      </ul></div>
+      <div class="caja"><h4 class="no">Avoid</h4><ul>
+        <li>What the model already knows ("use descriptive names").</li>
+        <li>Volatile data copied by hand (versions, endpoint lists): it goes stale.</li>
+        <li>Long guides pasted inside: move them to skills or files.</li>
+        <li>Contradictory instructions between the global, workspace and repo files.</li>
+      </ul></div>
+    </div>
+    <div class="nota hecho">A typical example of data that goes stale: an <code>AGENTS.md</code> that says "parent POM 14.9.0" when the <code>pom.xml</code> is already on a much newer version. Better: "parent version: see <code>pom.xml</code>".</div>
+    <pre data-archivo="AGENTS.md (skeleton for a microservice)"><code># AGENTS.md
+## What it is
+Orders microservice: only wiring and configuration; the logic is in the pedidos-core library.
+
+## Commands
+- Build and tests: `mvn clean install` (always with clean: MapStruct regenerates the *MapperImpl)
+- Local startup: see CONTRIBUTING.md
+
+## Limits
+- Always: tests for new code; OpenAPI kept in sync.
+- Ask first: new Feign client, changes in config/ or in the parent version.
+- Never: secrets in the repo; duplicating library logic; logging PII.
+
+## Skills to use
+- New endpoint → `crear-endpoint` · Tests → `escribir-tests`</code></pre>
+  </section>
+
+  <section id="skills">
+    <h2>A good skill</h2>
+    <pre data-archivo=".devin/skills/crear-mapper/SKILL.md"><code>---
+name: crear-mapper
+description: Create or modify a MapStruct mapper.
+  Use it when adding fields between DTO, domain and integration models or when creating a new mapper.
+  Don't use it for test mappers or for trivial inline conversions.
+argument-hint: "&lt;Source&gt; &lt;Target&gt;"
+---
+
+# Create a mapper
+1. Find a similar mapper in the same package and imitate its structure.
+2. `@Mapper(componentModel = "spring", unmappedTargetPolicy = IGNORE)`.
+3. Don't redeclare methods that MapStruct already infers by name.
+4. Special rules in a `@Named` method, not in an inline expression.
+5. Mapper test with the same assertion style as the class.
+
+## Pitfalls
+- `cannot find symbol` in a *MapperImpl you didn't touch → `mvn clean`, it's not your code.
+- For more examples: read `references/ejemplos.md` only if the mapper has nested generics.</code></pre>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><b>Description = what + when + when not</b></td><td>It is the only thing the agent sees when deciding whether to activate it. Without "use it when…" it activates wrongly or never.</td></tr>
+        <tr><td><b>What the agent doesn't know</b>, not what it already knows</td><td>Every line competes for attention; "would it get this wrong without this instruction?" If not, cut it.</td></tr>
+        <tr><td><b>Under 500 lines / ~5,000 tokens</b></td><td>The standard recommends it; details go in <code>references/</code>, saying <b>when</b> to read each file.</td></tr>
+        <tr><td><b>One default option</b>, not a menu</td><td>"Use X; if Y happens, use Z" works better than listing five equal alternatives.</td></tr>
+        <tr><td><b>A procedure</b>, not the answer to one case</td><td>It should work for the class of problems, not for yesterday's ticket.</td></tr>
+        <tr><td><b>A pitfalls section</b></td><td>Often the most valuable part: facts about the environment that contradict what seems "reasonable".</td></tr>
+        <tr><td><b>Born from a real task</b></td><td>Extract it from a conversation that went well and from review comments, not from generic "best practices".</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Frontmatter fields</h3>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Field</th><th>Standard</th><th>Devin</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>Required; lowercase and hyphens; same as the folder</td><td>Defaults to the folder name; invoked with <code>/name</code></td></tr>
+        <tr><td><code>description</code></td><td>Required, up to 1,024 characters</td><td>Shown in autocomplete and decides activation</td></tr>
+        <tr><td><code>allowed-tools</code></td><td>Experimental</td><td>Restricts the skill's tools</td></tr>
+        <tr><td><code>argument-hint</code>, <code>model</code>, <code>subagent</code>, <code>agent</code>, <code>permissions</code>, <code>triggers</code></td><td>—</td><td>Devin extras: its own model, run as a subagent, permissions, who can invoke it (<code>user</code>, <code>model</code>)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="evaluar">
+    <h2>How to tell if it works</h2>
+    <ol class="pasos">
+      <li><b>Try it on real tasks</b> (not just the one that inspired it) and read the trace, not just the result.</li>
+      <li><b>If the agent goes in circles</b>, it is usually a vague instruction, one that doesn't apply to that task, or too many options with no default.</li>
+      <li><b>Does it activate when it should?</b> If not, improve the description with the words people use when asking for it (in every language your team uses).</li>
+      <li><b>Would it do just as well without the skill?</b> Then it isn't needed.</li>
+      <li><b>Every PR comment that keeps coming back</b> → a rule in the skill (or a test, if it can be checked).</li>
+    </ol>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">What does the agent see of a skill at the start of the session?</p>
+      <ol><li>The full SKILL.md</li><li>Only its name and description; the body is loaded when it is used</li><li>Nothing until you invoke it with /name</li></ol>
+      <p class="explicacion">That is <i>progressive disclosure</i>: which is why the description matters so much.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">"Never git push" must hold every time. Where do you put it?</p>
+      <ol><li>Only in a skill</li><li>Only in the chat</li><li>In AGENTS.md and, to make it foolproof, in a hook or permission rule</li></ol>
+      <p class="explicacion">Instructions are probabilistic; the hook is deterministic.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">Your skill doesn't activate when you ask "write the mapper for this field". What do you change first?</p>
+      <ol><li>The description: add when to use it, with the words you would use when asking</li><li>The body, making it longer</li><li>The model</li></ol>
+      <p class="explicacion">Activation depends on the description.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://agents.md/">agents.md</a><span>Format, subfolders, conflicts and the Agentic AI Foundation · accessed 2026-10-30</span></li>
+      <li><a href="https://agentskills.io/specification">Agent Skills · Specification</a><span>Structure of a skill and its frontmatter · 2026-10-30</span></li>
+      <li><a href="https://agentskills.io/skill-creation/best-practices">Agent Skills · Best practices for skill creators</a><span>How to write good descriptions and instructions · 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/onboard-devin/agents-md">Devin · AGENTS.md</a><span>How Devin loads it (16 KiB limit) · 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/">Devin documentation</a><span>Rules and skill creation in Devin CLI · 2026-10-30</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

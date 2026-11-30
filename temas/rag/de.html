@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="rag">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">RAG</span>: Retrieval Augmented Generation</h1>
+    <p class="lead">Dem Modell deine Dokumente genau in dem Moment geben, in dem es antwortet.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Ein LLM weiß nur, was es beim Training gesehen hat. <b>RAG</b> gibt ihm <b>deine aktuellen Daten</b>, ohne es neu zu trainieren: vor dem Antworten werden die relevanten <b>Abschnitte</b> deiner Dokumente <b>gesucht</b> und zusammen mit der Frage <b>in den Prompt eingefügt</b>.</p>
+      <p>Es gibt zwei Phasen: <b>Indexieren</b> (zerschneiden, <a href="../embeddings/">Embeddings</a> berechnen und speichern, einmalig) und <b>Abfragen</b> (suchen, Prompt anreichern und antworten, bei jeder Frage). Es reduziert Halluzinationen und erlaubt, <b>die Quelle zu zitieren</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <span class="etq tenue">Phase 1 · Indexieren (einmal und immer, wenn sich die Dokumente ändern)</span>
+      <div class="flujo">
+        <div class="paso"><b>Dokumente</b>PDF, Wiki, Markdown, Tickets</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Zerschneiden</b>Chunks von ein paar hundert Tokens, mit etwas Überlappung</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Embeddings</b>ein Vektor pro Chunk</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Vector Store</b>Vektor + Text + Metadaten (Quelle, Rechte)</div>
+      </div>
+      <span class="etq tenue">Phase 2 · Abfragen (bei jeder Frage)</span>
+      <div class="flujo">
+        <div class="paso"><b>Frage</b>wird mit demselben Modell vektorisiert</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Suchen</b>die k ähnlichsten Chunks im Vector Store</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Anreichern</b>Prompt = Anweisungen + Chunks + Frage</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Antworten</b>das LLM antwortet und zitiert die Chunks</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="rag.py"><code># Abfrage (die Indexierung hat Chunks und Vektoren schon im Store)
+pregunta = "Kann ich ein defekt geliefertes Produkt zurückgeben?"
+trozos = store.buscar(embed(pregunta), k=4, filtro={"visible_para": usuario.rol})
+prompt = PLANTILLA.format(fragmentos="\n".join(f"[{t.id}] {t.texto}" for t in trozos),
+                          pregunta=pregunta)
+respuesta = llm(prompt, temperatura=0)</code></pre>
+    <pre data-archivo="plantilla.txt"><code>Antworte NUR mit Informationen aus den Abschnitten.
+Wenn die Antwort nicht darin steht, sage "Ich finde es nicht in der Dokumentation".
+Gib in eckigen Klammern die ID jedes verwendeten Abschnitts an.
+
+&lt;fragmentos&gt;
+{fragmentos}
+&lt;/fragmentos&gt;
+
+Frage: {pregunta}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Schlecht geschnittene Chunks</b>: zu groß verwässern sie die Bedeutung; mitten durch eine Tabelle oder Liste geschnitten verlieren sie den Sinn. Schneide nach Abschnitten und füge etwas Überlappung hinzu.</li>
+      <li><b>Chunks ohne Kontext</b>: „die Frist beträgt 30 Tage“ sagt nicht, wovon die Rede ist. Stelle dem Chunk den Titel des Dokuments und des Abschnitts voran.</li>
+      <li><b>Viele Chunks „sicherheitshalber“ reinpacken</b>: mehr Rauschen, mehr Kosten und eine schlechtere Antwort. Wenige und gute (kleines k + Re-Ranking).</li>
+      <li><b>Nicht sagen, was ohne Antwort passieren soll</b>: das Modell füllt die Lücke mit Erfundenem.</li>
+      <li><b>Nur die Endantwort bewerten</b>: wenn der richtige Chunk nicht ankommt, kann das Modell nicht richtig liegen. Miss die Suche separat.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv)</a><span>Der Artikel, der RAG seinen Namen gab</span></li>
+      <li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic · Contextual Retrieval</a><span>Warum Chunks ohne Kontext scheitern und wie man es verbessert (kontextuelle Embeddings, BM25, Re-Ranking)</span></li>
+      <li><a href="https://huggingface.co/learn/cookbook/advanced_rag">Hugging Face · Advanced RAG</a><span>Komplettes Rezept mit den wichtigsten Parametern: Chunk-Größe, top-k, Re-Ranking</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

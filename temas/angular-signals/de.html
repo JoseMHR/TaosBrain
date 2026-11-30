@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signals · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-signals">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Angular <span class="degradado">Signals</span></h1>
+    <p class="lead">Reaktiver State mit signal, computed und effect.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p>Ein <b>Signal</b> ist eine Box mit einem Wert, die <b>Bescheid sagt, wenn er sich ändert</b>. Man liest es durch Aufruf (<code>cantidad()</code>) und ändert es mit <code>set</code> oder <code>update</code>. Ein <b><code>computed</code></b> leitet Werte aus anderen Signals ab und rechnet nur neu, wenn nötig; ein <b><code>effect</code></b> führt Seiteneffekte aus, wenn sie sich ändern.</p>
+      <p>Angular weiß genau, welcher Teil des Templates von welchem Signal abhängt, und <b>aktualisiert nur diesen</b>. Es ist die empfohlene Art, State in Komponenten zu verwalten.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 620 230" role="img" aria-label="Abhängigkeitsgraph: Die Signals precio und cantidad speisen das computed total, das im Template gerendert wird; ändert sich cantidad, wird nur neu berechnet, was davon abhängt">
+        <rect x="10" y="30" width="150" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="85" y="54" text-anchor="middle">precio</text>
+        <text x="85" y="72" text-anchor="middle" class="t2" font-size="12">signal(9.95)</text>
+        <rect x="10" y="140" width="150" height="54" rx="8" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2.5"/>
+        <text x="85" y="164" text-anchor="middle">cantidad</text>
+        <text x="85" y="182" text-anchor="middle" class="t2" font-size="12">signal(1) → set(3)</text>
+        <rect x="235" y="85" width="160" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="315" y="109" text-anchor="middle">total</text>
+        <text x="315" y="127" text-anchor="middle" class="t2" font-size="12">computed(p × c)</text>
+        <rect x="470" y="30" width="140" height="54" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="540" y="54" text-anchor="middle">Template</text>
+        <text x="540" y="72" text-anchor="middle" class="t2" font-size="12">{{ total() }}</text>
+        <rect x="470" y="140" width="140" height="54" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="540" y="164" text-anchor="middle">effect</text>
+        <text x="540" y="182" text-anchor="middle" class="t2" font-size="12">im Storage speichern</text>
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M160 57 L232 100"/>
+          <path d="M160 167 L232 124" stroke="var(--aviso)" stroke-width="3"/>
+          <path d="M395 105 L467 62" stroke="var(--aviso)" stroke-width="3"/>
+          <path d="M395 120 L467 160" stroke="var(--aviso)" stroke-width="3"/>
+        </g>
+        <g fill="var(--acento)">
+          <polygon points="234,101 223,99 228,91"/>
+          <polygon points="234,123 223,125 228,133" fill="var(--aviso)"/>
+          <polygon points="469,61 459,63 463,71" fill="var(--aviso)"/>
+          <polygon points="469,161 458,161 463,152" fill="var(--aviso)"/>
+        </g>
+        <text x="310" y="215" text-anchor="middle" class="t2" font-size="12">Dicke Pfeile: was nach cantidad.set(3) neu berechnet wird</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="carrito.component.ts"><code>import { Component, signal, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'app-carrito',
+  template: `
+    &lt;p&gt;{{ cantidad() }} × {{ precio() }} = {{ total() }} €&lt;/p&gt;
+    &lt;button (click)="sumar()"&gt;+1&lt;/button&gt;
+    @if (ofertas(); as lista) { &lt;p&gt;{{ lista.length }} Angebote&lt;/p&gt; }
+  `,
+})
+export class CarritoComponent {
+  private api = inject(ProductosApi);
+
+  precio = signal(9.95);
+  cantidad = signal(1);
+  total = computed(() =&gt; this.precio() * this.cantidad());   // read-only
+
+  // Observable → Signal (meldet sich beim Zerstören der Komponente selbst ab)
+  ofertas = toSignal(this.api.ofertas$, { initialValue: [] });
+
+  constructor() {
+    effect(() =&gt; localStorage.setItem('total', String(this.total())));
+  }
+
+  sumar() { this.cantidad.update(c =&gt; c + 1); }   // set(v) für einen neuen Wert
+}</code></pre>
+    <div class="tabla-scroll"><table>
+      <tr><th></th><th>Signals</th><th>RxJS</th></tr>
+      <tr><td>Modell</td><td>Aktueller Wert, immer verfügbar und synchron</td><td>Strom von Werten über die Zeit</td></tr>
+      <tr><td>Ideal für</td><td>UI-State und abgeleitete Werte</td><td>Asynchrone Events: HTTP, Suche mit Debounce, Websockets</td></tr>
+      <tr><td>Subscription</td><td>Automatisch (kein Abmelden nötig)</td><td><code>subscribe</code> / <code>async</code>-Pipe / <code>takeUntilDestroyed</code></td></tr>
+      <tr><td>Brücke</td><td colspan="2"><code>toSignal(obs$)</code> und <code>toObservable(signal)</code> aus <code>@angular/core/rxjs-interop</code></td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Das Objekt im Signal mutieren</b> (<code>lista().push(x)</code>): Angular merkt es nicht. Erzeuge ein neues: <code>lista.update(l =&gt; [...l, x])</code>.</li>
+      <li><b><code>effect</code> zum Ableiten von State nutzen</b>: Wenn du einen Wert aus anderen berechnest, ist das ein <code>computed</code>. <code>effect</code> ist für den Weg nach draußen (Storage, Logs, DOM-APIs).</li>
+      <li><b>Das Signal ohne Klammern lesen</b>: <code>total</code> ist die Funktion; der Wert ist <code>total()</code>.</li>
+      <li><b><code>toSignal</code> außerhalb eines Injection-Kontexts aufrufen</b> (z. B. in einer Methode): Tu es in einem Feld oder im Konstruktor.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/signals">angular.dev · Signals</a><span>signal, computed, effect und Best Practices</span></li>
+      <li><a href="https://angular.dev/guide/signals/effect">angular.dev · Effects</a><span>Wann ein effect sinnvoll ist und wann nicht</span></li>
+      <li><a href="https://angular.dev/ecosystem/rxjs-interop">angular.dev · RxJS interop</a><span>toSignal, toObservable und takeUntilDestroyed</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

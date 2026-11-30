@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain-Driven Design · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="ddd">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Domain-Driven <span class="degradado">Design</span></h1>
+    <p class="lead">Diseñar el software alrededor del negocio, hablando el mismo idioma que los expertos.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>DDD</b> propone que el modelo del código refleje el negocio. La parte <b>estratégica</b> divide el sistema en <b>bounded contexts</b> (límites donde cada término significa una sola cosa), con su <b>lenguaje ubicuo</b> y un <b>context map</b> que dice cómo se relacionan.</p>
+      <p>La parte <b>táctica</b> da piezas para modelar dentro de cada contexto: <b>entidades</b>, <b>value objects</b>, <b>agregados</b> con su <b>raíz</b>, <b>repositorios</b> y <b>eventos de dominio</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 370" role="img" aria-label="Dos bounded contexts, Pedidos y Envíos. Pedidos contiene el agregado Pedido con raíz Pedido, entidad LíneaPedido y value object Importe. Envíos contiene el agregado Envío con raíz Envío, entidad Paquete y value object Dirección. Pedidos (upstream) publica el evento PedidoPagado y Envíos (downstream) lo recibe a través de una capa anticorrupción. La palabra Cliente significa comprador en Pedidos y destinatario en Envíos">
+        <defs>
+          <marker id="dd-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--aviso)"/>
+          </marker>
+        </defs>
+        <!-- Contextos -->
+        <rect x="20" y="30" width="300" height="280" rx="16" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <rect x="440" y="30" width="300" height="280" rx="16" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="170" y="58" text-anchor="middle" font-size="15" font-weight="700">Contexto Pedidos</text>
+        <text x="590" y="58" text-anchor="middle" font-size="15" font-weight="700">Contexto Envíos</text>
+
+        <!-- Agregados -->
+        <g fill="none" stroke="var(--borde)" stroke-width="1.5" stroke-dasharray="6 4">
+          <rect x="40" y="75" width="260" height="140" rx="10"/>
+          <rect x="460" y="75" width="260" height="140" rx="10"/>
+        </g>
+        <g fill="var(--panel)" stroke="var(--ok)" stroke-width="2">
+          <rect x="60" y="88" width="220" height="38" rx="7"/>
+          <rect x="480" y="88" width="220" height="38" rx="7"/>
+        </g>
+        <text x="170" y="112" text-anchor="middle" font-size="13" font-weight="700">Pedido «raíz»</text>
+        <text x="590" y="112" text-anchor="middle" font-size="13" font-weight="700">Envío «raíz»</text>
+        <g fill="var(--panel)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="60" y="142" width="105" height="40" rx="7"/>
+          <rect x="175" y="142" width="105" height="40" rx="7"/>
+          <rect x="480" y="142" width="105" height="40" rx="7"/>
+          <rect x="595" y="142" width="105" height="40" rx="7"/>
+        </g>
+        <text x="112" y="160" text-anchor="middle" font-size="12">LíneaPedido</text>
+        <text x="112" y="175" text-anchor="middle" font-size="10" class="t2">entidad</text>
+        <text x="227" y="160" text-anchor="middle" font-size="12">Importe</text>
+        <text x="227" y="175" text-anchor="middle" font-size="10" class="t2">value object</text>
+        <text x="532" y="160" text-anchor="middle" font-size="12">Paquete</text>
+        <text x="532" y="175" text-anchor="middle" font-size="10" class="t2">entidad</text>
+        <text x="647" y="160" text-anchor="middle" font-size="12">Dirección</text>
+        <text x="647" y="175" text-anchor="middle" font-size="10" class="t2">value object</text>
+        <text x="170" y="204" text-anchor="middle" font-size="10" class="t2">agregado: se carga, valida y guarda entero</text>
+        <text x="590" y="204" text-anchor="middle" font-size="10" class="t2">agregado: se carga, valida y guarda entero</text>
+
+        <!-- Lenguaje y repositorio -->
+        <text x="170" y="244" text-anchor="middle" font-size="12">«Cliente» = quien compra y paga</text>
+        <text x="590" y="244" text-anchor="middle" font-size="12">«Cliente» = destinatario del paquete</text>
+        <text x="170" y="270" text-anchor="middle" font-size="11" class="t2">PedidoRepository · lenguaje ubicuo propio</text>
+        <text x="590" y="270" text-anchor="middle" font-size="11" class="t2">EnvioRepository · lenguaje ubicuo propio</text>
+
+        <!-- Relación -->
+        <rect x="428" y="148" width="26" height="44" rx="5" fill="var(--panel)" stroke="var(--aviso)" stroke-width="1.5"/>
+        <text x="441" y="174" text-anchor="middle" font-size="9" font-weight="700">ACL</text>
+        <line x1="320" y1="170" x2="426" y2="170" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#dd-fl)"/>
+        <text x="373" y="158" text-anchor="middle" font-size="11" font-weight="600">PedidoPagado</text>
+        <text x="373" y="188" text-anchor="middle" font-size="10" class="t2">evento</text>
+        <circle cx="306" cy="292" r="11" fill="var(--panel)" stroke="var(--acento)"/>
+        <text x="306" y="296" text-anchor="middle" font-size="11" font-weight="700">U</text>
+        <circle cx="454" cy="292" r="11" fill="var(--panel)" stroke="var(--acento-2)"/>
+        <text x="454" y="296" text-anchor="middle" font-size="11" font-weight="700">D</text>
+
+        <text x="380" y="340" text-anchor="middle" font-size="12">Context map: Pedidos es <tspan font-weight="700">upstream (U)</tspan> y publica eventos; Envíos es <tspan font-weight="700">downstream (D)</tspan></text>
+        <text x="380" y="358" text-anchor="middle" font-size="11" class="t2">y los traduce a su propio modelo con una capa anticorrupción (ACL).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Pieza</th><th>Qué es</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Entidad</b></td><td>Tiene identidad que dura en el tiempo, aunque cambien sus datos</td><td><code>Pedido</code>, <code>Cliente</code></td></tr>
+          <tr><td><b>Value object</b></td><td>Se define por su valor, inmutable, sin id</td><td><code>Importe</code>, <code>Direccion</code></td></tr>
+          <tr><td><b>Agregado</b></td><td>Grupo de objetos que cambia junto y protege sus reglas; se accede solo por la <b>raíz</b></td><td><code>Pedido</code> + sus líneas</td></tr>
+          <tr><td><b>Repositorio</b></td><td>Guarda y recupera agregados enteros, como si fuera una colección</td><td><code>PedidoRepository</code></td></tr>
+          <tr><td><b>Evento de dominio</b></td><td>Algo que ha pasado y le importa al negocio, en pasado</td><td><code>PedidoPagado</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo="Pedido.java"><code>public record Importe(BigDecimal valor, String moneda) {   // value object
+  public Importe {
+    if (valor.signum() &lt; 0) throw new IllegalArgumentException("importe negativo");
+  }
+}
+
+public class Pedido {                                       // raíz del agregado
+  private final PedidoId id;
+  private final List&lt;LineaPedido&gt; lineas = new ArrayList&lt;&gt;();
+  private EstadoPedido estado = EstadoPedido.PENDIENTE;
+  private final List&lt;Object&gt; eventos = new ArrayList&lt;&gt;();
+
+  public void anadirLinea(ProductoId producto, int unidades, Importe precio) {
+    if (estado != EstadoPedido.PENDIENTE) throw new IllegalStateException("pedido cerrado");
+    lineas.add(new LineaPedido(producto, unidades, precio));   // la regla vive aquí
+  }
+
+  public void marcarPagado() {
+    estado = EstadoPedido.PAGADO;
+    eventos.add(new PedidoPagado(id, Instant.now()));
+  }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Modelo anémico</b>: entidades que solo tienen getters y setters y toda la lógica en servicios. Las reglas deben vivir en el agregado.</li>
+      <li><b>Agregados gigantes</b>: meter el cliente, sus pedidos y sus envíos en uno solo. Hazlos pequeños y referencia otros agregados <b>por id</b>.</li>
+      <li><b>Un modelo único para todo el sistema</b>: un «Cliente» con 80 campos que sirve a todos y no encaja con nadie. Separa por bounded context.</li>
+      <li><b>Solo DDD táctico</b>: usar entidades y repositorios sin haber definido contextos ni lenguaje común aporta poco.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://www.domainlanguage.com/ddd/reference/">Eric Evans · DDD Reference</a><span>Resumen oficial y gratuito de todos los patrones del libro</span></li>
+      <li><a href="https://martinfowler.com/bliki/BoundedContext.html">Martin Fowler · BoundedContext</a><span>Qué es un bounded context, con ejemplo visual</span></li>
+      <li><a href="https://martinfowler.com/bliki/DDD_Aggregate.html">Martin Fowler · DDD Aggregate</a><span>Agregados, raíz y límites de consistencia</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

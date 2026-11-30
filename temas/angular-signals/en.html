@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signals · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-signals">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Angular <span class="degradado">Signals</span></h1>
+    <p class="lead">Reactive state with signal, computed and effect.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>signal</b> is a box holding a value that <b>notifies when it changes</b>. You read it by calling it (<code>cantidad()</code>) and change it with <code>set</code> or <code>update</code>. A <b><code>computed</code></b> derives values from other signals and is recalculated only when needed; an <b><code>effect</code></b> runs side effects when they change.</p>
+      <p>Angular knows exactly which part of the template depends on each signal and <b>updates only that part</b>. It is the recommended way to handle state in components.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 620 230" role="img" aria-label="Dependency graph: the price and quantity signals feed the total computed, which is rendered in the template; when quantity changes, only what depends on it is recalculated">
+        <rect x="10" y="30" width="150" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="85" y="54" text-anchor="middle">price</text>
+        <text x="85" y="72" text-anchor="middle" class="t2" font-size="12">signal(9.95)</text>
+        <rect x="10" y="140" width="150" height="54" rx="8" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2.5"/>
+        <text x="85" y="164" text-anchor="middle">quantity</text>
+        <text x="85" y="182" text-anchor="middle" class="t2" font-size="12">signal(1) → set(3)</text>
+        <rect x="235" y="85" width="160" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="315" y="109" text-anchor="middle">total</text>
+        <text x="315" y="127" text-anchor="middle" class="t2" font-size="12">computed(p × q)</text>
+        <rect x="470" y="30" width="140" height="54" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="540" y="54" text-anchor="middle">template</text>
+        <text x="540" y="72" text-anchor="middle" class="t2" font-size="12">{{ total() }}</text>
+        <rect x="470" y="140" width="140" height="54" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="540" y="164" text-anchor="middle">effect</text>
+        <text x="540" y="182" text-anchor="middle" class="t2" font-size="12">save to storage</text>
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M160 57 L232 100"/>
+          <path d="M160 167 L232 124" stroke="var(--aviso)" stroke-width="3"/>
+          <path d="M395 105 L467 62" stroke="var(--aviso)" stroke-width="3"/>
+          <path d="M395 120 L467 160" stroke="var(--aviso)" stroke-width="3"/>
+        </g>
+        <g fill="var(--acento)">
+          <polygon points="234,101 223,99 228,91"/>
+          <polygon points="234,123 223,125 228,133" fill="var(--aviso)"/>
+          <polygon points="469,61 459,63 463,71" fill="var(--aviso)"/>
+          <polygon points="469,161 458,161 463,152" fill="var(--aviso)"/>
+        </g>
+        <text x="310" y="215" text-anchor="middle" class="t2" font-size="12">Thick arrows: what is recalculated on cantidad.set(3)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="carrito.component.ts"><code>import { Component, signal, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'app-carrito',
+  template: `
+    &lt;p&gt;{{ cantidad() }} × {{ precio() }} = {{ total() }} €&lt;/p&gt;
+    &lt;button (click)="sumar()"&gt;+1&lt;/button&gt;
+    @if (ofertas(); as lista) { &lt;p&gt;{{ lista.length }} offers&lt;/p&gt; }
+  `,
+})
+export class CarritoComponent {
+  private api = inject(ProductosApi);
+
+  precio = signal(9.95);
+  cantidad = signal(1);
+  total = computed(() =&gt; this.precio() * this.cantidad());   // read-only
+
+  // Observable → signal (unsubscribes automatically when the component is destroyed)
+  ofertas = toSignal(this.api.ofertas$, { initialValue: [] });
+
+  constructor() {
+    effect(() =&gt; localStorage.setItem('total', String(this.total())));
+  }
+
+  sumar() { this.cantidad.update(c =&gt; c + 1); }   // set(v) for a new value
+}</code></pre>
+    <div class="tabla-scroll"><table>
+      <tr><th></th><th>Signals</th><th>RxJS</th></tr>
+      <tr><td>Model</td><td>Current value, always available and synchronous</td><td>Stream of values over time</td></tr>
+      <tr><td>Best for</td><td>UI state and derived values</td><td>Async events: HTTP, debounced search, websockets</td></tr>
+      <tr><td>Subscription</td><td>Automatic (no need to unsubscribe)</td><td><code>subscribe</code> / <code>async</code> pipe / <code>takeUntilDestroyed</code></td></tr>
+      <tr><td>Bridge</td><td colspan="2"><code>toSignal(obs$)</code> and <code>toObservable(signal)</code> from <code>@angular/core/rxjs-interop</code></td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Mutating the object inside the signal</b> (<code>lista().push(x)</code>): Angular doesn't notice. Create a new one: <code>lista.update(l =&gt; [...l, x])</code>.</li>
+      <li><b>Using <code>effect</code> to derive state</b>: if you compute a value from others, it's a <code>computed</code>. <code>effect</code> is for reaching outside (storage, logs, DOM APIs).</li>
+      <li><b>Reading the signal without parentheses</b>: <code>total</code> is the function; the value is <code>total()</code>.</li>
+      <li><b>Calling <code>toSignal</code> outside an injection context</b> (for example, in a method): do it in a field or in the constructor.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/signals">angular.dev · Signals</a><span>signal, computed, effect and best practices</span></li>
+      <li><a href="https://angular.dev/guide/signals/effect">angular.dev · Effects</a><span>When to use effect and when not to</span></li>
+      <li><a href="https://angular.dev/ecosystem/rxjs-interop">angular.dev · RxJS interop</a><span>toSignal, toObservable and takeUntilDestroyed</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

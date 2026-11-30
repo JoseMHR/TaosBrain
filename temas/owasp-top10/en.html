@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Top 10 web · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="owasp-top10">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>OWASP <span class="degradado">Top 10</span> web</h1>
+    <p class="lead">The ten most critical security risks in web applications and how to defend against each one.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>The <b>OWASP Top 10</b> is the reference document that lists the <b>most critical security risks</b> in web applications, produced by the OWASP Foundation from real vulnerability data. The current edition is <b>2025</b>.</p>
+      <p>It's not a complete checklist but the <b>minimum</b> every developer should know: if your API falls into any of them, it's a serious flaw.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Risk (2025)</th><th>In one line</th><th>Typical defence</th></tr></thead>
+          <tbody>
+            <tr><td>A01</td><td><b>Broken Access Control</b></td><td>The user accesses what isn't theirs (another customer's <code>/pedidos/1002</code>). Includes SSRF.</td><td>Deny by default and check on the server that the resource belongs to the user.</td></tr>
+            <tr><td>A02</td><td><b>Security Misconfiguration</b></td><td>Default settings, open consoles, visible error traces, CORS <code>*</code>.</td><td>Hardened, reviewed configuration, minimum features enabled, the same in every environment.</td></tr>
+            <tr><td>A03</td><td><b>Software Supply Chain Failures</b></td><td>Compromised or vulnerable dependencies, images or pipeline.</td><td>Dependency inventory (SBOM), vulnerability scanning, pinned versions, protected CI.</td></tr>
+            <tr><td>A04</td><td><b>Cryptographic Failures</b></td><td>Sensitive data unencrypted or with weak algorithms.</td><td>TLS always, encryption at rest, passwords with bcrypt/Argon2, no MD5/SHA-1.</td></tr>
+            <tr><td>A05</td><td><b>Injection</b></td><td>User text interpreted as code: SQL, commands, XSS.</td><td>Parameterised queries, allow-list validation, output escaping.</td></tr>
+            <tr><td>A06</td><td><b>Insecure Design</b></td><td>The flaw is in the design, not the code (e.g. no limit on attempts).</td><td>Threat modelling, abuse cases and secure patterns from the design stage.</td></tr>
+            <tr><td>A07</td><td><b>Authentication Failures</b></td><td>Weak passwords, brute force, badly managed sessions or tokens.</td><td>MFA, attempt limits, standard protocols (OIDC), expiring sessions.</td></tr>
+            <tr><td>A08</td><td><b>Software or Data Integrity Failures</b></td><td>Code or data is trusted without verification (deserialisation, updates).</td><td>Signatures and integrity checks; don't deserialise untrusted data.</td></tr>
+            <tr><td>A09</td><td><b>Security Logging and Alerting Failures</b></td><td>An attack happens and nobody notices.</td><td>Log security events (without sensitive data) and alert on them.</td></tr>
+            <tr><td>A10</td><td><b>Mishandling of Exceptional Conditions</b></td><td>Badly handled errors: failing "open", leaking internal details, half-finished states.</td><td>Global error handler, fail closed, full rollback, resource limits.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <p>The A05 classic: SQL injection.</p>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Vulnerable: concatenating text</span>
+        <pre data-archivo="PedidoDao.java"><code>// email = "x' OR '1'='1"  → returns ALL orders
+String sql = "SELECT id, total FROM pedidos "
+    + "WHERE email = '" + email + "'";
+ResultSet rs = conn.createStatement().executeQuery(sql);</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Safe: parameterised query</span>
+        <pre data-archivo="PedidoDao.java"><code>String sql = "SELECT id, total FROM pedidos WHERE email = ?";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setString(1, email);   // always a value, never SQL
+ResultSet rs = ps.executeQuery();
+
+// Spring Data JPA: parameterised too
+@Query("select p from Pedido p where p.email = :email")
+List&lt;Pedido&gt; porEmail(@Param("email") String email);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Checking permissions only in the front end</b>: hiding a button protects nothing; the API must verify every request (A01).</li>
+      <li><b>Concatenating in JPQL/HQL</b> thinking the ORM already protects you: it can be injected too. Use parameters (A05).</li>
+      <li><b>Returning the exception stack trace to the client</b>: it gives the attacker clues (A02, A10).</li>
+      <li><b>Not updating dependencies</b> or not reviewing vulnerability alerts (A03).</li>
+      <li><b>Writing passwords, tokens or personal data to the logs</b> (A09).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a><span>The official list with description, examples and prevention for each risk</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP · SQL Injection Prevention Cheat Sheet</a><span>Parameterised queries and secondary defences</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a><span>Practical guides by topic: authentication, XSS, logging, errors…</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

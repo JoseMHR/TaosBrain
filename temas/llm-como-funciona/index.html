@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo funciona un LLM · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="llm-como-funciona">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Cómo funciona un <span class="degradado">LLM</span></h1>
+    <p class="lead">Un autocompletado gigante: predice el siguiente token, lo añade y vuelve a empezar.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>LLM</b> (Large Language Model) es una red neuronal tipo <b>transformer</b> entrenada con muchísimo texto para una sola tarea: <b>predecir el siguiente token</b> (un trozo de palabra). Para responder repite un bucle: lee todo lo que cabe en su <b>ventana de contexto</b>, calcula una probabilidad para cada token posible, elige uno y lo añade al final.</p>
+      <p>La <b>temperatura</b> regula cuánto se arriesga al elegir. No consulta ninguna base de datos: genera el texto <b>más plausible</b>, no el verdadero. Por eso a veces <b>alucina</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Bucle de un LLM: el texto se convierte en tokens, el modelo calcula probabilidades del siguiente token, se elige uno y se añade al contexto para repetir">
+        <defs>
+          <marker id="llm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- 1 Texto -->
+        <rect x="10" y="30" width="130" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="75" y="58" text-anchor="middle" font-size="15" font-weight="700">Texto</text>
+        <text x="75" y="88" text-anchor="middle" font-size="12" class="t2">«El gato se</text>
+        <text x="75" y="105" text-anchor="middle" font-size="12" class="t2">sentó en el»</text>
+        <line x1="140" y1="85" x2="168" y2="85" stroke="var(--acento)" stroke-width="2" marker-end="url(#llm-fl)"/>
+        <!-- 2 Tokens -->
+        <rect x="170" y="30" width="150" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="245" y="58" text-anchor="middle" font-size="15" font-weight="700">Tokens</text>
+        <text x="245" y="88" text-anchor="middle" font-size="12" class="t2">El|·gato|·se|·sent|ó</text>
+        <text x="245" y="105" text-anchor="middle" font-size="12" class="t2">|·en|·el</text>
+        <text x="245" y="126" text-anchor="middle" font-size="11" class="t2">ids: 812 · 40211 · 337 …</text>
+        <line x1="320" y1="85" x2="348" y2="85" stroke="var(--acento)" stroke-width="2" marker-end="url(#llm-fl)"/>
+        <!-- 3 Modelo -->
+        <rect x="350" y="30" width="140" height="110" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="420" y="58" text-anchor="middle" font-size="15" font-weight="700">Modelo</text>
+        <text x="420" y="85" text-anchor="middle" font-size="12" class="t2">transformer</text>
+        <text x="420" y="104" text-anchor="middle" font-size="11" class="t2">cada token «atiende»</text>
+        <text x="420" y="120" text-anchor="middle" font-size="11" class="t2">a todos los demás</text>
+        <line x1="490" y1="85" x2="518" y2="85" stroke="var(--acento)" stroke-width="2" marker-end="url(#llm-fl)"/>
+        <!-- 4 Probabilidades -->
+        <rect x="520" y="30" width="230" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="635" y="52" text-anchor="middle" font-size="15" font-weight="700">Siguiente token</text>
+        <text x="532" y="74" font-size="12">·sofá</text>
+        <rect x="600" y="64" width="96" height="12" rx="3" fill="var(--acento)"/>
+        <text x="702" y="74" font-size="11" class="t2">46 %</text>
+        <text x="532" y="94" font-size="12">·suelo</text>
+        <rect x="600" y="84" width="65" height="12" rx="3" fill="var(--acento)" fill-opacity=".7"/>
+        <text x="671" y="94" font-size="11" class="t2">31 %</text>
+        <text x="532" y="114" font-size="12">·tejado</text>
+        <rect x="600" y="104" width="25" height="12" rx="3" fill="var(--acento)" fill-opacity=".5"/>
+        <text x="631" y="114" font-size="11" class="t2">12 %</text>
+        <text x="532" y="132" font-size="12">·horno</text>
+        <rect x="600" y="123" width="4" height="12" rx="2" fill="var(--peligro)"/>
+        <text x="610" y="132" font-size="11" class="t2">0,1 %</text>
+        <!-- Bucle -->
+        <path d="M635 140 V195 H245 V142" fill="none" stroke="var(--acento-2)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#llm-fl)"/>
+        <text x="440" y="215" text-anchor="middle" font-size="13">elige uno (según la temperatura), lo añade al final y repite</text>
+        <text x="440" y="233" text-anchor="middle" font-size="11" class="t2">hasta un token de fin o el límite de tokens de salida</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="bucle.py"><code># Pseudocódigo de lo que pasa en cada llamada
+contexto = tokenizar(sistema + historial + pregunta)
+while True:
+    probs = modelo(contexto)                  # una probabilidad por token del vocabulario
+    token = muestrear(probs, temperatura=0.2)  # 0 = casi siempre el más probable
+    if token == FIN or len(contexto) &gt;= MAX_CONTEXTO:
+        break
+    contexto.append(token)                    # la respuesta también ocupa contexto
+print(destokenizar(contexto))</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Temperatura</th><th>Efecto</th><th>Úsala para</th></tr></thead>
+        <tbody>
+          <tr><td>Baja (0 – 0,3)</td><td>Respuestas estables y repetibles</td><td>Código, extracción de datos, clasificación</td></tr>
+          <tr><td>Media (0,5 – 0,8)</td><td>Equilibrio</td><td>Redacción, resúmenes, chat</td></tr>
+          <tr><td>Alta (≥ 1)</td><td>Más variedad y más riesgo de disparates</td><td>Lluvia de ideas</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota aviso"><b>Por qué alucina:</b> el modelo siempre produce el token más plausible, aunque no tenga el dato. Si le preguntas por una versión, una API o una cita que no vio (o que no está en el contexto), inventará algo con buena pinta. Remedio: darle la fuente en el contexto (<a href="../rag/">RAG</a>), permitirle decir «no lo sé» y pedirle que cite.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Creer que recuerda</b>: no tiene memoria entre llamadas. La aplicación le reenvía el historial cada vez; lo que no está en el contexto, no existe.</li>
+      <li><b>Contar palabras en vez de tokens</b>: límites y precio van en tokens. El español y el código gastan más tokens por palabra que el inglés.</li>
+      <li><b>Subir la temperatura para que «piense mejor»</b>: solo añade variedad. Para código y datos, temperatura baja.</li>
+      <li><b>Fiarse de datos concretos sin fuente</b>: fechas, versiones, URLs y nombres de métodos son lo primero que se inventa. Verifícalos.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need (arXiv)</a><span>El artículo original del transformer y el mecanismo de atención</span></li>
+      <li><a href="https://huggingface.co/learn/llm-course/chapter1/4">Hugging Face · How do Transformers work?</a><span>Explicación visual de cómo se entrena y genera un modelo de lenguaje</span></li>
+      <li><a href="https://huggingface.co/learn/llm-course/en/chapter2/4">Hugging Face · Tokenizers</a><span>Qué es un token y cómo se trocea el texto (BPE, WordPiece…)</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic · Context windows</a><span>Qué cuenta dentro de la ventana de contexto y cómo se llena</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

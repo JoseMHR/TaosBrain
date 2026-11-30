@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Versionnage et compatibilité des API · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="api-versionado">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Versionnage et <span class="degradado">compatibilité</span> des API</h1>
+    <p class="lead">v1, v2 et quels changements cassent les clients (et lesquels non).</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p>Une API est un <b>contrat</b> : des clients l'utilisent déjà et ne déploient pas en même temps que vous. Un changement <b>compatible</b> (ajouter un champ optionnel) ne les affecte pas ; un changement <b>incompatible</b> ou <i>breaking change</i> (supprimer, renommer ou changer le type d'un champ) les casse.</p>
+      <p>Pour les changements incompatibles, on publie une <b>nouvelle version</b> (<code>/v2</code>) qui coexiste avec l'ancienne pendant un temps, on <b>annonce la dépréciation</b> de l'ancienne et on la retire quand plus personne ne l'utilise.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Frise chronologique : la v1 est publiée, reçoit des changements compatibles 1.1 et 1.2, la v2 sort avec un changement incompatible, les deux coexistent, la v1 est marquée dépréciée avec une date de retrait, puis elle est arrêtée">
+        <line x1="30" y1="70" x2="730" y2="70" stroke="var(--borde)" stroke-width="2"/>
+        <g fill="var(--panel)" stroke-width="2">
+          <circle cx="60" cy="70" r="9" stroke="var(--ok)"/>
+          <circle cx="170" cy="70" r="7" stroke="var(--ok)"/>
+          <circle cx="270" cy="70" r="7" stroke="var(--ok)"/>
+          <circle cx="400" cy="70" r="9" stroke="var(--acento)"/>
+          <circle cx="540" cy="70" r="9" stroke="var(--aviso)"/>
+          <circle cx="690" cy="70" r="9" stroke="var(--peligro)"/>
+        </g>
+        <text x="60" y="45" text-anchor="middle" font-size="12" font-weight="700">v1.0</text>
+        <text x="170" y="45" text-anchor="middle" font-size="12">v1.1</text>
+        <text x="270" y="45" text-anchor="middle" font-size="12">v1.2</text>
+        <text x="400" y="45" text-anchor="middle" font-size="12" font-weight="700">v2.0</text>
+        <text x="540" y="45" text-anchor="middle" font-size="12">v1 dépréciée</text>
+        <text x="690" y="45" text-anchor="middle" font-size="12">v1 retirée</text>
+        <text x="60" y="95" text-anchor="middle" font-size="10" class="t2">publiée</text>
+        <text x="170" y="95" text-anchor="middle" font-size="10" class="t2">+ email optionnel</text>
+        <text x="270" y="95" text-anchor="middle" font-size="10" class="t2">+ filtre ?edad=</text>
+        <text x="400" y="95" text-anchor="middle" font-size="10" class="t2">nombre → nombreCompleto</text>
+        <text x="540" y="95" text-anchor="middle" font-size="10" class="t2">Deprecation + Sunset</text>
+        <text x="690" y="95" text-anchor="middle" font-size="10" class="t2">410 Gone</text>
+        <!-- coexistence -->
+        <rect x="60" y="125" width="630" height="26" rx="6" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="225" y="143" text-anchor="middle" font-size="12">/v1/personas · changements compatibles uniquement</text>
+        <rect x="400" y="160" width="330" height="26" rx="6" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="565" y="178" text-anchor="middle" font-size="12">/v2/personas</text>
+        <text x="380" y="220" text-anchor="middle" font-size="11">Entre la v2.0 et le retrait, <tspan font-weight="700">les deux versions coexistent</tspan> et les clients migrent à leur rythme.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Changement</th><th>Cassant ?</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          <tr><td>Ajouter un champ <b>optionnel</b> à la réponse ou à la requête</td><td class="si">Non</td><td>Les clients ignorent ce qu'ils ne connaissent pas (si leur désérialiseur est tolérant)</td></tr>
+          <tr><td>Ajouter un nouvel endpoint</td><td class="si">Non</td><td>Personne ne l'utilisait avant</td></tr>
+          <tr><td>Ajouter une nouvelle valeur à un enum de réponse</td><td class="parcial">Ça dépend</td><td>Casse les clients qui font un <code>switch</code> sans cas par défaut</td></tr>
+          <tr><td>Rendre obligatoire un champ d'entrée</td><td class="no">Oui</td><td>Les anciennes requêtes commencent à renvoyer 400</td></tr>
+          <tr><td>Supprimer ou renommer un champ</td><td class="no">Oui</td><td>Le client lit <code>nombre</code> et il n'arrive plus</td></tr>
+          <tr><td>Changer le type (<code>"30"</code> → <code>30</code>)</td><td class="no">Oui</td><td>La désérialisation échoue</td></tr>
+          <tr><td>Changer les codes de statut ou d'erreur</td><td class="no">Oui</td><td>Le client décide quoi faire selon le code</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabs">
+      <div class="tab" data-titulo="Dans l'URL">
+        <pre><code>GET /v1/personas/42
+GET /v2/personas/42</code></pre>
+        <p>Le plus courant : visible, facile à router dans l'<a href="../api-gateway/index.html">API Gateway</a> et à tester avec <code>curl</code>. Seul le numéro <b>majeur</b> change.</p>
+      </div>
+      <div class="tab" data-titulo="Dans un en-tête">
+        <pre><code>GET /personas/42
+API-Version: 2</code></pre>
+        <p>URL propres, mais moins visible. Variante : type de média (<code>Accept: application/vnd.ejemplo.v2+json</code>).</p>
+      </div>
+      <div class="tab" data-titulo="Spring Framework 7">
+        <pre data-archivo="Config.java"><code>@Configuration
+class VersionConfig implements WebMvcConfigurer {
+  @Override
+  public void configureApiVersioning(ApiVersionConfigurer configurer) {
+    configurer.useRequestHeader("API-Version");   // aussi par chemin ou paramètre
+  }
+}
+
+@GetMapping(path = "/personas/{id}", version = "2")
+PersonaV2Dto obtener(@PathVariable String id) { … }</code></pre>
+        <p>Spring Framework 7 apporte un versionnage natif et peut envoyer les en-têtes de dépréciation.</p>
+      </div>
+    </div>
+
+    <ul>
+      <li><b>SemVer dans les contrats</b> (<code>MAYOR.MENOR.PARCHE</code>) : MAJEUR = changement incompatible (nouvelle <code>/vN</code>) ; MINEUR = nouveauté compatible ; CORRECTIF = correction sans changement de contrat. Indiquez-le dans <code>info.version</code> de l'<a href="../openapi/index.html">OpenAPI</a>.</li>
+      <li><b>Dépréciation</b> : marquez le champ ou l'opération avec <code>deprecated: true</code> dans OpenAPI, prévenez avec les en-têtes <code>Deprecation</code> (RFC 9745) et <code>Sunset</code> (RFC 8594, date de retrait) et mesurez qui appelle encore avant d'arrêter.</li>
+      <li><b>Règle pratique</b> : dans les modèles d'entrée et de sortie, <b>ajoutez</b> des champs librement ; ne modifiez ni ne supprimez jamais les champs existants au sein d'une même version majeure.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Renommer « juste un champ » sans monter de version</b> : c'est un breaking change, même s'il paraît minime.</li>
+      <li><b>Créer une <code>/v2</code> pour n'importe quel changement</b> : s'il est compatible, il reste dans la même version.</li>
+      <li><b>Clients stricts</b> qui échouent sur des champs inconnus : configurez le désérialiseur pour les ignorer (<code>FAIL_ON_UNKNOWN_PROPERTIES = false</code> dans Jackson).</li>
+      <li><b>Retirer la v1 sans prévenir ni mesurer</b> : annoncez une date, regardez les traces, puis arrêtez.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://semver.org/lang/es/">Gestion sémantique de version 2.0.0</a><span>Ce que signifie chaque nombre de MAJEUR.MINEUR.CORRECTIF</span></li>
+      <li><a href="https://cloud.google.com/apis/design/compatibility">Google · API Design Guide: Compatibility</a><span>Liste détaillée des changements compatibles et incompatibles</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/api-version.html">Spring Framework · API Version</a><span>Versionnage natif par en-tête, chemin ou paramètre</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9745">RFC 9745 · Deprecation header</a><span>Comment annoncer qu'une ressource est dépréciée (et RFC 8594 pour Sunset)</span></li>
+    </ul>
+    <p class="tenue">Voir aussi : <a href="../rest-diseno/index.html">Conception d'API REST</a> · <a href="../openapi/index.html">OpenAPI</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

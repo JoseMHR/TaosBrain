@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Data JPA · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-data-jpa">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring Data <span class="degradado">JPA</span></h1>
+    <p class="lead">Declara uma interface de repositório e o Spring gera as consultas.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p><b>JPA</b> mapeia classes <b><code>@Entity</code></b> a tabelas, e o <b>Hibernate</b> é a implementação que gera o SQL. O <b>Spring Data JPA</b> fica por cima: estende <b><code>JpaRepository&lt;Entidade, Id&gt;</code></b> e obtém <code>save</code>, <code>findById</code>, <code>findAll</code>, paginação…</p>
+      <p>Além disso <b>deriva consultas do nome do método</b> (<code>findByEmail</code>) ou escreve-as com <b><code>@Query</code></b>. As escritas vão dentro de <b><code>@Transactional</code></b>, e o grande perigo de desempenho é o <b>problema N+1</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Camadas: o serviço chama ClienteRepository, uma interface; o Spring Data gera a implementação que usa o EntityManager do JPA; o Hibernate traduz para SQL e envia-o por JDBC para a base de dados">
+        <defs>
+          <marker id="fj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <g font-size="13">
+          <rect x="10" y="10" width="360" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="25" y="35" font-weight="700">ClienteService</text><text x="160" y="35" class="t2">@Transactional</text>
+          <rect x="10" y="65" width="360" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="25" y="90" font-weight="700">ClienteRepository</text><text x="170" y="90" class="t2">interface, escreve-a você</text>
+          <rect x="10" y="120" width="360" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="25" y="145" font-weight="700">Spring Data + JPA</text><text x="170" y="145" class="t2">implementação gerada · EntityManager</text>
+          <rect x="10" y="175" width="360" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="25" y="200" font-weight="700">Hibernate → JDBC</text><text x="170" y="200" class="t2">gera e executa SQL</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2">
+          <line x1="190" y1="50" x2="190" y2="62" marker-end="url(#fj)"/>
+          <line x1="190" y1="105" x2="190" y2="117" marker-end="url(#fj)"/>
+          <line x1="190" y1="160" x2="190" y2="172" marker-end="url(#fj)"/>
+        </g>
+        <!-- tradução -->
+        <g font-size="12">
+          <rect x="400" y="10" width="350" height="205" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="415" y="35" font-weight="700">Método → SQL</text>
+          <text x="415" y="62">findByEmail(String email)</text>
+          <text x="415" y="80" class="t2">select … from cliente where email = ?</text>
+          <text x="415" y="110">findByPaisAndActivoTrue(String pais)</text>
+          <text x="415" y="128" class="t2">… where pais = ? and activo = true</text>
+          <text x="415" y="158">findTop5ByOrderByAltaDesc()</text>
+          <text x="415" y="176" class="t2">… order by alta desc limit 5</text>
+          <text x="415" y="203" class="t2">(nomes de campos Java, não colunas)</text>
+        </g>
+        <line x1="372" y1="85" x2="397" y2="85" stroke="var(--acento)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#fj)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="rejilla dos" style="margin:0">
+      <pre data-archivo="Pedido.java"><code>package com.ejemplo.tienda.pedido;
+
+@Entity
+@Table(name = "pedido")
+public class Pedido {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  private Cliente cliente;
+
+  @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
+  private List&lt;Linea&gt; lineas = new ArrayList&lt;&gt;();
+
+  private BigDecimal importe;
+
+  protected Pedido() {}   // JPA precisa de construtor vazio
+  // getters, métodos de negócio…
+}</code></pre>
+      <pre data-archivo="PedidoRepository.java"><code>public interface PedidoRepository
+    extends JpaRepository&lt;Pedido, Long&gt; {
+
+  // Derivado do nome
+  List&lt;Pedido&gt; findByClienteIdAndImporteGreaterThan(
+      Long clienteId, BigDecimal minimo);
+
+  // Paginado: Page traz o total; Slice não conta
+  Page&lt;Pedido&gt; findByClienteId(Long clienteId, Pageable p);
+
+  // JPQL com fetch join (evita o N+1)
+  @Query("""
+      select distinct p from Pedido p
+      join fetch p.lineas
+      where p.cliente.id = :clienteId""")
+  List&lt;Pedido&gt; conLineas(Long clienteId);
+
+  // Projeção: só as colunas necessárias
+  List&lt;ResumenPedido&gt; findByClienteEmail(String email);
+
+  record ResumenPedido(Long id, BigDecimal importe) {}
+}</code></pre>
+    </div>
+    <pre data-archivo="PedidoService.java"><code>@Transactional(readOnly = true)          // leituras por defeito
+public Page&lt;Pedido&gt; ultimos(Long clienteId) {
+  return repo.findByClienteId(clienteId, PageRequest.of(0, 20, Sort.by("id").descending()));
+}
+
+@Transactional                           // escrita: commit ao sair, rollback se RuntimeException
+public void marcarPagado(Long id) {
+  Pedido p = repo.findById(id).orElseThrow();
+  p.pagar();                             // sem save(): a entidade gerida guarda-se sozinha (dirty checking)
+}</code></pre>
+    <div class="nota aviso"><b>Problema N+1</b>: carrega 100 pedidos (1 consulta) e ao percorrer <code>p.getLineas()</code> o Hibernate lança <b>mais uma consulta por pedido</b> (100). Solução: <code>join fetch</code> no <code>@Query</code>, <code>@EntityGraph(attributePaths = "lineas")</code> ou <code>hibernate.default_batch_fetch_size</code>. Ative-o em local com <code>spring.jpa.show-sql=true</code> para o ver.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros comuns</h2>
+    <ul>
+      <li><b><code>LazyInitializationException</code></b>: aceder a uma relação LAZY fora da transação. Carregue o necessário com fetch join ou devolva um DTO.</li>
+      <li><b><code>FetchType.EAGER</code> "para que funcione"</b>: carrega a mais em todas as consultas. Deixe LAZY e peça explicitamente o que precisa.</li>
+      <li><b><code>@Transactional</code> em métodos privados ou chamados a partir da mesma classe</b>: o proxy não atua e não há transação.</li>
+      <li><b><code>findAll()</code> sobre tabelas grandes</b>: pagine sempre com <code>Pageable</code>.</li>
+      <li><b>Usar um record como <code>@Entity</code></b>: não serve (JPA precisa de construtor vazio e campos mutáveis); serve como projeção.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html">Spring Data JPA · Query Methods</a><span>Palavras-chave dos métodos derivados, @Query e paginação</span></li>
+      <li><a href="https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html">Spring Data JPA · Projections</a><span>Projeções com interfaces e records</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">Spring Framework · @Transactional</a><span>Propagação, readOnly, rollback e limitações do proxy</span></li>
+      <li><a href="https://spring.io/guides/gs/accessing-data-jpa">Spring Guide · Accessing Data with JPA</a><span>Primeiro repositório passo a passo</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

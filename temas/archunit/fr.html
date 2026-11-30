@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArchUnit · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="archunit">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Arch<span class="degradado">Unit</span></h1>
+    <p class="lead">L’architecture écrite sous forme de tests : si quelqu’un saute une couche, le build échoue.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu’est-ce que c’est</h2>
+    <div class="que-es">
+      <p><b>ArchUnit</b> est une bibliothèque Java qui analyse le <b>bytecode</b> de vos classes et vérifie des <b>règles d’architecture</b> dans un test JUnit ordinaire : quel package peut dépendre de quel autre, comment les classes sont nommées, quelles annotations vont où, absence de cycles.</p>
+      <p>Les règles de l’équipe ne vivent plus dans un document : elles sont <b>vérifiées à chaque build</b>, avec un message qui explique <b>pourquoi</b> la règle existe.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Trois couches : controller, usecase et domaine. Les flèches autorisées vont du controller au usecase et du usecase au domaine. Une flèche directe du controller vers le repository d’infrastructure est barrée en rouge car la règle ArchUnit l’interdit">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+          <marker id="flp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <rect x="20" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="100" y="70" text-anchor="middle" font-size="14" font-weight="700">controller</text>
+        <text x="100" y="90" text-anchor="middle" font-size="10" class="t2">..controller..</text>
+        <rect x="300" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="380" y="70" text-anchor="middle" font-size="14" font-weight="700">usecase</text>
+        <text x="380" y="90" text-anchor="middle" font-size="10" class="t2">..usecase..</text>
+        <rect x="580" y="40" width="160" height="70" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="660" y="70" text-anchor="middle" font-size="14" font-weight="700">domaine</text>
+        <text x="660" y="90" text-anchor="middle" font-size="10" class="t2">sans dépendances Spring</text>
+        <line x1="180" y1="75" x2="296" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <line x1="460" y1="75" x2="576" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <text x="238" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">autorisé</text>
+        <text x="518" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">autorisé</text>
+        <!-- infrastructure -->
+        <rect x="300" y="150" width="160" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="380" y="176" text-anchor="middle" font-size="14" font-weight="700">repository</text>
+        <text x="380" y="195" text-anchor="middle" font-size="10" class="t2">..infraestructura..</text>
+        <!-- flèche interdite -->
+        <line x1="120" y1="110" x2="296" y2="178" stroke="var(--peligro)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#flp)"/>
+        <line x1="190" y1="126" x2="226" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <line x1="226" y1="126" x2="190" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <text x="150" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="var(--peligro)">interdit</text>
+        <text x="150" y="216" text-anchor="middle" font-size="10" class="t2">contourner le usecase</text>
+        <text x="610" y="175" font-size="11" class="t2">Le test échoue et liste</text>
+        <text x="610" y="191" font-size="11" class="t2">chaque violation avec</text>
+        <text x="610" y="207" font-size="11" class="t2">classe et ligne.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="ArquitecturaTest.java"><code>package com.ejemplo.tienda;
+
+@AnalyzeClasses(packages = "com.ejemplo.tienda", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArquitecturaTest {
+
+  @ArchTest
+  static final ArchRule capas = layeredArchitecture()
+      .consideringOnlyDependenciesInLayers()
+      .layer("Controller").definedBy("..controller..")
+      .layer("Usecase").definedBy("..usecase..")
+      .layer("Dominio").definedBy("..dominio..")
+      .layer("Infraestructura").definedBy("..infraestructura..")
+      .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
+      .whereLayer("Usecase").mayOnlyBeAccessedByLayers("Controller")
+      .whereLayer("Infraestructura").mayOnlyBeAccessedByLayers("Usecase")
+      .because("le controller ne fait qu’orchestrer : la logique et l’accès aux données passent par le usecase");
+
+  @ArchTest
+  static final ArchRule dominioPuro = noClasses()
+      .that().resideInAPackage("..dominio..")
+      .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..")
+      .because("le domaine ne doit pas dépendre des frameworks");
+
+  @ArchTest
+  static final ArchRule nombresUsecase = classes()
+      .that().resideInAPackage("..usecase..").and().areTopLevelClasses()
+      .should().haveSimpleNameEndingWith("Usecase");
+
+  @ArchTest
+  static final ArchRule sinCiclos = slices()
+      .matching("com.ejemplo.tienda.(*)..")
+      .should().beFreeOfCycles();
+}</code></pre>
+    <div class="nota consejo">Sur un projet ancien avec beaucoup de violations, utilisez <code>FreezingArchRule.freeze(regla)</code> : il enregistre les violations actuelles et ne fait échouer le build que pour les <b>nouvelles</b>.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Motifs de package mal écrits</b> : <code>"controller"</code> ne correspond à rien ; utilisez <code>"..controller.."</code> (les deux points = n’importe quel sous-package).</li>
+      <li><b>Analyser aussi les tests</b> : les tests sautent souvent des couches exprès ; excluez-les avec <code>ImportOption.DoNotIncludeTests</code>.</li>
+      <li><b>Règles sans <code>because(...)</code></b> : celui qui casse la règle ne sait pas pourquoi elle existe et la « corrige » en la désactivant.</li>
+      <li><b>Règles qui ne vérifient rien</b> : si le <code>that()</code> ne trouve aucune classe, le test échoue par défaut (<code>failOnEmptyShould</code>) ; ne le désactivez pas sans revoir le motif.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://www.archunit.org/getting-started">ArchUnit · Getting Started</a><span>Dépendance Maven/Gradle et premier test avec JUnit 5</span></li>
+      <li><a href="https://www.archunit.org/userguide/html/000_Index.html">ArchUnit · User Guide</a><span>API des règles, architecture en couches, slices, freezing et configuration</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

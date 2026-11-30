@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MySQL, PostgreSQL e Oracle · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mysql-postgresql-oracle">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>MySQL, PostgreSQL e <span class="degradado">Oracle</span></h1>
+    <p class="lead">Tre motori relazionali, lo stesso SQL di base e parecchie sfumature.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Tutti e tre sono <b>database relazionali</b>: tabelle, chiavi, transazioni e <a href="../sql-chuleta/index.html">SQL</a> standard. Un semplice <code>SELECT … JOIN … WHERE</code> funziona allo stesso modo in tutti.</p>
+      <p>Le differenze stanno nella <b>licenza</b>, nei <b>tipi aggiuntivi</b> (JSON, array), nel modo di generare gli <b>id</b>, di <b>paginare</b> e negli strumenti. <b>MySQL</b> è semplice e molto diffuso nel web, <b>PostgreSQL</b> è libero e molto completo, e <b>Oracle</b> è commerciale e frequente nei grandi sistemi.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Nucleo comune di SQL standard condiviso da MySQL, PostgreSQL e Oracle, e le caratteristiche proprie di ciascuno">
+        <rect x="150" y="15" width="420" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="360" y="37" text-anchor="middle" font-weight="700">SQL standard comune</text>
+        <text x="360" y="55" text-anchor="middle" font-size="12" class="t2">SELECT · JOIN · GROUP BY · PK/FK · transazioni · MVCC</text>
+        <line x1="290" y1="65" x2="120" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <line x1="360" y1="65" x2="360" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <line x1="430" y1="65" x2="600" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <g font-size="12">
+          <rect x="15" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="120" y="124" text-anchor="middle" font-weight="700" font-size="15">MySQL</text>
+          <text x="30" y="148" class="t2">GPL + edizione commerciale</text>
+          <text x="30" y="168" font-family="var(--mono)">AUTO_INCREMENT</text>
+          <text x="30" y="188" font-family="var(--mono)">LIMIT 10 OFFSET 20</text>
+          <text x="30" y="206" class="t2">Fork libero: MariaDB</text>
+
+          <rect x="255" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="360" y="124" text-anchor="middle" font-weight="700" font-size="15">PostgreSQL</text>
+          <text x="270" y="148" class="t2">Licenza libera permissiva</text>
+          <text x="270" y="168" font-family="var(--mono)">IDENTITY · sequenze</text>
+          <text x="270" y="188" font-family="var(--mono)">JSONB · array</text>
+          <text x="270" y="206" class="t2">Estensioni (PostGIS…)</text>
+
+          <rect x="495" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="600" y="124" text-anchor="middle" font-weight="700" font-size="15">Oracle</text>
+          <text x="510" y="148" class="t2">Commerciale (a pagamento)</text>
+          <text x="510" y="168" font-family="var(--mono)">SEQUENCE · IDENTITY</text>
+          <text x="510" y="188" font-family="var(--mono)">FETCH FIRST 10 ROWS</text>
+          <text x="510" y="206" class="t2">PL/SQL · VARCHAR2</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="comparativa" class="ficha-bloque">
+    <h2>Confronto</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>MySQL</th><th>PostgreSQL</th><th>Oracle</th></tr></thead>
+        <tbody>
+          <tr><td><b>Licenza</b></td><td>Community con GPL; edizione Enterprise a pagamento (di proprietà di Oracle).</td><td>PostgreSQL License, libera e permissiva. Nessuna edizione a pagamento.</td><td>Commerciale. Esiste un'edizione gratuita limitata per imparare e sviluppare.</td></tr>
+          <tr><td><b>JSON</b></td><td>Tipo <code>JSON</code>.</td><td><code>JSON</code> e <code>JSONB</code> (binario, indicizzabile con GIN: il più potente).</td><td>Supporto JSON nativo nelle versioni recenti.</td></tr>
+          <tr><td><b>Array</b></td><td class="no">No</td><td class="si">Sì: <code>TEXT[]</code>, <code>INT[]</code></td><td class="parcial">Collezioni (<code>VARRAY</code>), poco usate nelle tabelle</td></tr>
+          <tr><td><b>Id automatici</b></td><td><code>id INT AUTO_INCREMENT</code></td><td><code>id INT GENERATED ALWAYS AS IDENTITY</code> (prima <code>SERIAL</code>); sotto, una sequenza.</td><td><code>CREATE SEQUENCE</code> + <code>seq.NEXTVAL</code>, oppure <code>GENERATED AS IDENTITY</code>.</td></tr>
+          <tr><td><b>Paginazione</b></td><td><code>LIMIT 10 OFFSET 20</code></td><td><code>LIMIT 10 OFFSET 20</code> o lo standard <code>OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY</code></td><td><code>OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY</code> (codice vecchio: <code>ROWNUM</code>)</td></tr>
+          <tr><td><b>Concorrenza</b></td><td>MVCC con InnoDB. Isolamento predefinito: <code>REPEATABLE READ</code>.</td><td>MVCC che salva le versioni delle righe nella tabella (richiede <code>VACUUM</code>, che è automatico). Predefinito: <code>READ COMMITTED</code>.</td><td>MVCC con segmenti di undo. Predefinito: <code>READ COMMITTED</code>.</td></tr>
+          <tr><td><b>Testo vuoto</b></td><td><code>''</code> ≠ <code>NULL</code></td><td><code>''</code> ≠ <code>NULL</code></td><td><b><code>''</code> viene salvato come <code>NULL</code></b></td></tr>
+          <tr><td><b>Linguaggio procedurale</b></td><td>Stored procedure SQL</td><td>PL/pgSQL</td><td>PL/SQL</td></tr>
+          <tr><td><b>Strumenti</b></td><td><code>mysql</code>, MySQL Workbench</td><td><code>psql</code>, pgAdmin</td><td>SQL*Plus, SQLcl, SQL Developer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tenue"><b>MVCC</b> (controllo della concorrenza multiversione): ogni transazione vede una "fotografia" coerente dei dati, quindi le letture non bloccano le scritture. Approfondisci in <a href="../transacciones/index.html">transazioni</a>. DBeaver o i plugin database degli IDE vanno bene per tutti e tre.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="MySQL">
+<pre data-archivo="mysql.sql"><code>CREATE TABLE personas (
+  id     INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL
+);
+SELECT nombre FROM personas ORDER BY nombre LIMIT 10 OFFSET 20;</code></pre>
+      </div>
+      <div class="tab" data-titulo="PostgreSQL">
+<pre data-archivo="postgres.sql"><code>CREATE TABLE personas (
+  id      INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre  VARCHAR(100) NOT NULL,
+  aficiones TEXT[],          -- {'leggere','nuotare'}
+  extra   JSONB              -- {"edad": 30}
+);
+SELECT nombre FROM personas WHERE extra-&gt;&gt;'edad' = '30' LIMIT 10;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Oracle">
+<pre data-archivo="oracle.sql"><code>CREATE TABLE personas (
+  id     NUMBER GENERATED AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR2(100) NOT NULL
+);
+SELECT nombre FROM personas ORDER BY nombre
+OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY;</code></pre>
+      </div>
+    </div>
+
+    <h3>Quale scegliere?</h3>
+    <ul>
+      <li><b>PostgreSQL</b>: la scelta predefinita per i progetti nuovi. Libero, molto aderente allo standard, JSONB, estensioni e buon supporto nel cloud.</li>
+      <li><b>MySQL</b> (o <b>MariaDB</b>, il suo fork libero creato dagli autori originali e quasi compatibile): applicazioni web semplici, hosting economico, ampio ecosistema (WordPress, PHP).</li>
+      <li><b>Oracle</b>: quando l'organizzazione lo ha già, con molto PL/SQL esistente o esigenze di supporto e alta disponibilità di livello enterprise.</li>
+      <li><b>SQL Server</b> (Microsoft): comune negli ambienti .NET/Windows. Usa T-SQL, <code>IDENTITY</code>, <code>TOP 10</code> e <code>OFFSET … FETCH NEXT</code>.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Testare con un motore e fare deploy su un altro</b> (ad es. H2 nei test e Oracle in produzione): usa lo stesso con <a href="../testcontainers/index.html">Testcontainers</a>.</li>
+      <li><b>In Oracle, filtrare con <code>WHERE nombre = ''</code></b>: non restituisce mai nulla, perché <code>''</code> è <code>NULL</code>. Usa <code>IS NULL</code>.</li>
+      <li><b>Copiare <code>LIMIT</code> in Oracle</b> o <code>ROWNUM</code> in PostgreSQL: la paginazione è la prima cosa che cambia tra i motori.</li>
+      <li><b>Dare per scontato lo stesso isolamento</b>: MySQL e PostgreSQL non si comportano allo stesso modo con letture ripetute all'interno di una transazione.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/datatype-json.html">PostgreSQL · JSON Types</a><span>JSON contro JSONB e i loro operatori</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/mvcc-intro.html">PostgreSQL · Concurrency Control</a><span>Come funziona MVCC</span></li>
+      <li><a href="https://dev.mysql.com/doc/refman/8.4/en/">MySQL Reference Manual</a><span>Documentazione ufficiale di MySQL</span></li>
+      <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/">Oracle Database Documentation</a><span>Documentazione ufficiale di Oracle</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic versioning · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="versionado-semantico">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Semantic <span class="degradado">versioning</span></h1>
+    <p class="lead">MAJOR.MINOR.PATCH: the version number tells your users whether they can upgrade without fear.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>SemVer</b> is a convention for numbering versions as <b>MAJOR.MINOR.PATCH</b> (e.g. <code>2.4.1</code>). You bump <b>PATCH</b> when you fix a bug without changing the API, <b>MINOR</b> when you add something compatible, and <b>MAJOR</b> when you break something others relied on.</p>
+      <p>That way, anyone depending on your library knows that going from <code>2.4.1</code> to <code>2.5.0</code> is safe, and that <code>3.0.0</code> means reviewing their code.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="Version 2.4.1 broken down into MAJOR, MINOR and PATCH, showing which change bumps each number and how the others end up">
+        <g font-size="44" font-weight="bold" text-anchor="middle">
+          <text x="150" y="70" fill="var(--peligro)">2</text>
+          <text x="265" y="70">.</text>
+          <text x="380" y="70" fill="var(--acento)">4</text>
+          <text x="495" y="70">.</text>
+          <text x="610" y="70" fill="var(--ok)">1</text>
+          <text x="695" y="66" font-size="22" class="t2">-rc.1</text>
+        </g>
+        <g font-size="13" text-anchor="middle" font-weight="bold">
+          <text x="150" y="98">MAJOR</text>
+          <text x="380" y="98">MINOR</text>
+          <text x="610" y="98">PATCH</text>
+          <text x="700" y="98" font-size="11" font-weight="normal" class="t2">pre-release</text>
+        </g>
+        <g stroke-width="2">
+          <rect x="40" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <rect x="270" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="500" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="13" text-anchor="middle">
+          <text x="150" y="150" font-weight="bold">You break compatibility</text>
+          <text x="150" y="175" class="t2">remove or rename a method</text>
+          <text x="150" y="195" class="t2">change a required field</text>
+          <text x="150" y="232" font-weight="bold">2.4.1 → 3.0.0</text>
+
+          <text x="380" y="150" font-weight="bold">You add something compatible</text>
+          <text x="380" y="175" class="t2">new endpoint or method</text>
+          <text x="380" y="195" class="t2">new optional field</text>
+          <text x="380" y="232" font-weight="bold">2.4.1 → 2.5.0</text>
+
+          <text x="610" y="150" font-weight="bold">You fix a bug</text>
+          <text x="610" y="175" class="t2">without changing the API</text>
+          <text x="610" y="195" class="t2">or the expected behaviour</text>
+          <text x="610" y="232" font-weight="bold">2.4.1 → 2.4.2</text>
+        </g>
+      </svg>
+      <p class="tenue">When you bump a number, the ones to its right go back to 0.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Version</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>0.y.z</code></td><td>Initial development: anything may change, the API is not stable yet.</td></tr>
+          <tr><td><code>1.0.0</code></td><td>First stable public API. From here on the rules apply.</td></tr>
+          <tr><td><code>1.3.0-rc.1</code></td><td><b>Release candidate</b>: almost ready, for testing before publishing <code>1.3.0</code>.</td></tr>
+          <tr><td><code>1.3.0-SNAPSHOT</code></td><td><b>Maven</b> convention: a version under development, can be republished and changes daily. Never goes to production.</td></tr>
+          <tr><td><code>1.3.0+build.42</code></td><td>Build metadata: ignored when comparing versions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Precedence order: <code>1.3.0-rc.1</code> &lt; <code>1.3.0</code> &lt; <code>1.3.1</code> &lt; <code>1.4.0</code> &lt; <code>2.0.0</code>.</p>
+
+    <h3>Choosing the version from the PR title</h3>
+    <p>Many teams don't edit the number by hand: the <b>pull request title</b> carries a keyword (<code>PATCH</code>, <code>MINOR</code> or <code>MAJOR</code>) and, on merge to <code>main</code>, the <b>CI</b> computes the next version from the last tag, publishes it and creates the <b>Git tag</b>.</p>
+    <pre data-archivo="Flow"><code>Last tag:    v1.4.2
+PR:          "MINOR: add optional age field to Persona"
+Merge → CI:  1.4.2 + MINOR = 1.5.0
+             git tag v1.5.0 &amp;&amp; git push origin v1.5.0
+             publishes library 1.5.0 to the artifact repository</code></pre>
+    <p>Another option is to derive it from commit messages with <a href="../conventional-commits/index.html">Conventional Commits</a> (<code>fix</code> → PATCH, <code>feat</code> → MINOR, <code>BREAKING CHANGE</code> → MAJOR). See also <a href="../github-actions/index.html">CI with GitHub Actions</a> and <a href="../repositorio-artefactos/index.html">artifact repositories</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Breaking something in a PATCH or MINOR</b>: removing a field from a response or making an optional one required is MAJOR, even if the change is a single line.</li>
+      <li><b>Republishing the same version</b>: a published version is immutable. If it was wrong, publish the next one.</li>
+      <li><b>Shipping a <code>-SNAPSHOT</code> to production</b>: its content changes without notice; it is not reproducible.</li>
+      <li><b>Forgetting to reset</b>: from <code>1.4.2</code> a MINOR goes to <code>1.5.0</code>, not <code>1.5.2</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://semver.org/lang/es/">Semantic Versioning 2.0.0 (Spanish edition)</a><span>The official specification, with FAQ</span></li>
+      <li><a href="https://maven.apache.org/guides/getting-started/index.html#What_is_a_SNAPSHOT_version.3F">Maven · What is a SNAPSHOT version?</a><span>How Maven handles development versions</span></li>
+      <li><a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases">GitHub · About releases</a><span>Tags and releases published from a repository</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

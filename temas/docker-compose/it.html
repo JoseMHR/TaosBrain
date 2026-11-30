@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Compose · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="docker-compose">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Docker <span class="degradado">Compose</span></h1>
+    <p class="lead">Descrivi in un YAML tutti i container di cui la tua app ha bisogno e avviali con un solo comando.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><b>Docker Compose</b> legge un file <code>compose.yaml</code> con una lista di <b>service</b> (ognuno un container) e li avvia insieme in una <b>rete comune</b> dove si vedono <b>per nome</b>. Per ogni servizio indichi image, <b>ports</b>, <b>volumes</b>, <b>environment</b> e <b>depends_on</b>.</p>
+      <p>È il modo abituale per avere in locale il database, la cache e la tua app con <code>docker compose up -d</code>. Se non conosci immagini e container, inizia da <a href="../docker/index.html">Docker</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 250" role="img" aria-label="Un compose.yaml definisce tre servizi, app, db e cache, dentro una rete comune; l'app parla con db tramite il nome db:5432 e con cache tramite cache:6379; la porta 8080 è pubblicata sulla tua macchina e db conserva i dati in un volume">
+        <defs>
+          <marker id="dc-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="90" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="75" y="115">Il tuo browser</text>
+          <text x="75" y="134" font-size="11" class="t2">localhost:8080</text>
+
+          <rect x="180" y="15" width="440" height="200" rx="12" fill="none" stroke="var(--acento-2)" stroke-dasharray="6 4"/>
+          <text x="400" y="36" font-size="12" class="t2">rete di default del progetto (compose up)</text>
+
+          <rect x="210" y="90" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="280" y="115">app</text>
+          <text x="280" y="134" font-size="11" class="t2">porta 8080</text>
+
+          <rect x="450" y="50" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="520" y="75">db</text>
+          <text x="520" y="94" font-size="11" class="t2">postgres · 5432</text>
+
+          <rect x="450" y="140" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="520" y="165">cache</text>
+          <text x="520" y="184" font-size="11" class="t2">redis · 6379</text>
+
+          <rect x="650" y="50" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="720" y="75">volume</text>
+          <text x="720" y="94" font-size="11" class="t2">datos-pg</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#dc-fl)">
+          <path d="M140,120 L208,120"/>
+          <path d="M350,110 L448,85"/>
+          <path d="M350,130 L448,165"/>
+          <path d="M590,80 L648,80"/>
+        </g>
+        <g font-size="11" text-anchor="middle" font-family="monospace">
+          <text x="75" y="172">ports 8080:8080</text>
+          <text x="398" y="88">db:5432</text>
+          <text x="398" y="164">cache:6379</text>
+        </g>
+        <text x="400" y="240" font-size="12" text-anchor="middle" class="t2">Dentro la rete, il nome del servizio è il suo indirizzo (DNS): niente localhost.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <pre data-archivo="compose.yaml"><code>services:
+  app:
+    build: .                        # oppure image: tareas:1.0
+    ports:
+      - "8080:8080"                 # porta-della-tua-macchina:porta-del-container
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tareas
+      SPRING_DATASOURCE_USERNAME: ana
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}   # letta dal tuo ambiente o da .env
+      SPRING_DATA_REDIS_HOST: cache
+    depends_on:
+      db:
+        condition: service_healthy  # attende che postgres risponda
+      cache:
+        condition: service_started
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tareas
+      POSTGRES_USER: ana
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos-pg:/var/lib/postgresql/data         # i dati sopravvivono al container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ana -d tareas"]
+      interval: 5s
+      retries: 10
+
+  cache:
+    image: redis:7
+    ports:
+      - "6379:6379"                 # solo se vuoi collegarti dalla tua macchina
+
+volumes:
+  datos-pg:</code></pre>
+    <pre><code>docker compose up -d            # crea e avvia tutto in background
+docker compose ps               # stato di ogni servizio
+docker compose logs -f app      # segue i log di un servizio
+docker compose exec db psql -U ana tareas   # entrare in un container
+docker compose up -d --build    # ricostruisce l'immagine di app dopo modifiche al codice
+docker compose stop             # ferma senza cancellare
+docker compose down             # ferma ed elimina container e rete
+docker compose down -v          # ... e anche i volumi (cancella i dati!)</code></pre>
+    <p class="tenue">Il file <code>.env</code> accanto al <code>compose.yaml</code> riempie le <code>${VARIABILI}</code>; non caricarlo su Git. Redis come cache: <a href="../redis-cache/index.html">Redis e cache</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Usare <code>localhost</code> tra i servizi</b>: dentro un container, localhost è il container stesso. Usa il nome del servizio (<code>db</code>).</li>
+      <li><b>Credere che <code>depends_on</code> aspetti che il database sia pronto</b>: ordina solo l'avvio. Aggiungi <code>healthcheck</code> e <code>condition: service_healthy</code>.</li>
+      <li><b><code>down -v</code> per sbaglio</b>: cancella i volumi e con loro tutti i dati.</li>
+      <li><b>Porta occupata</b> (<code>port is already allocated</code>): hai già qualcosa in ascolto su quella porta; cambia quella a sinistra (<code>"5433:5432"</code>).</li>
+      <li><b>Password scritte nel YAML</b> che finisce su Git: usa <code>${VAR}</code> e un <code>.env</code> ignorato.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.docker.com/compose/">Docker Compose</a><span>Panoramica e primi passi</span></li>
+      <li><a href="https://docs.docker.com/reference/compose-file/services/">Compose file · services</a><span>Tutte le chiavi: ports, volumes, environment, depends_on, healthcheck</span></li>
+      <li><a href="https://docs.docker.com/reference/cli/docker/compose/">docker compose (CLI)</a><span>up, down, logs, exec, ps…</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

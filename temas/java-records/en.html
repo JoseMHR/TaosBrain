@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Records · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-records">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java <span class="degradado">Records</span></h1>
+    <p class="lead">Immutable data classes declared in a single line.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>record</b> (Java 16+) is a class meant only to <b>carry data</b>. You declare its components and the compiler generates the <b>constructor</b>, the <b>accessors</b> (<code>name()</code>, no <code>get</code>), <code>equals</code>, <code>hashCode</code> and <code>toString</code>.</p>
+      <p>Its fields are <b>final</b>: there are no setters. Ideal for DTOs, API responses, map keys and query results.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Before: classic class (~40 lines)</span>
+          <pre><code>public final class Punto {
+  private final int x;
+  private final int y;
+  public Punto(int x, int y) { … }
+  public int getX() { … }
+  public int getY() { … }
+  @Override public boolean equals(Object o) { … }
+  @Override public int hashCode() { … }
+  @Override public String toString() { … }
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Now: record (1 line)</span>
+          <pre><code>public record Punto(int x, int y) {}
+
+var p = new Punto(3, 4);
+p.x();          // 3
+p.equals(new Punto(3, 4)); // true
+p.toString();   // Punto[x=3, y=4]</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="Pedido.java"><code>public record Pedido(String id, BigDecimal importe, List&lt;String&gt; lineas) {
+
+  // Compact constructor: validate and normalize
+  public Pedido {
+    Objects.requireNonNull(id, "id is required");
+    if (importe.signum() &lt; 0) throw new IllegalArgumentException("negative amount");
+    lineas = List.copyOf(lineas);   // immutable copy
+  }
+
+  // You can add methods and static factories
+  public static Pedido vacio(String id) { return new Pedido(id, BigDecimal.ZERO, List.of()); }
+  public boolean esGratis() { return importe.signum() == 0; }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Assuming it is "deeply" immutable</b>: if a component is a mutable <code>List</code>, it can be modified from outside. Copy it with <code>List.copyOf</code>.</li>
+      <li><b>Using it as a JPA entity</b>: JPA needs a no-args constructor and mutable fields; records cannot be an <code>@Entity</code> (they work for projections).</li>
+      <li><b>Looking for <code>getX()</code></b>: accessors have the same name as the component, <code>x()</code>.</li>
+      <li><b>Trying to inherit</b>: a record is <code>final</code> and cannot extend another class (it can implement interfaces).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://openjdk.org/jeps/395">JEP 395: Records</a><span>The specification: motivation, rules and restrictions</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/language/records.html">Oracle · Record Classes (Java 21)</a><span>Official guide with compact constructor examples</span></li>
+      <li><a href="https://dev.java/learn/records/">dev.java · Using Records</a><span>Official step-by-step tutorial</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

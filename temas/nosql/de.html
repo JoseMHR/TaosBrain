@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoSQL: Typen und wann man sie einsetzt · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="nosql">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>NoSQL: Typen und <span class="degradado">wann</span> man sie einsetzt</h1>
+    <p class="lead">Datenbanken ohne feste Tabellen, gedacht für konkrete Anwendungsfälle.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>NoSQL</b> („not only SQL") fasst Datenbanken zusammen, die <b>nicht das relationale Tabellenmodell</b> verwenden. Jede Familie organisiert die Daten auf ihre Weise: <b>Dokumente</b>, <b>Key-Value</b>, <b>Wide-Column</b> oder <b>Graph</b>.</p>
+      <p>Sie bieten meist ein <b>flexibles Schema</b> und <b>horizontale Skalierung</b> (Daten auf viele Maschinen verteilen), im Gegenzug für weniger JOINs, eingeschränktere Transaktionen und oft „eventual consistency". Sie ersetzen <a href="../bd-relacionales/index.html">relationale Datenbanken</a> nicht: Sie ergänzen sie.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Die vier NoSQL-Familien mit einem Beispiel, wie sie Ana speichern: JSON-Dokument, Key-Value, Zeile einer Wide-Column-Datenbank und Knoten eines Graphen">
+        <g font-size="12">
+          <!-- documental -->
+          <rect x="15" y="15" width="335" height="110" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="30" y="38" font-weight="700" font-size="14">Dokumentenorientiert</text>
+          <text x="335" y="38" text-anchor="end" class="t2">MongoDB</text>
+          <g font-family="var(--mono)">
+            <text x="30" y="62">{ "nombre": "Ana", "edad": 30,</text>
+            <text x="30" y="80">  "mascotas": [ {"nombre": "Toby"} ] }</text>
+          </g>
+          <text x="30" y="110" class="t2">Komplette, verschachtelte JSON-Objekte</text>
+          <!-- clave-valor -->
+          <rect x="370" y="15" width="335" height="110" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="385" y="38" font-weight="700" font-size="14">Key-Value</text>
+          <text x="690" y="38" text-anchor="end" class="t2">Redis · DynamoDB</text>
+          <g font-family="var(--mono)">
+            <text x="385" y="62">"persona:1"  →  "Ana"</text>
+            <text x="385" y="80">"sesion:abc" →  {…}   (TTL 30 min)</text>
+          </g>
+          <text x="385" y="110" class="t2">Ein riesiges, blitzschnelles Dictionary</text>
+          <!-- columnar -->
+          <rect x="15" y="140" width="335" height="110" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="30" y="163" font-weight="700" font-size="14">Wide-Column</text>
+          <text x="335" y="163" text-anchor="end" class="t2">Cassandra</text>
+          <g font-family="var(--mono)">
+            <text x="30" y="187">ana | 09:00=72 | 09:01=75 | …</text>
+            <text x="30" y="205">luis | 09:00=64 | …</text>
+          </g>
+          <text x="30" y="235" class="t2">Viele Schreibzugriffe auf viele Knoten verteilt</text>
+          <!-- grafo -->
+          <rect x="370" y="140" width="335" height="110" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="385" y="163" font-weight="700" font-size="14">Graphen</text>
+          <text x="690" y="163" text-anchor="end" class="t2">Neo4j</text>
+          <circle cx="420" cy="200" r="20" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="420" y="204" text-anchor="middle">Ana</text>
+          <circle cx="545" cy="200" r="20" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="545" y="204" text-anchor="middle">Luis</text>
+          <circle cx="660" cy="200" r="20" fill="none" stroke="var(--ok)" stroke-width="2"/><text x="660" y="204" text-anchor="middle">Bea</text>
+          <line x1="440" y1="200" x2="525" y2="200" stroke="var(--ok)" stroke-width="2"/><text x="482" y="192" text-anchor="middle" class="t2">FREUNDIN_VON</text>
+          <line x1="565" y1="200" x2="640" y2="200" stroke="var(--ok)" stroke-width="2"/><text x="602" y="192" text-anchor="middle" class="t2">FREUND_VON</text>
+          <text x="385" y="240" class="t2">Die Beziehungen sind das Wichtige</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="familias" class="ficha-bloque">
+    <h2>Die vier Familien</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Typ</th><th>Beispiele</th><th>Gut für</th><th>Schlecht für</th></tr></thead>
+        <tbody>
+          <tr><td><b>Dokumentenorientiert</b></td><td>MongoDB, Couchbase</td><td>Daten mit variabler Form, die zusammen gelesen werden (Benutzerprofil, Katalog).</td><td>Viele Beziehungen zwischen verschiedenen Dokumenten.</td></tr>
+          <tr><td><b>Key-Value</b></td><td>Redis, DynamoDB</td><td>Cache, Sessions, Zähler; Lesen per exaktem Schlüssel in Millisekunden.</td><td>Suchen nach beliebigen Feldern oder komplexe Abfragen.</td></tr>
+          <tr><td><b>Wide-Column</b></td><td>Cassandra, HBase</td><td>Enorme Schreibvolumen (Sensormesswerte, Logs, Events).</td><td>Abfragen, die beim Tabellendesign nicht vorgesehen waren.</td></tr>
+          <tr><td><b>Graphen</b></td><td>Neo4j</td><td>Netzwerke und Empfehlungen: „Freunde meiner Freunde", Routen.</td><td>Massive Auflistungen oder einfache Aggregationen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tenue">DynamoDB (AWS) ist Key-Value und dokumentenorientiert zugleich. Redis hat auch Listen, Sets und mehr: siehe <a href="../redis-cache/index.html">Cache mit Redis</a>. Für Dokumente siehe <a href="../mongodb/index.html">MongoDB</a>.</p>
+  </section>
+
+  <section id="cap" class="ficha-bloque">
+    <h2>Das CAP-Theorem einfach erklärt</h2>
+    <p>In einem auf mehrere Maschinen verteilten System kannst du nur <b>zwei von drei</b> Eigenschaften gleichzeitig garantieren, und da Netzwerkausfälle (P) passieren werden, wählst du in der Praxis zwischen C und A, wenn ein Ausfall eintritt:</p>
+    <div class="rejilla">
+      <div><span class="etq">C · Konsistenz</span><p>Alle Knoten liefern den aktuellsten Wert.</p></div>
+      <div><span class="etq">A · Verfügbarkeit</span><p>Jeder Knoten antwortet immer, auch mit einem etwas älteren Wert.</p></div>
+      <div><span class="etq">P · Partitionstoleranz</span><p>Das System funktioniert weiter, wenn das Netz zwischen den Knoten ausfällt.</p></div>
+    </div>
+    <p><b>CP</b>: Gibt lieber einen Fehler als einen alten Wert zurück (z. B. MongoDB mit Standardkonfiguration). <b>AP</b>: Antwortet lieber immer und synchronisiert später — das nennt man <b>eventual consistency</b> (Cassandra, DynamoDB standardmäßig).</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis: relational oder NoSQL?</h2>
+    <ul>
+      <li><b>Wähle standardmäßig relational</b> (PostgreSQL, MySQL…): Daten mit klaren Beziehungen, du brauchst ACID-Transaktionen über mehrere Tabellen, vielfältige Abfragen und JOINs. Siehe <a href="../mysql-postgresql-oracle/index.html">Vergleich der Datenbanken</a>.</li>
+      <li><b>Dokumentenorientiert</b>, wenn jedes „Ding" als Ganzes gelesen und geschrieben wird und sich seine Form oft ändert.</li>
+      <li><b>Key-Value</b> als Cache oder Session-Speicher vor der Hauptdatenbank.</li>
+      <li><b>Wide-Column</b>, wenn du sehr viel schreibst und vorher weißt, wie du abfragen wirst.</li>
+      <li><b>Graphen</b>, wenn die Fragen sich um Verbindungen drehen.</li>
+    </ul>
+    <p class="nota consejo">Es ist normal, mehrere zu kombinieren: PostgreSQL als Single Source of Truth + Redis als Cache. Und PostgreSQL mit <code>JSONB</code> deckt viele „dokumentenorientierte" Fälle ab, ohne eine weitere Datenbank einzuführen.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>NoSQL wählen, „weil es skaliert"</b>, ohne dieses Volumen zu haben: Du verlierst JOINs und Transaktionen und bekommst nichts dafür.</li>
+      <li><b>„Schemalos" heißt nicht „ohne Design"</b>: Das Schema wandert in den Code und muss genauso versioniert werden.</li>
+      <li><b>Wie im Relationalen modellieren</b> (ein Dokument pro Tabelle und „JOINs" von Hand): In NoSQL entwirft man ausgehend von den Abfragen.</li>
+      <li><b>Eventual consistency vergessen</b>: Ein Read direkt nach dem Write kann noch den alten Wert liefern.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.mongodb.com/resources/basics/databases/nosql-explained">MongoDB · NoSQL Explained</a><span>Arten von NoSQL-Datenbanken und Vergleich mit SQL</span></li>
+      <li><a href="https://cassandra.apache.org/doc/latest/">Apache Cassandra · Dokumentation</a><span>Wide-Column-Modell und einstellbare Konsistenz</span></li>
+      <li><a href="https://neo4j.com/docs/">Neo4j · Dokumentation</a><span>Graphdatenbanken und die Sprache Cypher</span></li>
+      <li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html">Amazon DynamoDB · Developer Guide</a><span>Verwalteter Key-Value-Store in AWS</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

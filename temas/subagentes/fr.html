@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sous-agents et travail en parallèle · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="subagentes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Sous-agents</span> et travail en parallèle</h1>
+    <p class="lead">Répartir une grosse tâche entre plusieurs agents, chacun avec son propre contexte, et ne garder que le résumé.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Un <b>sous-agent</b> est un agent lancé par un autre agent (l'agent <b>principal</b>) pour une sous-tâche précise : explorer le code, lancer les tests, écrire une partie. Il travaille avec sa <b>propre fenêtre de contexte</b>, sans la conversation du principal, et à la fin il ne renvoie <b>qu'un résumé</b>.</p>
+      <p>Avantages : le contexte du principal ne se remplit pas de bruit et plusieurs sous-tâches peuvent tourner <b>en parallèle</b>. Coût : chaque sous-agent consomme ses propres tokens.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 290" role="img" aria-label="L'agent principal confie trois sous-tâches à trois sous-agents qui ont leur propre contexte ; chacun renvoie un court résumé au principal">
+        <defs>
+          <marker id="fl-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="220" y="15" width="200" height="58" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="320" y="40" text-anchor="middle">Agent principal</text>
+        <text x="320" y="59" text-anchor="middle" class="t2" font-size="11">planifie et réunit les résultats</text>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M260 73 L115 135" marker-end="url(#fl-sub)"/>
+          <path d="M320 73 L320 135" marker-end="url(#fl-sub)"/>
+          <path d="M380 73 L525 135" marker-end="url(#fl-sub)"/>
+        </g>
+
+        <rect x="20" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="115" y="162" text-anchor="middle">Sous-agent A</text>
+        <text x="115" y="181" text-anchor="middle" class="t2" font-size="12">« où sont enregistrées</text>
+        <text x="115" y="196" text-anchor="middle" class="t2" font-size="12">les tâches ? » (explorer)</text>
+
+        <rect x="225" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="320" y="162" text-anchor="middle">Sous-agent B</text>
+        <text x="320" y="181" text-anchor="middle" class="t2" font-size="12">lancer les tests</text>
+        <text x="320" y="196" text-anchor="middle" class="t2" font-size="12">et résumer les échecs</text>
+
+        <rect x="430" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="525" y="162" text-anchor="middle">Sous-agent C</text>
+        <text x="525" y="181" text-anchor="middle" class="t2" font-size="12">relire la</text>
+        <text x="525" y="196" text-anchor="middle" class="t2" font-size="12">documentation</text>
+
+        <g fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)">
+          <rect x="55" y="228" width="120" height="30" rx="6"/>
+          <rect x="260" y="228" width="120" height="30" rx="6"/>
+          <rect x="465" y="228" width="120" height="30" rx="6"/>
+        </g>
+        <text x="115" y="248" text-anchor="middle" font-size="12">résumé</text>
+        <text x="320" y="248" text-anchor="middle" font-size="12">résumé</text>
+        <text x="525" y="248" text-anchor="middle" font-size="12">résumé</text>
+        <text x="320" y="282" text-anchor="middle" class="t2" font-size="11">Chacun lit des milliers de lignes ; le principal n'en reçoit que quelques-unes</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>À utiliser pour</th><th>À éviter pour</th></tr></thead>
+        <tbody>
+          <tr><td>Explorer un gros dépôt et rapporter « où se trouve X ».</td><td>Les petites tâches que le principal règle en deux étapes.</td></tr>
+          <tr><td>Des sous-tâches <b>indépendantes</b> en parallèle (plusieurs modules, plusieurs sources).</td><td>Des étapes qui dépendent les unes des autres (B a besoin de ce que produit A).</td></tr>
+          <tr><td>Le travail bruyant : longs logs, exécutions de tests.</td><td>Deux sous-agents qui modifient <b>les mêmes fichiers</b> en même temps.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Une bonne consigne pour un sous-agent est <b>autonome</b>, car il ne voit pas la conversation du principal :</p>
+    <pre data-archivo="encargo.txt"><code>Cherche dans src/ où sont enregistrées les tâches (classe Tarea).
+Renvoie : fichiers et lignes, et comment on l'appelle à l'enregistrement.
+Ne modifie rien. Réponse de 15 lignes maximum.</code></pre>
+    <ul>
+      <li><b>Premier plan</b> : le principal attend le sous-agent (vous pouvez approuver ses actions).</li>
+      <li><b>Arrière-plan</b> : il tourne en parallèle ; tout ce qui n'est pas pré-approuvé est refusé automatiquement.</li>
+      <li>Si plusieurs sous-agents écrivent du code, donnez-leur <b>des dossiers ou des worktrees différents</b> (voir <a href="../multiagente/index.html">flux multi-agents</a>).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Consigne avec des références implicites</b> (« le truc de tout à l'heure ») : le sous-agent n'a pas cet historique.</li>
+      <li><b>Ne pas demander de format de sortie</b> : il renvoie une dissertation et remplit le contexte que vous vouliez protéger.</li>
+      <li><b>Lancer des sous-agents pour tout</b> : le coût et le temps explosent sans gain de qualité.</li>
+      <li><b>Se fier au résumé sans vérifier</b> l'essentiel (chemins, numéros de ligne).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/cli/subagents">Devin CLI · Subagents</a><span>Profils, premier plan et arrière-plan, coût et imbrication</span></li>
+      <li><a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic · How we built our multi-agent research system</a><span>Orchestrateur + sous-agents en parallèle, avec des leçons pratiques</span></li>
+      <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code · Subagents</a><span>Définir ses propres sous-agents avec leurs outils</span></li>
+    </ul>
+    <p class="tenue">Voir aussi : <a href="../agentes-ia/index.html">qu'est-ce qu'un agent</a>, <a href="../context-engineering/index.html">context engineering</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

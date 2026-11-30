@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release-Züge · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="release-trains">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Release</span>-Züge</h1>
+    <p class="lead">An festen Terminen veröffentlichen (R1, R2, R3…) und mehrere Versionen mit Wartungsbranches am Leben halten.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Ein <b>Release-Zug</b> fährt an einem <b>festen Termin</b> ab, wie ein Zug nach Fahrplan. Was rechtzeitig fertig ist, „steigt ein“; was nicht, <b>wartet auf den nächsten Zug</b>. Das Datum bleibt fix; was sich ändert, ist der Inhalt.</p>
+      <p>Jedes Release (<b>R1, R2…</b>) hat einen <b>Stichtag</b> (<i>Code Freeze</i>: ab dann kommen keine Features mehr rein, nur noch Korrekturen) und bei der Veröffentlichung einen <b>Wartungsbranch</b>, auf dem seine Fehler gefixt werden, während der Hauptbranch schon das nächste vorbereitet.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 680 280" role="img" aria-label="Linie des Hauptbranches mit drei Zügen R1, R2 und R3 an festen Terminen; von jedem Release zweigt ein Wartungsbranch release/R1 und release/R2 ab, mit den Patches R1.1 und R2.1, die auch auf den Hauptbranch übertragen werden">
+        <defs>
+          <marker id="fl-rt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <text x="10" y="74" font-family="monospace" font-size="12">main</text>
+        <line x1="55" y1="70" x2="665" y2="70" stroke="var(--acento)" stroke-width="3" marker-end="url(#fl-rt)"/>
+
+        <g fill="var(--acento)">
+          <circle cx="150" cy="70" r="9"/><circle cx="350" cy="70" r="9"/><circle cx="550" cy="70" r="9"/>
+        </g>
+        <text x="150" y="40" text-anchor="middle">R1</text>
+        <text x="150" y="56" text-anchor="middle" class="t2" font-size="12">15. Jan.</text>
+        <text x="350" y="40" text-anchor="middle">R2</text>
+        <text x="350" y="56" text-anchor="middle" class="t2" font-size="12">15. März</text>
+        <text x="550" y="40" text-anchor="middle">R3</text>
+        <text x="550" y="56" text-anchor="middle" class="t2" font-size="12">15. Mai</text>
+
+        <rect x="95" y="62" width="40" height="16" rx="3" fill="var(--aviso)" fill-opacity=".35"/>
+        <rect x="295" y="62" width="40" height="16" rx="3" fill="var(--aviso)" fill-opacity=".35"/>
+        <rect x="495" y="62" width="40" height="16" rx="3" fill="var(--aviso)" fill-opacity=".35"/>
+
+        <path d="M150 79 L150 140 L320 140" stroke="var(--acento-2)" stroke-width="2" fill="none"/>
+        <text x="160" y="132" font-family="monospace" font-size="12">release/R1</text>
+        <circle cx="250" cy="140" r="7" fill="var(--ok)"/>
+        <text x="250" y="165" text-anchor="middle" font-size="12">R1.1</text>
+        <path d="M250 133 L292 80" stroke="var(--ok)" stroke-dasharray="4 4" stroke-width="2" fill="none" marker-end="url(#fl-rt)"/>
+
+        <path d="M350 79 L350 200 L520 200" stroke="var(--acento-2)" stroke-width="2" fill="none"/>
+        <text x="360" y="192" font-family="monospace" font-size="12">release/R2</text>
+        <circle cx="450" cy="200" r="7" fill="var(--ok)"/>
+        <text x="450" y="225" text-anchor="middle" font-size="12">R2.1</text>
+        <path d="M450 193 L495 80" stroke="var(--ok)" stroke-dasharray="4 4" stroke-width="2" fill="none" marker-end="url(#fl-rt)"/>
+
+        <rect x="20" y="245" width="14" height="10" fill="var(--aviso)" fill-opacity=".35"/>
+        <text x="40" y="254" class="t2" font-size="12">Stichtag (Code Freeze)</text>
+        <circle cx="200" cy="250" r="6" fill="var(--ok)"/>
+        <text x="212" y="254" class="t2" font-size="12">Patch auf dem Wartungsbranch, ebenfalls auf main übertragen</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <ol class="pasos">
+      <li><b>Öffentlicher Kalender</b>: Stichtage und Abfahrten von R1, R2, R3… sind allen bekannt.</li>
+      <li><b>Entwicklung auf <code>main</code></b>, mit unfertigen Features hinter <i>Feature Flags</i> (Schalter, die eine Funktion ohne Deployment ein- oder ausschalten).</li>
+      <li><b>Stichtag</b>: <code>release/R2</code> wird angelegt; nur noch Korrekturen kommen rein.</li>
+      <li><b>Veröffentlichung</b>: es wird getaggt (<code>v2.0.0</code>) und am geplanten Datum deployed.</li>
+      <li><b>Wartung</b>: Fehler von R2 werden auf <code>release/R2</code> gefixt (R2.1, R2.2…) und auf <code>main</code> übertragen, damit sie in R3 nicht wieder auftauchen.</li>
+    </ol>
+    <pre data-archivo="terminal"><code>git switch -c release/R2 main          # Stichtag von R2
+git tag -a v2.0.0 -m "Release R2"        # Veröffentlichung
+git push origin release/R2 v2.0.0
+
+# Korrektur in der Wartung und dann auf main
+git switch release/R2
+git commit -m "fix: die Aufgabenzahl zählte die erledigten nicht mit"
+git tag -a v2.0.1 -m "R2.1"
+git switch main
+git cherry-pick &lt;hash-des-fix&gt;</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Release-Zug</th><th>Continuous Delivery</th></tr></thead>
+        <tbody>
+          <tr><td><b>Wann veröffentlicht wird</b></td><td>Feste Termine</td><td>Jede Änderung, die die Pipeline schafft</td></tr>
+          <tr><td><b>Lebende Versionen</b></td><td>Mehrere (mit Wartung)</td><td>Meist eine</td></tr>
+          <tr><td><b>Passt zu</b></td><td>Mobil-Apps, installierbare Produkte, Kunden, die planen</td><td>Eigene Webservices</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tenue">In SAFe heißt das Team der Teams genau <i>Agile Release Train</i> (<a href="../safe/index.html">siehe SAFe</a>). Verwandt: <a href="../git-ramas/index.html">Branch-Strategien</a>, <a href="../dora/index.html">DORA-Metriken</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Den Zug verschieben</b> „wegen noch eines Features“: die Planbarkeit geht verloren – und die ist der Wert des Modells.</li>
+      <li><b>Nur auf dem Release-Branch fixen</b> und vergessen, es auf <code>main</code> zu übertragen: der Fehler kommt im nächsten Release wieder.</li>
+      <li><b>Zu viele lebende Versionen</b>: jeder Wartungsbranch kostet. Lege fest, wie viele unterstützt werden und bis wann.</li>
+      <li><b>Nach dem Stichtag noch Features reinlassen</b>: zerstört die Stabilisierung.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/branching-patterns.html">Martin Fowler · Patterns for Managing Source Code Branches</a><span>Release Branch, Release Train und Hotfix</span></li>
+      <li><a href="https://framework.scaledagile.com/agile-release-train">SAFe · Agile Release Train</a><span>Der Zug als Team der Teams mit fester Kadenz</span></li>
+      <li><a href="https://semver.org/lang/es/">Semantic Versioning</a><span>Wie man Versionen und Patches nummeriert</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

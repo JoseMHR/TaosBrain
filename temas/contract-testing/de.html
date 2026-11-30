@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract Testing · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="contract-testing">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Contract <span class="degradado">Testing</span></h1>
+    <p class="lead">Ohne das ganze System hochzufahren prüfen, dass der Aufrufer einer API und der, der sie bereitstellt, sich weiter verstehen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p>Ein <b>Vertrag</b> beschreibt die Requests, die ein <b>Consumer</b> (Client) stellt, und die Antworten, die er vom <b>Provider</b> (der API) erwartet. <b>Contract Tests</b> prüfen jede Seite <b>getrennt</b> gegen diesen Vertrag: den Consumer gegen einen daraus generierten Mock und den Provider, indem die Requests des Vertrags nachgespielt werden.</p>
+      <p>So erkennst du in der Pipeline, dass jemand ein Feld umbenannt oder einen Statuscode geändert hat, <b>bevor</b> deployt wird — und ganz ohne komplette End-to-End-Umgebung.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Consumer-Driven Contracts mit Pact: der Consumer-Test läuft gegen einen Pact-Mock und erzeugt eine Vertragsdatei; der Vertrag wird in einem Broker veröffentlicht; der Provider lädt ihn herunter und spielt jede Interaktion gegen seine echte API nach; wenn alle Tests bestehen, können beide deployt werden.">
+        <defs><marker id="cf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="30" width="190" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="105" y="56" font-weight="700">Consumer</text>
+          <text x="105" y="78" font-size="11" class="t2">App, die /personas aufruft</text>
+          <rect x="30" y="92" width="150" height="50" rx="8" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="105" y="113" font-size="11">Test gegen Mock</text>
+          <text x="105" y="130" font-size="11">"erwarte GET /personas/1"</text>
+          <line x1="200" y1="95" x2="283" y2="95" stroke="var(--acento)" stroke-width="2" marker-end="url(#cf)"/>
+          <text x="242" y="85" font-size="11">erzeugt</text>
+          <rect x="285" y="55" width="190" height="80" rx="10" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="380" y="82" font-weight="700">Vertrag</text>
+          <text x="380" y="102" font-size="11" class="t2">JSON-Datei (pact)</text>
+          <text x="380" y="120" font-size="11" class="t2">in einem Broker veröffentlicht</text>
+          <line x1="475" y1="95" x2="558" y2="95" stroke="var(--acento)" stroke-width="2" marker-end="url(#cf)"/>
+          <text x="517" y="85" font-size="11">verifiziert</text>
+          <rect x="560" y="30" width="190" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="655" y="56" font-weight="700">Provider</text>
+          <text x="655" y="78" font-size="11" class="t2">Personen-API</text>
+          <rect x="580" y="92" width="150" height="50" rx="8" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="655" y="113" font-size="11">spielt den Request nach</text>
+          <text x="655" y="130" font-size="11">und vergleicht die Antwort</text>
+          <rect x="230" y="185" width="300" height="40" rx="20" fill="var(--ok)" opacity=".25"/>
+          <text x="380" y="210" font-weight="700">Alles grün? → deploybar</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="enfoques" class="ficha-bloque">
+    <h2>Drei Ansätze</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Pact (consumer-driven)</th><th>Spring Cloud Contract</th><th>Gegen OpenAPI validieren</th></tr></thead>
+        <tbody>
+          <tr><td><b>Wer schreibt den Vertrag</b></td><td>Der Consumer, aus seinen Tests</td><td>Meist der Provider (oder Consumer und Provider gemeinsam, per PR)</td><td>Der Provider, in der <a href="../openapi/index.html">OpenAPI</a>-Spezifikation</td></tr>
+          <tr><td><b>Format</b></td><td>Generierte pact-Datei (JSON)</td><td>Groovy, YAML oder Kotlin im Provider-Repo</td><td>OpenAPI-YAML/JSON</td></tr>
+          <tr><td><b>Provider-Seite</b></td><td>Pact-Verifier spielt die Interaktionen nach</td><td>Generiert automatische Provider-Tests</td><td>Validator prüft echte Antworten gegen das Schema</td></tr>
+          <tr><td><b>Consumer-Seite</b></td><td>Pact-Mock während des Tests</td><td><a href="../wiremock/index.html">WireMock</a>-Stubs, verpackt in einem JAR (Stub Runner)</td><td>Mock aus der Spec generiert oder dagegen validierter WireMock</td></tr>
+          <tr><td><b>Sprachen</b></td><td>Viele (Java, JS, Python, Go…)</td><td>JVM (Spring)</td><td>Beliebig</td></tr>
+          <tr><td><b>Nachteil</b></td><td>Braucht einen Broker und Disziplin in beiden Teams</td><td>An Spring gebunden</td><td>Prüft die Form, nicht was jeder Consumer wirklich nutzt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Consumer-Driven Contracts</b>: jeder Consumer deklariert nur das, was er <b>wirklich nutzt</b>. Entfernt der Provider ein Feld, das niemand nutzt, geht nichts kaputt; entfernt er eines, das jemand nutzt, schlägt seine Verifikation fehl und er weiß, wen es betrifft. Mit Pact fragt der Befehl <code>can-i-deploy</code> den Broker, ob eine Version mit dem Deployten kompatibel ist.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Pact (Consumer)">
+<pre data-archivo="PersonaClientPactTest.java"><code>@ExtendWith(PactConsumerTestExt.class)
+@PactTestFor(providerName = "personas-api")
+class PersonaClientPactTest {
+
+  @Pact(consumer = "agenda-app")
+  V4Pact personaAna(PactDslWithProvider builder) {
+    return builder
+        .given("person 1 exists")
+        .uponReceiving("query for person 1")
+          .path("/personas/1").method("GET")
+        .willRespondWith()
+          .status(200)
+          .body(new PactDslJsonBody().integerType("id", 1).stringType("nombre", "Ana"))
+        .toPact(V4Pact.class);
+  }
+
+  @Test
+  void given_persona1_when_buscar_then_ana(MockServer mockServer) {
+    var persona = new PersonaClient(mockServer.getUrl()).buscar(1);
+
+    assertThat(persona.nombre()).isEqualTo("Ana");
+  }
+}</code></pre>
+        <p>Beim Durchlauf erzeugt er <code>target/pacts/agenda-app-personas-api.json</code>. <code>stringType</code> bedeutet "beliebiger Text": der Vertrag legt Typen fest, keine exakten Werte.</p>
+      </div>
+      <div class="tab" data-titulo="Spring Cloud Contract">
+<pre data-archivo="src/test/resources/contracts/persona_ana.yml"><code>description: returns person 1
+request:
+  method: GET
+  url: /personas/1
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 1
+    nombre: Ana</code></pre>
+        <p>Auf Provider-Seite erzeugt das Plugin einen Test, der seine API aufruft und diese Antwort prüft. Außerdem entsteht ein JAR mit WireMock-Stubs, das der Consumer in seinen Tests mit <code>@AutoConfigureStubRunner</code> nutzt.</p>
+      </div>
+      <div class="tab" data-titulo="OpenAPI">
+        <ul>
+          <li><b>Echte Provider-Antworten validieren</b>: in den Integrationstests gegen die Spec prüfen (z. B. mit <i>swagger-request-validator</i> von Atlassian).</li>
+          <li><b>Die Mocks validieren</b>: derselbe Validator wird an WireMock angehängt und warnt, wenn ein Stub etwas zurückgibt, das die Spec nicht erlaubt.</li>
+          <li><b>Inkompatible Änderungen erkennen</b>: die neue Spec im PR mit der alten vergleichen (z. B. <i>openapi-diff</i>) — ein Feld zu entfernen oder verpflichtend zu machen bricht die Clients.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nota consejo"><b>Bezug zu WireMock</b>: ein WireMock-Stub ist eine <b>Annahme</b> des Consumers über die API. Wenn niemand sie mit dem Provider abgleicht, veraltet sie und die Tests lügen. Contract Tests machen aus diesen Annahmen etwas, das auf beiden Seiten verifiziert wird (Spring Cloud Contract erzeugt die WireMock-Stubs tatsächlich aus dem Vertrag).</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Geschäftslogik im Vertrag testen</b>: der Vertrag ist die Form der Konversation (Pfade, Felder, Typen, Codes), nicht die Berechnungen.</li>
+      <li><b>Exakte Werte statt Typen</b>: fragile Verträge, die wegen eines anderen Namens fehlschlagen. Nutze Typ- oder Regex-Matcher.</li>
+      <li><b>Verträge, die nicht in der Provider-Pipeline verifiziert werden</b>: wenn sie dessen Build nicht brechen, nützen sie nichts.</li>
+      <li><b>Alle Integrationstests ersetzen</b>: der Vertrag prüft weder Sicherheit noch Performance noch den kompletten Fluss (siehe <a href="../piramide-testing/index.html">Testpyramide</a>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/consumerDrivenContracts.html">Martin Fowler · Consumer-Driven Contracts</a><span>Der Artikel, der das Muster definiert</span></li>
+      <li><a href="https://docs.pact.io/">Pact · Dokumentation</a><span>Wie es funktioniert, Broker und can-i-deploy</span></li>
+      <li><a href="https://docs.spring.io/spring-cloud-contract/reference/">Spring Cloud Contract · Referenz</a><span>Verträge, generierte Tests und Stub Runner</span></li>
+      <li><a href="https://bitbucket.org/atlassian/swagger-request-validator">swagger-request-validator</a><span>Requests und Antworten (und WireMock) gegen OpenAPI validieren</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

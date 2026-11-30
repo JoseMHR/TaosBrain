@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JPA et Hibernate · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="jpa-hibernate">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>JPA et <span class="degradado">Hibernate</span></h1>
+    <p class="lead">Travailler avec des objets Java et laisser l’ORM écrire le SQL.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s’agit-il</h2>
+    <div class="que-es">
+      <p><b>JPA</b> (Jakarta Persistence) est la <b>spécification</b> : un ensemble d’annotations et d’interfaces (<code>@Entity</code>, <code>EntityManager</code>) pour mapper des classes Java sur des tables. <b>Hibernate</b> en est l’<b>implémentation</b> la plus utilisée : le code qui génère et exécute réellement le SQL.</p>
+      <p>C’est un <b>ORM</b> (Object-Relational Mapping) : vous modifiez des objets et Hibernate décide quels <code>INSERT</code>/<code>UPDATE</code> envoyer. <a href="../spring-data-jpa/index.html">Spring Data JPA</a> se place une couche au-dessus et vous fournit des repositories tout faits.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 240" role="img" aria-label="Couches : votre code utilise Spring Data JPA, qui utilise la spécification JPA, implémentée par Hibernate, qui parle à la base de données via JDBC. Le contexte de persistance conserve les entités gérées">
+        <defs><marker id="jpa-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13">
+          <rect x="20" y="15" width="300" height="34" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="170" y="37" text-anchor="middle">Votre code · <tspan font-family="var(--mono)">PersonaRepository</tspan></text>
+          <rect x="20" y="62" width="300" height="34" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="170" y="84" text-anchor="middle">Spring Data JPA (facultatif)</text>
+          <rect x="20" y="109" width="300" height="34" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="170" y="131" text-anchor="middle" font-weight="700">JPA · spécification (interfaces)</text>
+          <rect x="20" y="156" width="300" height="34" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="170" y="178" text-anchor="middle" font-weight="700">Hibernate · implémentation</text>
+          <rect x="20" y="203" width="300" height="30" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="170" y="223" text-anchor="middle">JDBC → base de données</text>
+        </g>
+        <!-- contexte de persistance -->
+        <rect x="390" y="15" width="310" height="175" rx="12" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="545" y="40" text-anchor="middle" font-weight="700">Contexte de persistance</text>
+        <text x="545" y="58" text-anchor="middle" font-size="12" class="t2">(un « cache » par transaction)</text>
+        <rect x="415" y="75" width="125" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="477" y="100" text-anchor="middle" font-family="var(--mono)" font-size="12">Persona#1 Ana</text>
+        <rect x="555" y="75" width="125" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="617" y="100" text-anchor="middle" font-family="var(--mono)" font-size="12">Mascota#1 Toby</text>
+        <text x="545" y="142" text-anchor="middle" font-size="12">persona.setEdad(31) → au commit</text>
+        <text x="545" y="162" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--acento)">UPDATE personas SET edad=31…</text>
+        <text x="545" y="180" text-anchor="middle" font-size="11" class="t2">(dirty checking : sans appeler save)</text>
+        <line x1="322" y1="173" x2="388" y2="140" stroke="var(--acento)" stroke-width="2" marker-end="url(#jpa-f)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="Persona.java"><code>@Entity
+@Table(name = "personas")
+public class Persona {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String nombre;
+  private Integer edad;
+
+  // Une personne a plusieurs animaux. mappedBy = champ de l’autre côté
+  @OneToMany(mappedBy = "persona", cascade = CascadeType.ALL, orphanRemoval = true)
+  private List&lt;Mascota&gt; mascotas = new ArrayList&lt;&gt;();
+
+  protected Persona() {}   // JPA a besoin d’un constructeur vide
+  // getters et setters...
+}</code></pre>
+    <pre data-archivo="Mascota.java"><code>@Entity
+@Table(name = "mascotas")
+public class Mascota {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  private String nombre;
+
+  @ManyToOne(fetch = FetchType.LAZY)       // le côté « plusieurs » porte la FK
+  @JoinColumn(name = "persona_id")
+  private Persona persona;
+}</code></pre>
+
+    <h3>Lazy ou eager</h3>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>LAZY (paresseux)</th><th>EAGER (immédiat)</th></tr></thead>
+        <tbody>
+          <tr><td>Quand la relation est chargée</td><td>À sa première utilisation</td><td>Toujours, avec l’entité</td></tr>
+          <tr><td>Par défaut sur</td><td><code>@OneToMany</code>, <code>@ManyToMany</code></td><td><code>@ManyToOne</code>, <code>@OneToOne</code></td></tr>
+          <tr><td>Recommandation</td><td class="si">À utiliser partout (y compris sur <code>@ManyToOne</code>)</td><td class="no">Charge des données inutiles</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Le problème N+1 et JOIN FETCH</h3>
+    <div class="rejilla dos">
+      <div><span class="etq">Mauvais : 1 + N requêtes</span><pre><code>List&lt;Persona&gt; personas = repo.findAll();  // 1 SELECT
+for (Persona p : personas) {
+  p.getMascotas().size();   // 1 SELECT par personne
+}
+// 100 personnes = 101 requêtes</code></pre></div>
+      <div><span class="etq">Bon : 1 requête</span><pre><code>@Query("""
+    SELECT DISTINCT p FROM Persona p
+    LEFT JOIN FETCH p.mascotas
+    """)
+List&lt;Persona&gt; findAllConMascotas();
+// ou @EntityGraph(attributePaths = "mascotas")</code></pre></div>
+    </div>
+
+    <h3><code>ddl-auto</code> : qui crée les tables</h3>
+    <pre data-archivo="application.yml"><code>spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate   # none | validate | update | create | create-drop
+    show-sql: true         # voir le SQL généré (en local uniquement)</code></pre>
+    <p><code>create</code>/<code>update</code> uniquement pour des essais rapides. Dans les vrais environnements, utilisez <code>validate</code> (ou <code>none</code>) et créez le schéma avec <a href="../flyway/index.html">Flyway</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b><code>LazyInitializationException</code></b> : accéder à une relation LAZY hors de la transaction. Chargez ce qu’il faut avec <code>JOIN FETCH</code> dans le service <a href="../transacciones/index.html">transactionnel</a>, plutôt que de passer en EAGER.</li>
+      <li><b>Ne pas voir le N+1</b> : activez le log SQL en local et comptez les requêtes.</li>
+      <li><b>Renvoyer des entités dans l’API REST</b> : boucles infinies lors de la sérialisation des relations bidirectionnelles et chargement accidentel de données. Utilisez des DTO.</li>
+      <li><b><code>ddl-auto: update</code> en production</b> : modifie le schéma sans contrôle ni historique.</li>
+      <li><b><code>equals</code>/<code>hashCode</code> sur tous les champs</b> (ou <code>@Data</code> de Lombok) dans les entités : problèmes avec les relations et les proxies.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://jakarta.ee/specifications/persistence/">Jakarta Persistence</a><span>La spécification JPA officielle</span></li>
+      <li><a href="https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html">Hibernate ORM User Guide</a><span>Mappings, fetching, contexte de persistance</span></li>
+      <li><a href="https://hibernate.org/orm/documentation/">Hibernate ORM · Documentation</a><span>Guides par version</span></li>
+      <li><a href="https://docs.spring.io/spring-data/jpa/reference/">Spring Data JPA Reference</a><span>Repositories, <code>@Query</code> et <code>@EntityGraph</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

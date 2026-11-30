@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internationalization (i18n) · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="i18n">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Internationalization <span class="degradado">(i18n)</span></h1>
+    <p class="lead">Get your application ready to speak several languages and to show dates, numbers and currencies the way each country expects.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>i18n</b> (<i>internationalization</i>: an i, 18 letters, an n) means <b>preparing the code</b> so it has no hard-coded texts or formats. <b>l10n</b> (<i>localization</i>) means <b>filling it in for a specific place</b>: translating the texts and choosing the formats for Spain, Mexico or the United Kingdom.</p>
+      <p>The central piece is the <b>locale</b> (<code>es-ES</code> = language + country). Texts live in per-language <b>message files</b>, the locale arrives in the <code>Accept-Language</code> header and the standard libraries format dates and currencies according to it.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="A request with Accept-Language es-ES reaches the application; the application resolves the locale, looks up the key saludo in messages_es.properties and formats the date and the amount; the result is Hola, Ana, 30/11/2026 and 12.345,50 euros; with en-US it would be Hello, Ana, 11/30/2026 and 12,345.50 dollars">
+        <defs>
+          <marker id="i1-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="15" y="95" width="160" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="95" y="118" text-anchor="middle" font-size="12" font-weight="600">Request</text>
+        <text x="95" y="137" text-anchor="middle" font-size="10" class="t2">Accept-Language: es-ES</text>
+
+        <rect x="225" y="30" width="230" height="200" rx="12" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="340" y="56" text-anchor="middle" font-size="14" font-weight="700">Application</text>
+        <g fill="var(--panel-2)" stroke="var(--borde)">
+          <rect x="245" y="70" width="190" height="40" rx="6"/>
+          <rect x="245" y="120" width="190" height="40" rx="6"/>
+          <rect x="245" y="170" width="190" height="40" rx="6"/>
+        </g>
+        <text x="340" y="88" text-anchor="middle" font-size="11" font-weight="600">1 · resolve the locale</text>
+        <text x="340" y="103" text-anchor="middle" font-size="10" class="t2">es-ES (or the fallback)</text>
+        <text x="340" y="138" text-anchor="middle" font-size="11" font-weight="600">2 · look up the key</text>
+        <text x="340" y="153" text-anchor="middle" font-size="10" class="t2">saludo → messages_es</text>
+        <text x="340" y="188" text-anchor="middle" font-size="11" font-weight="600">3 · format</text>
+        <text x="340" y="203" text-anchor="middle" font-size="10" class="t2">date, number, currency</text>
+
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#i1-fl)" fill="none">
+          <line x1="175" y1="125" x2="221" y2="125"/>
+          <line x1="455" y1="105" x2="511" y2="80"/>
+          <line x1="455" y1="160" x2="511" y2="185"/>
+        </g>
+        <g fill="var(--panel-2)" stroke-width="1.5">
+          <rect x="515" y="35" width="230" height="85" rx="8" stroke="var(--ok)"/>
+          <rect x="515" y="145" width="230" height="85" rx="8" stroke="var(--borde)"/>
+        </g>
+        <text x="630" y="57" text-anchor="middle" font-size="12" font-weight="700">es-ES</text>
+        <text x="630" y="76" text-anchor="middle" font-size="11">Hola, Ana</text>
+        <text x="630" y="93" text-anchor="middle" font-size="11">30/11/2026</text>
+        <text x="630" y="110" text-anchor="middle" font-size="11">12.345,50 €</text>
+        <text x="630" y="167" text-anchor="middle" font-size="12" font-weight="700">en-US</text>
+        <text x="630" y="186" text-anchor="middle" font-size="11">Hello, Ana</text>
+        <text x="630" y="203" text-anchor="middle" font-size="11">11/30/2026</text>
+        <text x="630" y="220" text-anchor="middle" font-size="11">$12,345.50</text>
+        <text x="380" y="258" text-anchor="middle" font-size="11" class="t2">The code is the same: only the message file and the locale change.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Message files">
+        <pre data-archivo="src/main/resources/messages_es.properties"><code>saludo=Hola, {0}
+tareas.pendientes=Tienes {0} tareas pendientes</code></pre>
+        <pre data-archivo="src/main/resources/messages_en.properties"><code>saludo=Hello, {0}
+tareas.pendientes=You have {0} pending tasks</code></pre>
+        <p>The code only uses <b>keys</b> (<code>saludo</code>), never the text. If a key is missing in a language, the fallback file is used (<code>messages.properties</code>).</p>
+      </div>
+      <div class="tab" data-titulo="Spring">
+        <pre data-archivo="SaludoService.java"><code>@Service
+@RequiredArgsConstructor
+class SaludoService {
+  private final MessageSource mensajes;   // Spring Boot configures it with messages*.properties
+
+  String saludar(String nombre) {
+    Locale locale = LocaleContextHolder.getLocale();   // comes from Accept-Language
+    return mensajes.getMessage("saludo", new Object[] {nombre}, locale);   // "Hola, Ana" (es-ES)
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Dates and currencies">
+        <pre data-archivo="Formatos.java"><code>Locale es = Locale.forLanguageTag("es-ES");
+LocalDate fecha = LocalDate.of(2026, 11, 30);
+
+DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(es).format(fecha); // 30/11/26
+NumberFormat.getCurrencyInstance(es).format(12345.5);                               // 12.345,50 €</code></pre>
+        <pre data-archivo="formatos.js"><code>new Intl.DateTimeFormat('en-US').format(new Date(2026, 10, 30));                 // 11/30/2026
+new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(12345.5); // 12.345,50 €</code></pre>
+        <p class="tenue">Watch out: there is a non-breaking space between the number and the € symbol; in tests, don't compare formatted strings by hand.</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Concept</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><b>Locale</b></td><td>BCP 47 tag: lowercase language + uppercase country (<code>es-ES</code>, <code>es-MX</code>, <code>en-GB</code>)</td></tr>
+          <tr><td><b>Accept-Language</b></td><td>The client states its preferences with weights: <code>es-ES,es;q=0.9,en;q=0.8</code></td></tr>
+          <tr><td><b>Dates</b></td><td>Store and transmit in UTC and ISO 8601 (<code>2026-11-30T10:00:00Z</code>); format only when displaying</td></tr>
+          <tr><td><b>Money</b></td><td>Amount + ISO 4217 code (<code>EUR</code>, <code>USD</code>); never <code>double</code> for calculations (use <code>BigDecimal</code>)</td></tr>
+          <tr><td><b>Plurals</b></td><td>"1 task" / "2 tasks": each language has its own rules; use ICU MessageFormat or the framework's support</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Translation platforms</b> such as <b>Crowdin</b> or <b>POEditor</b>: you upload your message files, translators work in a web UI and the platform returns the translated files (often through an automatic PR).</li>
+      <li>Texts that the business changes often usually live in a <a href="../cms-headless/index.html">headless CMS</a>, with one variant per locale.</li>
+      <li>Angular has native i18n support (<code>$localize</code>, <code>i18n</code> markers in templates).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Concatenating texts</b> (<code>"Hello, " + nombre</code>): word order changes between languages; use <code>{0}</code> parameters.</li>
+      <li><b>Formatting dates by hand</b> (hard-coded <code>dd/MM/yyyy</code>): in the US it reads the other way round.</li>
+      <li><b>Confusing language with country</b>: <code>es</code> doesn't tell you whether it's euros or Mexican pesos.</li>
+      <li><b>Files not in UTF-8</b>: you get "Ã±" instead of "ñ".</li>
+      <li><b>Keys that are the text itself</b>: when the sentence changes, the key changes and the translations are lost.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.w3.org/International/questions/qa-i18n">W3C · Localization vs. Internationalization</a><span>The difference between i18n and l10n explained by the W3C</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language">MDN · Accept-Language</a><span>Header format and q weights</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-messagesource">Spring · MessageSource</a><span>Message files and internationalization in Spring</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl">MDN · Intl</a><span>Formatting dates, numbers, currencies and plurals in JavaScript</span></li>
+    </ul>
+    <p class="tenue">Translation platforms: <a href="https://support.crowdin.com/">Crowdin</a> · <a href="https://poeditor.com/kb/">POEditor</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

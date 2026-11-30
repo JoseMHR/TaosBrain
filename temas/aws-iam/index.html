@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS IAM · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="aws-iam">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>AWS <span class="degradado">IAM</span></h1>
+    <p class="lead">Identity and Access Management: quién puede hacer qué sobre qué recursos de tu cuenta AWS.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>IAM</b> controla el acceso a AWS. Las <b>identidades</b> son <b>usuarios</b> (una persona o programa con credenciales fijas), <b>grupos</b> (conjuntos de usuarios) y <b>roles</b> (identidad sin contraseña que se <b>asume</b> temporalmente: la usa una app, una Lambda o una persona).</p>
+      <p>Los permisos se escriben en <b>políticas JSON</b> que dicen <b>Effect</b> (Allow/Deny), <b>Action</b> (qué operación) y <b>Resource</b> (sobre qué). Por defecto todo está <b>denegado</b>; un <code>Deny</code> explícito siempre gana.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 260" role="img" aria-label="Usuarios dentro de un grupo y una aplicación que asume un rol; grupo y rol tienen políticas que permiten acciones sobre recursos como un bucket S3 o una cola SQS">
+        <defs>
+          <marker id="iam-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <text x="110" y="22" font-weight="bold">Identidades</text>
+          <rect x="20" y="35" width="180" height="95" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="110" y="55">Grupo «desarrollo»</text>
+          <rect x="35" y="68" width="70" height="28" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="70" y="87" font-size="12">Ana</text>
+          <rect x="115" y="68" width="70" height="28" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="150" y="87" font-size="12">Luis</text>
+          <text x="110" y="118" font-size="11" class="t2">usuarios</text>
+
+          <rect x="20" y="160" width="180" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="110" y="185">Rol «app-tareas»</text>
+          <text x="110" y="205" font-size="11" class="t2">lo asume tu app (ECS, Lambda)</text>
+          <text x="110" y="220" font-size="11" class="t2">credenciales temporales</text>
+
+          <text x="400" y="22" font-weight="bold">Políticas (JSON)</text>
+          <rect x="300" y="45" width="200" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="400" y="70">Allow s3:GetObject</text>
+          <text x="400" y="92" font-size="11" class="t2">Resource: bucket fotos-ana</text>
+          <rect x="300" y="160" width="200" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="400" y="185">Allow sqs:SendMessage</text>
+          <text x="400" y="207" font-size="11" class="t2">Resource: cola tareas</text>
+
+          <text x="690" y="22" font-weight="bold">Recursos</text>
+          <rect x="600" y="55" width="180" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="85">S3 · fotos-ana</text>
+          <rect x="600" y="170" width="180" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="200">SQS · tareas</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#iam-fl)">
+          <path d="M200,82 L298,80"/>
+          <path d="M200,195 L298,195"/>
+          <path d="M500,80 L598,80"/>
+          <path d="M500,195 L598,195"/>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="250" y="72" class="t2">adjunta</text>
+          <text x="250" y="187" class="t2">adjunta</text>
+          <text x="550" y="72" class="t2">permite</text>
+          <text x="550" y="187" class="t2">permite</text>
+        </g>
+        <text x="400" y="252" font-size="12" text-anchor="middle" class="t2">Sin política que lo permita → denegado. Un Deny explícito gana a cualquier Allow.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Política">
+        <pre data-archivo="leer-fotos.json"><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::fotos-ana/*"
+    }
+  ]
+}</code></pre>
+        <p class="tenue"><code>Version</code> es la versión del lenguaje de políticas (siempre esa fecha), no tu versión. <code>Action</code> es <code>servicio:Operación</code>; <code>Resource</code> es un ARN (identificador único del recurso).</p>
+      </div>
+      <div class="tab" data-titulo="Asumir un rol">
+        <pre><code># Pedir credenciales temporales de un rol
+aws sts assume-role \
+  --role-arn arn:aws:iam::111122223333:role/app-tareas \
+  --role-session-name prueba-ana
+
+# Más cómodo: un perfil que asume el rol solo
+# ~/.aws/config
+[profile tareas]
+role_arn = arn:aws:iam::111122223333:role/app-tareas
+source_profile = default
+
+aws s3 ls s3://fotos-ana --profile tareas
+aws sts get-caller-identity --profile tareas   # comprueba qué identidad usas</code></pre>
+        <p class="tenue">Un rol tiene además una <b>política de confianza</b> (trust policy) que dice <i>quién</i> puede asumirlo (un servicio como <code>ecs-tasks.amazonaws.com</code> o un usuario concreto).</p>
+      </div>
+    </div>
+    <ul>
+      <li><b>Mínimo privilegio</b>: da solo las acciones y recursos que hacen falta. Empieza con poco y añade cuando algo falle con <code>AccessDenied</code>.</li>
+      <li><b>Apps con roles, no con usuarios</b>: una app en ECS, EKS o Lambda recibe credenciales temporales de su rol automáticamente; no hace falta guardar claves.</li>
+      <li><b>Personas con acceso federado</b>: con <b>IAM Identity Center (SSO)</b> entras con la cuenta de tu empresa (<code>aws sso login</code>) y asumes roles, sin crear usuarios IAM.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b><code>"Action": "*"</code> y <code>"Resource": "*"</code></b> "para que funcione": la app puede borrar cualquier cosa de la cuenta.</li>
+      <li><b>Claves de acceso de larga duración</b> en el código, en <code>.env</code> subidos a Git o compartidas entre personas.</li>
+      <li><b>Usar el usuario raíz</b> (root) de la cuenta para el día a día. Protégelo con MFA y no lo uses.</li>
+      <li><b>Olvidar el <code>/*</code></b>: <code>arn:aws:s3:::fotos-ana</code> es el bucket; <code>arn:aws:s3:::fotos-ana/*</code> son sus ficheros.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html">IAM User Guide</a><span>Conceptos: usuarios, grupos, roles y políticas</span></li>
+      <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html">Elementos de una política JSON</a><span>Effect, Action, Resource, Condition…</span></li>
+      <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">Buenas prácticas de IAM</a><span>Mínimo privilegio, credenciales temporales, MFA</span></li>
+      <li><a href="https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html">IAM Identity Center</a><span>Acceso federado (SSO) a varias cuentas</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

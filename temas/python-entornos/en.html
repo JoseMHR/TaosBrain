@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>venv, pip and uv · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="python-entornos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>venv, pip and <span class="degradado">uv</span></h1>
+    <p class="lead">Each project with its own dependencies, without stepping on each other.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>virtual environment</b> (<code>venv</code>) is a folder with its own interpreter and packages, so each project has <b>its own versions</b> without touching the system Python. <b>pip</b> installs packages from PyPI into the active environment.</p>
+      <p><b>uv</b> is a modern tool (written in Rust) that does the same <b>much faster</b> and also manages Python versions, the <code>pyproject.toml</code> and a <code>uv.lock</code> lock file.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Two projects, each with its own isolated .venv folder and package versions, on top of the same system Python">
+        <g font-size="14">
+          <!-- system -->
+          <rect x="10" y="210" width="700" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="360" y="235" text-anchor="middle" class="t2">System Python (don't install anything here)</text>
+          <!-- project 1 -->
+          <rect x="30" y="10" width="300" height="180" rx="10" fill="none" stroke="var(--acento)" stroke-width="2"/>
+          <text x="50" y="36" font-weight="bold">📁 tienda-api/</text>
+          <text x="60" y="60" class="t2" font-family="monospace">pyproject.toml</text>
+          <rect x="50" y="75" width="260" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="65" y="98" font-family="monospace" font-weight="bold">.venv/</text>
+          <text x="75" y="122" font-family="monospace" class="t2">python 3.13</text>
+          <text x="75" y="142" font-family="monospace" class="t2">fastapi, pydantic 2.x</text>
+          <text x="75" y="162" font-family="monospace" class="t2">httpx</text>
+          <!-- project 2 -->
+          <rect x="390" y="10" width="300" height="180" rx="10" fill="none" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="410" y="36" font-weight="bold">📁 informes-ventas/</text>
+          <text x="420" y="60" class="t2" font-family="monospace">requirements.txt</text>
+          <rect x="410" y="75" width="260" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="425" y="98" font-family="monospace" font-weight="bold">.venv/</text>
+          <text x="435" y="122" font-family="monospace" class="t2">python 3.12</text>
+          <text x="435" y="142" font-family="monospace" class="t2">pandas, pydantic 1.x</text>
+          <text x="435" y="162" font-family="monospace" class="t2">requests</text>
+          <!-- wall -->
+          <line x1="360" y1="20" x2="360" y2="185" stroke="var(--peligro)" stroke-width="3" stroke-dasharray="6 5"/>
+          <text x="360" y="200" text-anchor="middle" font-size="12" fill="var(--peligro)">isolated</text>
+        </g>
+      </svg>
+      <p class="tenue">Two different versions of the same library coexist without conflict because each one lives in its project's <code>.venv</code>.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="venv + pip">
+        <pre data-archivo="terminal"><code>python -m venv .venv               # create the environment
+source .venv/bin/activate          # activate (macOS/Linux)
+.venv\Scripts\activate             # activate (Windows)
+
+python -m pip install requests     # install
+python -m pip install -r requirements.txt
+python -m pip freeze &gt; requirements.txt   # pin versions
+deactivate                         # leave</code></pre>
+      </div>
+      <div class="tab" data-titulo="uv">
+        <pre data-archivo="terminal"><code>uv init tienda-api &amp;&amp; cd tienda-api   # creates pyproject.toml
+uv add fastapi httpx              # adds dependency + uv.lock
+uv add --dev pytest               # development dependency
+uv run main.py                    # runs inside the environment (creates it if missing)
+uv run pytest
+uv sync                           # installs exactly what's in uv.lock
+
+uv venv                           # only create .venv
+uv pip install -r requirements.txt   # pip-compatible interface
+uv python install 3.13            # install a Python version</code></pre>
+      </div>
+      <div class="tab" data-titulo="pyproject.toml">
+        <pre data-archivo="pyproject.toml"><code>[project]
+name = "tienda-api"
+version = "0.1.0"
+requires-python = "&gt;=3.13"
+dependencies = [
+    "fastapi&gt;=0.115",
+    "httpx",
+]
+
+[dependency-groups]
+dev = ["pytest"]</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Installing without activating the environment</b>: the package ends up in the global Python. Use <code>python -m pip</code> and check with <code>which python</code>.</li>
+      <li><b>Committing <code>.venv/</code> to the repository</b>: add it to <code>.gitignore</code>; it is recreated with <code>requirements.txt</code> or <code>uv sync</code>.</li>
+      <li><b>Not pinning versions</b>: without <code>uv.lock</code> or <code>pip freeze</code>, every machine installs something different.</li>
+      <li><b>Mixing tools</b>: if the project uses uv, add dependencies with <code>uv add</code>, not with a manual <code>pip install</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.python.org/3/library/venv.html">venv (Python documentation)</a><span>Creating, activating and how a virtual environment works</span></li>
+      <li><a href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Python Packaging · Installing Packages</a><span>Official guide to pip, requirements and environments</span></li>
+      <li><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing your pyproject.toml</a><span>Fields of the standard project file</span></li>
+      <li><a href="https://docs.astral.sh/uv/guides/projects/">uv · Working on projects</a><span>Workflow with <code>uv init</code>, <code>uv add</code>, <code>uv run</code> and <code>uv.lock</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TLS, mTLS et certificats · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="tls-mtls">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>TLS, mTLS et <span class="degradado">certificats</span></h1>
+    <p class="lead">Chiffrer la connexion et permettre à chaque côté de prouver son identité.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>TLS</b> est la couche qui se trouve sous <code>https://</code> : il <b>chiffre</b> ce qui transite et permet au client de vérifier que le serveur est bien celui qu’il prétend être grâce à son <b>certificat</b> (un document X.509 contenant son nom et sa clé publique, <b>signé par une CA</b>, une autorité de certification de confiance).</p>
+      <p>En <b>mTLS</b> (TLS mutuel), le <b>client présente lui aussi un certificat</b> : les deux côtés s’authentifient. C’est très utilisé entre services.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Handshake TLS simplifié : le client dit bonjour, le serveur envoie son certificat, le client vérifie la chaîne jusqu’à une CA de confiance, en mTLS le client envoie aussi son certificat, les clés sont négociées et le trafic chiffré commence">
+        <defs>
+          <marker id="tl-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="40" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="120" y="35">Client</text>
+          <rect x="400" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/><text x="480" y="35">Serveur</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="120" y1="50" x2="120" y2="290"/><line x1="480" y1="50" x2="480" y2="290"/>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M120,80 L478,80" stroke="var(--acento)" marker-end="url(#tl-f)"/>
+          <path d="M480,120 L122,120" stroke="var(--ok)" marker-end="url(#tl-f)"/>
+          <path d="M120,190 L478,190" stroke="var(--aviso)" stroke-dasharray="6 3" marker-end="url(#tl-f)"/>
+          <path d="M120,235 L478,235" stroke="var(--acento-2)" marker-end="url(#tl-f)"/>
+          <path d="M478,270 L122,270" stroke="var(--acento-2)" marker-start="url(#tl-f)" marker-end="url(#tl-f)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="300" y="73">1 · ClientHello : versions et chiffrements connus</text>
+          <text x="300" y="113">2 · ServerHello + certificat du serveur</text>
+          <text x="300" y="150" class="t2" font-size="11">3 · le client vérifie : nom = hôte, non expiré,</text>
+          <text x="300" y="165" class="t2" font-size="11">chaîne signée jusqu’à une CA de son truststore</text>
+          <text x="300" y="183">4 · mTLS uniquement : certificat du client</text>
+          <text x="300" y="228">5 · accord sur une clé de session (Finished)</text>
+          <text x="300" y="263">6 · données chiffrées (HTTP)</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <rect x="580" y="70" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="92">CA racine</text>
+          <rect x="580" y="130" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="152">CA intermédiaire</text>
+          <rect x="580" y="190" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="645" y="212">api.ejemplo.com</text>
+          <text x="645" y="245" class="t2" font-size="11">chaîne de certificats</text>
+          <text x="645" y="260" class="t2" font-size="11">(chacun signe le suivant)</text>
+        </g>
+        <g fill="none" stroke="var(--acento-2)" stroke-width="1.5">
+          <path d="M645,104 L645,128" marker-end="url(#tl-f)"/>
+          <path d="M645,164 L645,188" marker-end="url(#tl-f)"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Keystore</h3><p><b>Mes</b> certificats avec <b>ma clé privée</b> : ce que je présente. Le serveur en a toujours un ; le client seulement en mTLS.</p></div>
+      <div class="caja"><h3>Truststore</h3><p>Les certificats des <b>CA auxquelles je fais confiance</b> : avec eux, je vérifie l’autre côté. Java en fournit un par défaut (<code>cacerts</code>).</p></div>
+    </div>
+    <pre data-archivo="terminal"><code># Voir le certificat (et la chaîne) présenté par un serveur
+openssl s_client -connect api.ejemplo.com:443 -showcerts
+
+# Voir les dates d’expiration d’un certificat
+openssl x509 -in servidor.crt -noout -subject -issuer -dates
+
+# Créer un truststore PKCS12 avec la CA de votre environnement
+keytool -importcert -alias ca-ejemplo -file ca.crt \
+  -keystore truststore.p12 -storetype PKCS12 -storepass "${TRUSTSTORE_PASS}"</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  ssl:
+    bundle:
+      jks:
+        cliente-mtls:
+          keystore:          # mon certificat + ma clé (ce que je présente)
+            location: file:/certs/cliente.p12
+            password: ${KEYSTORE_PASS}
+            type: PKCS12
+          truststore:        # les CA auxquelles je fais confiance
+            location: file:/certs/truststore.p12
+            password: ${TRUSTSTORE_PASS}
+            type: PKCS12</code></pre>
+    <p class="tenue">Un <i>SSL bundle</i> Spring Boot regroupe keystore et truststore sous un nom, pour l’utiliser côté serveur ou dans un client HTTP.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b><code>PKIX path building failed</code></b> : la CA du serveur n’est pas dans votre truststore. Ajoutez la CA (pas le certificat du serveur seul) au bon truststore.</li>
+      <li><b>Certificat expiré</b> : le cas le plus fréquent en production. Surveillez la date <code>notAfter</code> avec des alertes et renouvelez avec de la marge (ou automatisez avec ACME).</li>
+      <li><b>Nom qui ne correspond pas</b> : l’hôte appelé doit figurer dans le SAN (noms alternatifs) du certificat.</li>
+      <li><b>Désactiver la vérification</b> (« trust all ») pour se dépanner : cela supprime toute la protection. Jamais en dehors d’un test local.</li>
+      <li><b>Serveur sans la chaîne intermédiaire</b> : certains clients échouent. Servez le certificat avec ses intermédiaires.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 · TLS 1.3</a><span>La spécification du protocole et de son handshake</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html">OWASP · Transport Layer Security Cheat Sheet</a><span>Configuration sécurisée de TLS et des certificats</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/ssl.html">Spring Boot · SSL</a><span>SSL bundles : keystore et truststore dans la configuration</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/keytool.html">Oracle · keytool</a><span>Créer et inspecter des keystores et truststores en Java</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

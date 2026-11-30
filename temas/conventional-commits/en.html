@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conventional Commits · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="conventional-commits">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Conventional <span class="degradado">Commits</span></h1>
+    <p class="lead">A fixed format for commit messages that both people and tools understand.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Conventional Commits</b> is a convention for writing commit messages in the form <code>type(scope): description</code>. The <b>type</b> says what kind of change it is (<code>feat</code>, <code>fix</code>…).</p>
+      <p>Because the format is predictable, a tool can read the history, <b>work out the next version</b> (<a href="../versionado-semantico/index.html">semver</a>) and <b>generate the changelog</b> (the list of changes in each version) with no manual work.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Anatomy of a commit message: type, optional scope, description, body and footer, and how each type maps to PATCH, MINOR or MAJOR">
+        <rect x="20" y="20" width="720" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <g font-family="monospace" font-size="17">
+          <text x="40" y="55"><tspan fill="var(--acento)" font-weight="bold">feat</tspan><tspan fill="var(--acento-2)">(tasks)</tspan><tspan>: </tspan><tspan>add optional due date</tspan></text>
+          <text x="40" y="85" class="t2" font-size="14">Allows storing a due date on each task.</text>
+          <text x="40" y="112" class="t2" font-size="14">Refs: #42</text>
+        </g>
+        <g font-size="12" class="t2">
+          <text x="600" y="55">← header</text>
+          <text x="600" y="85">← body (optional)</text>
+          <text x="600" y="112">← footer (optional)</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="62" y="148" fill="var(--acento)">type</text>
+          <text x="140" y="148" fill="var(--acento-2)">scope (optional)</text>
+          <text x="330" y="148" class="t2">short description, imperative mood</text>
+        </g>
+        <g stroke-width="2">
+          <rect x="20" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="265" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="510" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="14" text-anchor="middle">
+          <text x="135" y="195" font-family="monospace" font-weight="bold">fix:</text>
+          <text x="135" y="217" class="t2">→ bumps PATCH</text>
+          <text x="380" y="195" font-family="monospace" font-weight="bold">feat:</text>
+          <text x="380" y="217" class="t2">→ bumps MINOR</text>
+          <text x="625" y="195" font-family="monospace" font-weight="bold">feat!: / BREAKING CHANGE</text>
+          <text x="625" y="217" class="t2">→ bumps MAJOR</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Type</th><th>When</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>feat</code></td><td>New feature</td><td><code>feat: add book search by author</code></td></tr>
+          <tr><td><code>fix</code></td><td>Bug fix</td><td><code>fix: correct negative age in Persona</code></td></tr>
+          <tr><td><code>docs</code></td><td>Documentation only</td><td><code>docs: explain how to run locally</code></td></tr>
+          <tr><td><code>refactor</code></td><td>Restructure code without changing behavior</td><td><code>refactor: extract average grade calculation</code></td></tr>
+          <tr><td><code>test</code></td><td>Add or fix tests</td><td><code>test: cover empty fruit list</code></td></tr>
+          <tr><td><code>chore</code></td><td>Maintenance that does not touch the product (dependencies, scripts)</td><td><code>chore: update test dependencies</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Other common types (from the Angular convention): <code>build</code>, <code>ci</code>, <code>perf</code>, <code>style</code>. Only <code>feat</code>, <code>fix</code> and breaking changes affect the version.</p>
+    <pre data-archivo="Breaking change (MAJOR)"><code>feat(api)!: return age as a number
+
+BREAKING CHANGE: the "edad" field of /personas changes from "30" (text) to 30 (number).</code></pre>
+    <pre data-archivo="CHANGELOG.md (generated)"><code>## 2.0.0
+### ⚠ BREAKING CHANGES
+- api: the "edad" field of /personas changes from text to number
+### Features
+- tasks: add optional due date
+### Bug Fixes
+- correct negative age in Persona</code></pre>
+    <p class="tenue">Tools such as semantic-release or release-please read these messages, create the tag and write the changelog. Git commands in the <a href="../git-chuleta/index.html">Git cheat sheet</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Vague messages</b> (<code>fix: stuff</code>, <code>feat: changes</code>): the description must say what changes.</li>
+      <li><b>One commit with several types</b> (fix + refactor + feature): split them, or the changelog will lie.</li>
+      <li><b>Forgetting the <code>!</code> or the <code>BREAKING CHANGE</code></b>: the tool will publish a MINOR that breaks your consumers.</li>
+      <li><b>Using <code>feat</code> for everything</b>: it inflates versions and hides fixes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.conventionalcommits.org/es/v1.0.0/">Conventional Commits 1.0.0 (Spanish)</a><span>The full specification with examples</span></li>
+      <li><a href="https://keepachangelog.com/es-ES/1.1.0/">Keep a Changelog (Spanish)</a><span>What a good changelog looks like</span></li>
+      <li><a href="https://github.com/semantic-release/semantic-release">semantic-release</a><span>Tool that versions and publishes from the commits</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

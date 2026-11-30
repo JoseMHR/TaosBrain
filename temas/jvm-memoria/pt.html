@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A JVM: memória e coletor de lixo · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="jvm-memoria">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>A JVM: memória e <span class="degradado">coletor</span> de lixo</h1>
+    <p class="lead">Onde vivem os seus objetos, quem os apaga e o que significam os erros de memória.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>A <b>JVM</b> (máquina virtual de Java) reparte a memória em zonas. No <b>heap</b> vivem os objetos (<code>new Persona("Ana", 30)</code>); no <b>stack</b> de cada thread, as variáveis locais e as chamadas em curso; no <b>metaspace</b>, a informação das classes carregadas.</p>
+      <p>Não liberta memória à mão: o <b>coletor de lixo</b> (GC, <i>garbage collector</i>) apaga os objetos a que já ninguém aponta. Se mesmo assim não couber o que precisa, salta um <code>OutOfMemoryError</code>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 740 300" role="img" aria-label="Memória da JVM. À esquerda, um stack por thread com variáveis locais que apontam para objetos do heap. O heap divide-se em geração jovem (Eden e Survivor) e geração velha. Os objetos nascem no Eden, os que sobrevivem passam para Survivor e depois para a velha. Fora do heap, o metaspace com as classes.">
+        <defs><marker id="flecha-jvm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13">
+          <!-- stack -->
+          <rect x="20" y="30" width="150" height="200" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="95" y="22" text-anchor="middle" font-weight="700">Stack (1 por thread)</text>
+          <rect x="35" y="50" width="120" height="44" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="95" y="68" text-anchor="middle" font-size="12">saludar()</text>
+          <text x="95" y="85" text-anchor="middle" font-size="11" class="t2" font-family="var(--mono)">p →</text>
+          <rect x="35" y="104" width="120" height="44" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="95" y="122" text-anchor="middle" font-size="12">main()</text>
+          <text x="95" y="139" text-anchor="middle" font-size="11" class="t2" font-family="var(--mono)">int edad = 30</text>
+          <text x="95" y="180" text-anchor="middle" font-size="11" class="t2">locais e chamadas</text>
+          <text x="95" y="196" text-anchor="middle" font-size="11" class="t2">apaga-se ao voltar</text>
+          <text x="95" y="212" text-anchor="middle" font-size="11" class="t2">-Xss</text>
+
+          <!-- heap -->
+          <rect x="200" y="30" width="520" height="200" rx="10" fill="none" stroke="var(--acento)" stroke-width="2"/>
+          <text x="460" y="22" text-anchor="middle" font-weight="700">Heap: os objetos (-Xms / -Xmx)</text>
+          <rect x="215" y="45" width="300" height="170" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="365" y="65" text-anchor="middle" font-weight="600">Geração jovem</text>
+          <rect x="230" y="78" width="150" height="90" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="305" y="100" text-anchor="middle" font-weight="600">Eden</text>
+          <text x="305" y="120" text-anchor="middle" font-size="11" class="t2">aqui nasce tudo</text>
+          <rect x="250" y="130" width="110" height="26" rx="5" fill="var(--acento)" opacity=".25"/>
+          <text x="305" y="148" text-anchor="middle" font-size="11" font-family="var(--mono)">Persona("Ana")</text>
+          <rect x="395" y="78" width="105" height="90" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="447" y="100" text-anchor="middle" font-weight="600">Survivor</text>
+          <text x="447" y="120" text-anchor="middle" font-size="11" class="t2">sobreviveu a</text>
+          <text x="447" y="135" text-anchor="middle" font-size="11" class="t2">algum GC</text>
+          <text x="365" y="200" text-anchor="middle" font-size="11" class="t2">GC frequente e rápido (minor GC)</text>
+          <rect x="530" y="45" width="175" height="170" rx="8" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="617" y="65" text-anchor="middle" font-weight="600">Geração velha</text>
+          <text x="617" y="110" text-anchor="middle" font-size="11" class="t2">objetos que vivem</text>
+          <text x="617" y="125" text-anchor="middle" font-size="11" class="t2">muito: caches,</text>
+          <text x="617" y="140" text-anchor="middle" font-size="11" class="t2">beans de Spring</text>
+          <text x="617" y="200" text-anchor="middle" font-size="11" class="t2">GC menos frequente</text>
+          <line x1="380" y1="110" x2="393" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-jvm)"/>
+          <line x1="500" y1="110" x2="528" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-jvm)"/>
+          <path d="M155,72 C200,72 210,143 248,143" fill="none" stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-jvm)"/>
+
+          <!-- fora do heap -->
+          <rect x="200" y="250" width="250" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="325" y="275" text-anchor="middle"><tspan font-weight="600">Metaspace</tspan> · classes carregadas</text>
+          <rect x="470" y="250" width="250" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="595" y="275" text-anchor="middle"><tspan font-weight="600">Outros</tspan> · código JIT, buffers, threads</text>
+          <text x="20" y="275" font-size="11" class="t2">Fora do heap:</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="gc" class="ficha-bloque">
+    <h2>Os coletores de lixo</h2>
+    <p>A ideia-chave: <b>quase todos os objetos morrem jovens</b> (uma lista temporária, um DTO de um pedido). Por isso o heap se divide em gerações e a jovem é limpa frequentemente e muito rápido.</p>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>GC</th><th>Quando usá-lo</th><th>Como ativá-lo</th></tr></thead>
+      <tbody>
+        <tr><td><b>G1</b></td><td>O <b>predefinido</b> desde o Java 9. Equilíbrio entre pausas curtas e desempenho. Serve para quase tudo.</td><td>(nada) ou <code>-XX:+UseG1GC</code></td></tr>
+        <tr><td><b>ZGC</b></td><td>Heaps grandes e pausas de milissegundos. Geracional desde o Java 21 (única modalidade desde a 24).</td><td><code>-XX:+UseZGC</code></td></tr>
+        <tr><td><b>Shenandoah</b></td><td>Semelhante a ZGC (pausas muito baixas); depende da distribuição do JDK.</td><td><code>-XX:+UseShenandoahGC</code></td></tr>
+        <tr><td><b>Parallel</b></td><td>Processos em lote onde importa mais o desempenho total do que as pausas.</td><td><code>-XX:+UseParallelGC</code></td></tr>
+        <tr><td><b>Serial</b></td><td>Uma só thread; contentores muito pequenos. A JVM pode escolhê-lo sozinha se houver muito pouca CPU ou memória.</td><td><code>-XX:+UseSerialGC</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="terminal"><code># Tamanho do heap: inicial e máximo
+java -Xms512m -Xmx512m -jar app.jar
+
+# Em contentores (Docker/Kubernetes): melhor em % da memória do contentor
+java -XX:MaxRAMPercentage=75 -jar app.jar      # por omissão é só 25 %
+
+# Se ficar sem memória, guarda um dump para analisar
+java -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -jar app.jar
+
+# Olhar para uma JVM em execução (pid = id do processo, dado por "jcmd" a secas)
+jcmd                         # lista as JVM
+jcmd &lt;pid&gt; GC.heap_info      # como está o heap
+jcmd &lt;pid&gt; Thread.print      # dump de threads
+jcmd &lt;pid&gt; JFR.start duration=60s filename=app.jfr   # gravação com Java Flight Recorder
+jstat -gcutil &lt;pid&gt; 1000     # uso de cada zona e GC, a cada segundo</code></pre>
+    <p>Os dumps de heap (<code>.hprof</code>) abrem-se com ferramentas como Eclipse MAT ou VisualVM; as gravações <code>.jfr</code>, com JDK Mission Control. Para memória em contentores, ver também <a href="../docker/index.html">Docker</a> e <a href="../kubernetes/index.html">Kubernetes</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Erro</th><th>O que significa</th><th>Causa habitual</th></tr></thead>
+      <tbody>
+        <tr><td><code>OutOfMemoryError: Java heap space</code></td><td>Não cabem mais objetos no heap</td><td>Carregar uma tabela inteira em memória, uma cache sem limite, uma fuga (uma coleção <code>static</code> que só cresce) ou um <code>-Xmx</code> demasiado pequeno</td></tr>
+        <tr><td><code>OutOfMemoryError: GC overhead limit exceeded</code></td><td>A JVM passa quase todo o tempo a recolher e liberta muito pouco</td><td>O mesmo que o anterior: o heap está quase cheio</td></tr>
+        <tr><td><code>OutOfMemoryError: Metaspace</code></td><td>Demasiadas classes carregadas</td><td>Geração de classes em ciclo (proxies), recargas repetidas a quente</td></tr>
+        <tr><td><code>StackOverflowError</code></td><td>O stack de uma thread encheu</td><td>Recursão sem caso base (ou muito profunda); <code>toString()</code>/<code>equals()</code> que se chamam em círculo entre duas entidades</td></tr>
+        <tr><td>Contentor morto com <i>OOMKilled</i></td><td>O sistema matou o processo, não a JVM</td><td>Heap + metaspace + threads + buffers ultrapassam o limite do contentor: não ponha o <code>-Xmx</code> igual ao limite, deixe margem</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Chamar <code>System.gc()</code></b>: é só uma sugestão e costuma piorar as coisas. Deixe o GC trabalhar.</li>
+      <li><b>Subir o <code>-Xmx</code> sem procurar a causa</b>: se for uma fuga, só atrasa a falha. Tire um dump e veja que objetos ocupam mais.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.oracle.com/en/java/javase/21/gctuning/">Oracle · GC Tuning Guide (Java 21)</a><span>Gerações, cada coletor e as suas opções</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/25/troubleshoot/">Oracle · Troubleshooting Guide (Java 25)</a><span>Diagnosticar fugas de memória, OutOfMemoryError e ferramentas (jcmd, JFR)</span></li>
+      <li><a href="https://dev.java/learn/jvm/">dev.java · The JVM</a><span>Tutoriais oficiais sobre a JVM e as suas ferramentas</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../java-versiones/index.html">Java versão a versão</a> · <a href="../java-concurrencia/index.html">concorrência</a> · <a href="../observabilidad/index.html">observabilidade</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

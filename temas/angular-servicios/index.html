@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicios, DI y HttpClient · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-servicios">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Servicios, DI y <span class="degradado">HttpClient</span></h1>
+    <p class="lead">Lógica compartida inyectable y llamadas a APIs.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>servicio</b> es una clase con <code>@Injectable</code> que guarda lógica o estado que comparten varios componentes. Angular la crea y la entrega donde se pida: eso es la <b>inyección de dependencias (DI)</b>, hoy con la función <b><code>inject()</code></b>.</p>
+      <p>Con <code>providedIn: 'root'</code> hay <b>una sola instancia</b> para toda la app. <b><code>HttpClient</code></b> es el servicio de Angular para hablar con APIs REST; devuelve Observables tipados.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 250" role="img" aria-label="Dos componentes inyectan el mismo servicio de carrito, que usa HttpClient y un interceptor para llamar a la API">
+        <rect x="10" y="20" width="170" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="95" y="44" text-anchor="middle">CatalogoComponent</text>
+        <text x="95" y="62" text-anchor="middle" class="t2" font-size="12">inject(CarritoService)</text>
+        <rect x="10" y="160" width="170" height="54" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="95" y="184" text-anchor="middle">CabeceraComponent</text>
+        <text x="95" y="202" text-anchor="middle" class="t2" font-size="12">inject(CarritoService)</text>
+        <rect x="235" y="80" width="170" height="80" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2.5"/>
+        <text x="320" y="108" text-anchor="middle">CarritoService</text>
+        <text x="320" y="126" text-anchor="middle" class="t2" font-size="12">providedIn: 'root'</text>
+        <text x="320" y="144" text-anchor="middle" class="t2" font-size="12">1 instancia compartida</text>
+        <rect x="455" y="40" width="80" height="44" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="495" y="60" text-anchor="middle" font-size="12">Http</text>
+        <text x="495" y="75" text-anchor="middle" font-size="12">Client</text>
+        <rect x="455" y="120" width="80" height="44" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="495" y="140" text-anchor="middle" font-size="12">Inter-</text>
+        <text x="495" y="155" text-anchor="middle" font-size="12">ceptor</text>
+        <rect x="570" y="70" width="60" height="70" rx="8" fill="var(--ok)" fill-opacity=".2" stroke="var(--ok)"/>
+        <text x="600" y="102" text-anchor="middle">API</text>
+        <text x="600" y="120" text-anchor="middle" class="t2" font-size="11">REST</text>
+        <g stroke="var(--acento)" stroke-width="2">
+          <line x1="180" y1="47" x2="235" y2="100"/>
+          <line x1="180" y1="187" x2="235" y2="140"/>
+          <line x1="405" y1="105" x2="455" y2="65"/>
+          <line x1="495" y1="84" x2="495" y2="120"/>
+          <line x1="535" y1="142" x2="570" y2="115"/>
+        </g>
+        <text x="320" y="242" text-anchor="middle" class="t2" font-size="12">Si el catálogo añade un producto, la cabecera ve el cambio: comparten instancia</text>
+        <text x="495" y="185" text-anchor="middle" class="t2" font-size="11">token, errores</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="app.config.ts"><code>export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
+  ],
+};</code></pre>
+    <pre data-archivo="productos.service.ts"><code>import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Producto { id: number; nombre: string; precio: number; }
+
+@Injectable({ providedIn: 'root' })
+export class ProductosService {
+  private http = inject(HttpClient);
+  private base = '/api/productos';
+
+  listar(): Observable&lt;Producto[]&gt; {
+    return this.http.get&lt;Producto[]&gt;(this.base, { params: { pagina: 1 } });
+  }
+
+  crear(nuevo: Omit&lt;Producto, 'id'&gt;): Observable&lt;Producto&gt; {
+    return this.http.post&lt;Producto&gt;(this.base, nuevo);
+  }
+}</code></pre>
+    <pre data-archivo="auth.interceptor.ts"><code>import { inject } from '@angular/core';
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
+  const token = inject(SesionService).token();
+  const conToken = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
+  return next(conToken);   // las peticiones son inmutables: se clonan
+};</code></pre>
+    <pre data-archivo="catalogo.component.ts"><code>export class CatalogoComponent {
+  private productos = inject(ProductosService);
+  lista = toSignal(this.productos.listar(), { initialValue: [] });
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Olvidar <code>provideHttpClient()</code></b>: error "No provider for HttpClient".</li>
+      <li><b>Creer que el tipo de <code>get&lt;T&gt;</code> valida la respuesta</b>: solo es una promesa al compilador; si la API cambia, nadie te avisa.</li>
+      <li><b>Poner el servicio en <code>providers</code> de un componente sin querer</b>: cada componente tendrá su propia instancia y no compartirán estado.</li>
+      <li><b>Llamar a <code>inject()</code> fuera de un contexto de inyección</b> (en un método o un <code>setTimeout</code>): úsalo en campos, constructor o funciones como interceptores y guards.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/di">angular.dev · Dependency injection</a><span>Servicios, inject(), providers y jerarquía de inyectores</span></li>
+      <li><a href="https://angular.dev/guide/http">angular.dev · HTTP client</a><span>provideHttpClient, peticiones tipadas y manejo de errores</span></li>
+      <li><a href="https://angular.dev/guide/http/interceptors">angular.dev · Interceptors</a><span>Interceptores funcionales con withInterceptors</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

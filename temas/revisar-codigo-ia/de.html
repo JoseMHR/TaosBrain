@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KI-generierten Code reviewen · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .pasadas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+    .pasadas .p { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 1rem; position: relative; }
+    .pasadas .p .n { position: absolute; top: -14px; left: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--acento), var(--acento-2)); }
+    .pasadas .p h4 { margin: .5rem 0 .3rem; }
+    .pasadas .p ul { margin: 0; padding-left: 1.1em; font-size: .9rem; }
+    .radio { display: grid; gap: .4rem; margin: 1rem 0; }
+    .radio div { border-radius: 10px; padding: .55rem .9rem; font-size: .92rem; border: 1px solid var(--borde); background: var(--panel); }
+    .radio b { color: var(--acento); }
+    @media (max-width: 760px) { .pasadas { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="revisar-codigo-ia">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>KI-generierten Code <span class="degradado">reviewen</span></h1>
+    <p class="lead">Wenn der Agent in Minuten schreibt, wofür früher Stunden nötig waren, wird das Review zum Engpass. Welche Fehler zu erwarten sind, wie du schnell reviewst, ohne das Wichtige zu übersehen, und worauf du dich stützen kannst.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>Code eines Agenten reviewen</b> heißt, seinen Diff kritisch zu lesen, bevor er genehmigt wird. Der Agent schreibt sehr schnell und fast immer Code, der <b>kompiliert und korrekt aussieht</b> – die Fehler sind also subtil: Änderungen zu viel, Edge Cases, Tests, die nichts prüfen, oder doppelte Logik.</p>
+      <p>Die Technik: das Mechanische den Werkzeugen überlassen und in <b>drei Durchgängen</b> reviewen (Absicht, Korrektheit, Wartbarkeit). Wenn du es abzeichnest, gehört es dir.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Code-Review eines Agenten: Der Diff durchläuft zuerst automatische Prüfungen und dann drei menschliche Durchgänge (Absicht, Korrektheit, Wartbarkeit), bevor er genehmigt wird.">
+        <defs>
+          <marker id="fl-revisar-codigo-ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="20" y="40" width="150" height="64" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="95" y="68" text-anchor="middle" font-size="14" font-weight="600">Diff des Agenten</text>
+        <text x="95" y="86" text-anchor="middle" class="t2" font-size="12">kompiliert, sieht gut aus</text>
+        <path d="M170 72 L208 72" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="210" y="40" width="170" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="295" y="68" text-anchor="middle" font-size="14" font-weight="600">Maschinen</text>
+        <text x="295" y="86" text-anchor="middle" class="t2" font-size="12">Build, Tests, Analyse</text>
+        <path d="M380 72 L418 72" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="420" y="15" width="320" height="225" rx="12" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="580" y="38" text-anchor="middle" font-size="14" font-weight="600">Dein Review: drei Durchgänge</text>
+        <rect x="435" y="52" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="74" text-anchor="middle" font-size="14" font-weight="600">1 · Absicht</text>
+        <text x="580" y="92" text-anchor="middle" class="t2" font-size="12">löst es das Gewünschte – und nur das?</text>
+        <rect x="435" y="114" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="136" text-anchor="middle" font-size="14" font-weight="600">2 · Korrektheit</text>
+        <text x="580" y="154" text-anchor="middle" class="t2" font-size="12">Edge Cases, Verträge, Daten</text>
+        <rect x="435" y="176" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="198" text-anchor="middle" font-size="14" font-weight="600">3 · Wartbarkeit</text>
+        <text x="580" y="216" text-anchor="middle" class="t2" font-size="12">Konventionen, Wiederverwendung, Tests</text>
+        <path d="M420 200 L382 200" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="20" y="170" width="360" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="200" y="196" text-anchor="middle" font-size="14" font-weight="600">Genehmigen</text>
+        <text x="200" y="214" text-anchor="middle" class="t2" font-size="12">nur, was du gelesen hast: abzeichnen heißt verantworten</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 Minute">In einer Minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li>Code eines Agenten <b>kompiliert und sieht korrekt aus</b> – fast immer. Die Fehler sind subtiler: falsche Diagnose, Änderungen zu viel, Tests, die nichts prüfen, doppelte Logik.</li>
+        <li>Reviewe in <b>drei Durchgängen</b>: <b>Absicht</b> (löst es das Gewünschte – und nur das?), <b>Korrektheit</b> (Edge Cases, Verträge, Daten) und <b>Wartbarkeit</b> (Konventionen, Wiederverwendung, Tests).</li>
+        <li>Überlass das Mechanische den Maschinen (Build, PMD, Sonar, Devin Review) und richte deine Aufmerksamkeit auf das, was kein Sensor gut erkennt: <b>War es das, was zu tun war?</b></li>
+        <li>Wenn du es abzeichnest, gehört es dir: Ein Diff, den du nicht gelesen hast, wird weder genehmigt noch gepusht.</li>
+      </ul>
+    </div>
+    <div class="nota hecho">Devin formuliert es in der Dokumentation von Devin Review so: <i>"As coding agents become more prevalent, the bottleneck shifts from writing code to reviewing it."</i></div>
+  </section>
+
+  <section id="fallos">
+    <h2>Die typischen Fehler eines Agenten</h2>
+    <p>Birgitta Böckeler (Thoughtworks) ordnet sie nach ihrem <b>Wirkungsradius</b>: Je weiter sie reichen, desto später werden sie entdeckt.</p>
+    <div class="radio">
+      <div><b>Vor dem Commit</b> — funktioniert nicht, falsche Diagnose (geht in die falsche Richtung). Fällt früh auf: bremst dich, erreicht aber selten den PR.</div>
+      <div><b>Im PR / im Team</b> — Änderungen außerhalb des Scopes, neu formatierte Dateien, riesiger PR, missachtet die Repo-Konventionen. Erzeugt Reibung im Review.</div>
+      <div><b>Langfristig</b> — doppelte statt wiederverwendeter Logik, Brute-Force-Lösungen, Overengineering, fragile oder leere Tests. Das Teuerste: wird erst Monate später entdeckt.</div>
+    </div>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Fehler</th><th>Wie er im PR aussieht</th></tr></thead>
+      <tbody>
+        <tr><td>Scope läuft über</td><td>"Bug behoben" + 6 refaktorierte Dateien, die niemand bestellt hat</td></tr>
+        <tr><td>Plausibel, aber falsch</td><td>Kompiliert, sieht gut aus, schlägt mit echten Daten fehl (null, leere Liste, anderes Land)</td></tr>
+        <tr><td>Falsche Diagnose</td><td>Ändert die Konfiguration, um etwas zu "beheben", dessen Ursache woanders lag</td></tr>
+        <tr><td>Duplizieren statt wiederverwenden</td><td>Eine neue Methode, die dasselbe tut wie ein vorhandener gemeinsamer Service</td></tr>
+        <tr><td>Tests, die nichts prüfen</td><td>Asserts auf den Mock, <code>assertNotNull</code> auf alles, Tests, die auch ohne die Änderung grün sind</td></tr>
+        <tr><td>Erfundene Verifikation</td><td>"Alle Tests grün", ohne sie ausgeführt zu haben</td></tr>
+        <tr><td>Fasst an, was tabu ist</td><td>Bestehende Tests "angepasst", damit sie grün werden; Felder eines Dto umbenannt</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">Laut Böckeler erkennen automatische Sensoren gut das Strukturelle (Duplikate, Komplexität, Coverage, Stil), aber <b>keiner erkennt zuverlässig</b> die falsche Diagnose, unnötige Funktionalität oder die missverstandene Anweisung. Genau da ist dein Review gefragt.</div>
+  </section>
+
+  <section id="tres-pasadas">
+    <h2>Review in drei Durchgängen</h2>
+    <div class="pasadas">
+      <div class="p"><span class="n">1</span><h4>Absicht</h4><ul>
+        <li>Löst es das Ticket, seine Akzeptanzkriterien – und nichts weiter?</li>
+        <li>Ergibt die Diagnose Sinn? Lass sie dir vom Agenten erklären.</li>
+        <li><code>git diff --stat</code>: Gibt es Dateien, die du nicht erwartet hast?</li>
+        <li>Verändert es Verträge (DTO, Modelle externer Clients, OpenAPI) kompatibel?</li></ul></div>
+      <div class="p"><span class="n">2</span><h4>Korrektheit</h4><ul>
+        <li>Edge Cases: null, leer, Werte außerhalb des Bereichs, mehrere Länder oder Kunden.</li>
+        <li>Fehler: Werden Exceptions weitergereicht oder ohne Log verschluckt?</li>
+        <li>Daten: Werden personenbezogene Daten geloggt? Werden Eingaben mit <code>@Pattern</code> validiert?</li>
+        <li>Nebenläufigkeit: <code>CompletableFuture</code>, Caches, geteilter Zustand.</li></ul></div>
+      <div class="p"><span class="n">3</span><h4>Wartbarkeit</h4><ul>
+        <li>Repo-Konventionen (Schichten, Namen, Mapper, Javadoc).</li>
+        <li>Wird Vorhandenes wiederverwendet?</li>
+        <li>Tests: gleicher Stil wie die Klasse, einer pro Verhalten, keine überflüssigen.</li>
+        <li>Formatierung nur in den geänderten Zeilen.</li></ul></div>
+    </div>
+    <div class="nota consejo">Reihenfolge zählt: Scheitert Durchgang 1 (es war nicht das Gewünschte), verschwende keine Zeit auf die beiden anderen.</div>
+  </section>
+
+  <section id="tests">
+    <h2>Warnsignale in den Tests</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>Test, der nichts prüft</h4><pre><code>when(service.find(id)).thenReturn(plan);
+var result = service.find(id);
+assertNotNull(result);   // testet den Mock, nicht deinen Code</code></pre></div>
+      <div class="caja"><h4>"Zurechtgebogener" Test</h4><pre><code>-  assertEquals(3, result.getBenefits().size());
++  assertFalse(result.getBenefits().isEmpty());</code></pre><p>Ein aufgeweichter bestehender Assert in einem PR ist ein Warnsignal: Frag nach, warum.</p></div>
+    </div>
+    <ol class="pasos">
+      <li><b>Schlägt er ohne die Änderung fehl?</b> Drehe die Produktionszeile gedanklich (oder wirklich) zurück: Bleibt der Test grün, prüft er die Änderung nicht.</li>
+      <li><b>Deckt er die Fälle aus Durchgang 2 ab?</b> true / false / fehlend; leere Liste; Fehler des Clients.</li>
+      <li><b>Hast du ihn selbst ausgeführt?</b> <code>mvn clean install</code> lokal, bevor der PR als gut gilt; verlass dich nicht auf "alle grün".</li>
+    </ol>
+  </section>
+
+  <section id="equipo">
+    <h2>Was Reviewer am häufigsten anmerken</h2>
+    <p>Kommentare, die sich in echten Reviews von Java-Backend-PRs wiederholen – als Checkliste vor dem PR:</p>
+    <ol class="pasos">
+      <li>Booleans als Frage benannt (<code>is…</code>, <code>has…</code>); unnötige Ternaries vermeiden.</li>
+      <li>Besondere Mapping-Regeln in eine benannte Methode (MapStruct <code>@Named</code>), nicht inline.</li>
+      <li>Pflichtfelder mit <code>@NotNull</code> <b>und</b> <code>@Schema(requiredMode = REQUIRED)</code>; <code>List&lt;@Valid X&gt;</code>.</li>
+      <li>Tests im Assert-Stil des Rests der Klasse, in der Testklasse des geprüften Services, ohne überflüssige Imports.</li>
+      <li>Den vorhandenen gemeinsamen Service wiederverwenden statt parallele Logik zu bauen.</li>
+    </ol>
+    <div class="nota empresa">Das sind genau die Fehler, die ein Agent am häufigsten macht: erfinden statt wiederverwenden, den Stil der Datei nicht imitieren und zu viel hinzufügen. Führe deine eigene Liste an Review-Kommentaren und gib sie dem Agenten, <b>bevor</b> er den PR öffnet; jeder neue Kommentar, der sich wiederholt, kommt dazu.</div>
+  </section>
+
+  <section id="herramientas">
+    <h2>Worauf du dich stützen kannst</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Werkzeug</th><th>Was es tut</th><th>Wann</th></tr></thead>
+      <tbody>
+        <tr><td>Lokaler Build + PMD + Tests</td><td>Das Strukturelle und Deterministische</td><td>Immer, vor dem PR</td></tr>
+        <tr><td>Sonar / CodeQL in CI</td><td>Qualität, Coverage und Schwachstellen</td><td>Bei jedem PR (läuft in der CI)</td></tr>
+        <tr><td><b>Devin Review</b></td><td>Gruppiert den Diff nach Themen, erkennt Code-Verschiebungen, <i>Bug Catcher</i> mit Konfidenzgrad, Security-Scan mit CWE, Chat zum PR</td><td>Große PRs oder PRs eines Agenten: <code>/devin review</code> im PR kommentieren (wenn die Organisation das Repo angebunden hat) oder die URL bei <code>app.devin.ai/review</code> einfügen</td></tr>
+        <tr><td>Den Agenten selbst fragen</td><td>"Erkläre mir den Diff pro Datei und warum jede Änderung"; "Welche Edge Cases decken die Tests nicht ab?"</td><td>Durchgang 1 und 2</td></tr>
+        <tr><td>Graphify</td><td><code>graphify affected "Clase"</code>, um zu sehen, was vom Geänderten abhängt</td><td>Bei Änderungen an viel genutzten Klassen</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota aviso">Ein automatischer Reviewer ist ein weiterer <b>inferenzieller Sensor</b>: nützlich, aber nicht deterministisch. Dass Devin Review keine Bugs findet, heißt nicht, dass es keine gibt – und genehmigen oder mergen bleibt deine Entscheidung.</div>
+  </section>
+
+  <section id="prevenir">
+    <h2>Besser vorbeugen: leicht zu reviewende PRs</h2>
+    <ul>
+      <li><b>Kleiner PR zu einem einzigen Thema</b>: Bitte den Agenten, Refactoring und Fachlichkeit nicht zu mischen.</li>
+      <li><b>Briefing zur Absicht</b> vor dem Start (siehe <a href="../intent-engineering/index.html">Intent Engineering</a>): Ziel, "fertig, wenn", was nicht anzufassen ist.</li>
+      <li><b>PR-Beschreibung, die das Warum erklärt</b>, nicht nur das Was.</li>
+      <li><b>Jeder Kommentar, der sich wiederholt</b>, wird zu Regel, Skill oder Test (siehe <a href="../harness-engineering/index.html">Harness Engineering</a>).</li>
+    </ul>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Selbsttest</h2>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">Warum kommt der Durchgang "Absicht" zuerst?</p>
+      <ol><li>Weil das Prüfen von Stil und Edge Cases verschwendete Zeit ist, wenn die Änderung nicht das Gewünschte löst</li><li>Weil er am schnellsten ist</li><li>Weil das automatische Werkzeug die anderen schon gemacht hat</li></ol>
+      <p class="explicacion">Es ist außerdem das, was kein automatischer Sensor gut erkennt.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Im Diff siehst du ein <code>assertEquals(3, …)</code>, das zu <code>assertFalse(….isEmpty())</code> geändert wurde. Was tust du?</p>
+      <ol><li>Nichts, es prüft ja noch etwas</li><li>Genehmigen, wenn die CI grün ist</li><li>Nachfragen, warum: Ein aufgeweichter bestehender Assert verbirgt oft eine Verhaltensänderung</li></ol>
+      <p class="explicacion">Agenten neigen dazu, Tests so anzupassen, dass sie grün werden.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Was ist der direkteste Nachweis, dass ein neuer Test etwas taugt?</p>
+      <ol><li>Dass er viele Asserts hat</li><li>Dass er fehlschlägt, wenn du die Produktionsänderung entfernst</li><li>Dass er die Coverage erhöht</li></ol>
+      <p class="explicacion">Wenn er mit und ohne die Änderung grün ist, prüft er sie nicht.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/work-with-devin/devin-review">Devin Review</a><span>KI-gestütztes PR-Review · abgerufen 2026-10-30</span></li>
+      <li><a href="https://martinfowler.com/articles/exploring-gen-ai/13-role-of-developer-skills.html">Böckeler · The role of developer skills in agentic coding</a><span>Fehler von Agenten nach Wirkungsradius · 2026-10-30</span></li>
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Böckeler · Harness engineering</a><span>Was automatische Sensoren erkennen – und was nicht · 2026-10-30</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

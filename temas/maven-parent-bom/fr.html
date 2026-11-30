@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maven : parent POM et BOM · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="maven-parent-bom">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Maven : parent POM et <span class="degradado">BOM</span></h1>
+    <p class="lead">Hériter d'une configuration commune et fixer les versions des dépendances en un seul endroit.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Un <b>parent POM</b> est un <code>pom.xml</code> dont vous <b>héritez</b> tout : propriétés, versions, plugins et leur configuration. Vous ne pouvez en avoir qu'<b>un seul</b>.</p>
+      <p>Un <b>BOM</b> (<i>Bill of Materials</i>, « nomenclature ») est un POM qui ne contient qu'un <b><code>dependencyManagement</code></b> : une table de versions alignées entre elles. On l'<b>importe</b> avec <code>scope import</code>, et on peut en importer <b>plusieurs</b>. Les dépendances se déclarent alors <b>sans version</b>. Les bases de Maven sont dans sa <a href="../maven/index.html">fiche</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 290" role="img" aria-label="Votre service hérite d'un parent commun, qui hérite lui-même de spring-boot-starter-parent. Il importe aussi des BOM comme Spring Cloud ou Testcontainers. Les dépendances sont déclarées sans version : c'est le parent et les BOM qui la fixent">
+        <defs>
+          <marker id="mb-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <text x="130" y="22" text-anchor="middle" class="t2" font-size="12">HÉRITAGE (un seul)</text>
+        <rect x="20" y="32" width="220" height="56" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="130" y="56" text-anchor="middle" font-weight="600">spring-boot-starter-parent</text>
+        <text x="130" y="75" text-anchor="middle" class="t2" font-size="12">versions + plugins de Boot</text>
+        <rect x="20" y="118" width="220" height="56" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="130" y="142" text-anchor="middle" font-weight="600">parent commun</text>
+        <text x="130" y="161" text-anchor="middle" class="t2" font-size="12">Java, qualité, dépôts</text>
+        <path d="M130,116 L130,90" stroke="var(--acento)" fill="none" marker-end="url(#mb-f)"/>
+        <text x="138" y="108" font-size="11" class="t2">&lt;parent&gt;</text>
+
+        <rect x="20" y="210" width="680" height="64" rx="12" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="360" y="236" text-anchor="middle" font-weight="600">Votre service (pom.xml)</text>
+        <text x="360" y="257" text-anchor="middle" class="t2" font-size="12">&lt;dependency&gt; sans &lt;version&gt; · la version vient d'en haut</text>
+        <path d="M130,208 L130,176" stroke="var(--acento)" fill="none" marker-end="url(#mb-f)"/>
+        <text x="138" y="196" font-size="11" class="t2">&lt;parent&gt;</text>
+
+        <text x="560" y="22" text-anchor="middle" class="t2" font-size="12">IMPORT (plusieurs)</text>
+        <rect x="420" y="32" width="280" height="44" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="560" y="59" text-anchor="middle" font-weight="600">BOM spring-cloud-dependencies</text>
+        <rect x="420" y="86" width="280" height="44" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="560" y="113" text-anchor="middle" font-weight="600">BOM testcontainers-bom</text>
+        <rect x="420" y="140" width="280" height="44" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="560" y="167" text-anchor="middle" font-weight="600">BOM maison de bibliothèques</text>
+        <path d="M560,208 L560,186" stroke="var(--acento-2)" fill="none" marker-end="url(#mb-f)"/>
+        <text x="568" y="202" font-size="11" class="t2">scope import</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Service">
+        <pre data-archivo="pom.xml"><code>&lt;parent&gt;
+  &lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+  &lt;artifactId&gt;parent-comun&lt;/artifactId&gt;
+  &lt;version&gt;${version-del-parent}&lt;/version&gt;
+  &lt;relativePath/&gt;              &lt;!-- le chercher dans le dépôt, pas dans ../ --&gt;
+&lt;/parent&gt;
+
+&lt;artifactId&gt;tareas&lt;/artifactId&gt;
+
+&lt;properties&gt;
+  &lt;!-- Surcharger UNE version gérée par le parent Spring Boot --&gt;
+  &lt;lombok.version&gt;X.Y.Z&lt;/lombok.version&gt;
+&lt;/properties&gt;
+
+&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-cloud-dependencies&lt;/artifactId&gt;
+      &lt;version&gt;${spring-cloud.version}&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;      &lt;!-- importer le BOM --&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;                  &lt;!-- sans version : c'est le BOM qui la fixe --&gt;
+    &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-cloud-starter-openfeign&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Parent commun">
+        <pre data-archivo="parent-comun/pom.xml"><code>&lt;parent&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+  &lt;version&gt;${spring-boot.version}&lt;/version&gt;
+&lt;/parent&gt;
+
+&lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+&lt;artifactId&gt;parent-comun&lt;/artifactId&gt;
+&lt;packaging&gt;pom&lt;/packaging&gt;     &lt;!-- un parent ne produit pas de JAR --&gt;
+
+&lt;properties&gt;
+  &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;spring-cloud.version&gt;X.Y.Z&lt;/spring-cloud.version&gt;   &lt;!-- versions en un seul endroit --&gt;
+&lt;/properties&gt;
+
+&lt;build&gt;
+  &lt;pluginManagement&gt;           &lt;!-- configure les plugins ; l'enfant décide s'il les utilise --&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-surefire-plugin&lt;/artifactId&gt;
+        &lt;configuration&gt;&lt;failIfNoTests&gt;false&lt;/failIfNoTests&gt;&lt;/configuration&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/pluginManagement&gt;
+  &lt;plugins&gt;                    &lt;!-- ceux-ci s'exécutent dans TOUS les enfants --&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.jacoco&lt;/groupId&gt;
+      &lt;artifactId&gt;jacoco-maven-plugin&lt;/artifactId&gt;
+    &lt;/plugin&gt;
+  &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+      </div>
+      <div class="tab" data-titulo="BOM maison">
+        <pre data-archivo="libs-bom/pom.xml"><code>&lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+&lt;artifactId&gt;libs-bom&lt;/artifactId&gt;
+&lt;packaging&gt;pom&lt;/packaging&gt;
+
+&lt;dependencyManagement&gt;        &lt;!-- uniquement des versions, rien d'autre --&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+      &lt;artifactId&gt;libs-fechas&lt;/artifactId&gt;
+      &lt;version&gt;${project.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+      &lt;artifactId&gt;libs-errores&lt;/artifactId&gt;
+      &lt;version&gt;${project.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Commandes">
+        <pre><code># Arbre des dépendances (qui apporte quoi et dans quelle version)
+mvn dependency:tree
+mvn dependency:tree -Dincludes=com.fasterxml.jackson.core   # filtrer
+mvn dependency:tree -Dverbose                               # voir les conflits omis
+
+# POM final après application du parent, des BOM et des profils
+mvn help:effective-pom
+
+# versions-maven-plugin : ce qui peut être mis à jour
+mvn versions:display-dependency-updates
+mvn versions:display-plugin-updates
+mvn versions:display-parent-updates
+mvn versions:display-property-updates   # versions stockées dans &lt;properties&gt;
+
+# ...et mettre à jour (ÉCRIT dans le pom.xml : vérifiez le diff)
+mvn versions:update-parent
+mvn versions:use-latest-releases</code></pre>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Parent POM</th><th>BOM importé</th></tr></thead>
+        <tbody>
+          <tr><td>Combien</td><td>Un seul</td><td>Plusieurs</td></tr>
+          <tr><td>Versions des dépendances</td><td class="si">Oui</td><td class="si">Oui</td></tr>
+          <tr><td>Plugins et leur configuration</td><td class="si">Oui</td><td class="no">Non</td></tr>
+          <tr><td>Propriétés (<code>java.version</code>…)</td><td class="si">Oui, et on peut les surcharger</td><td class="no">Non héritées</td></tr>
+          <tr><td>Utilisation</td><td><code>&lt;parent&gt;</code></td><td><code>type pom</code> + <code>scope import</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota"><b>Qui l'emporte si deux sources fixent la même version ?</b> D'abord ce que vous déclarez dans votre propre <code>dependencyManagement</code> (ou héritez du parent) ; entre BOM importés, <b>le premier qui apparaît</b>. Une version écrite directement dans <code>&lt;dependency&gt;</code> l'emporte sur tout (c'est justement pour ça qu'il vaut mieux l'éviter).</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Mettre une <code>&lt;version&gt;</code> sur une dépendance gérée</b> : cela casse l'alignement du BOM (par exemple, un Jackson différent de celui qu'attend Spring). Si c'est vraiment nécessaire, modifiez la <b>propriété</b> de version.</li>
+      <li><b>Oublier <code>&lt;type&gt;pom&lt;/type&gt;</code> ou le placer hors de <code>dependencyManagement</code></b> : le <code>scope import</code> ne fonctionne que là.</li>
+      <li><b>Ordre des BOM</b> : si deux BOM gèrent la même bibliothèque, le premier l'emporte ; placez en haut celui qui doit gagner.</li>
+      <li><b>Montée de version du parent involontaire</b> : <code>versions:update-parent</code> ou un plugin configuré dans le build réécrivent le <code>pom.xml</code>. Vérifiez <code>git diff pom.xml</code> avant chaque commit.</li>
+      <li><b>Mettre des <code>&lt;dependencies&gt;</code> dans le parent</b> : tous les enfants les reçoivent, qu'ils s'en servent ou non. Dans le parent, préférez <code>dependencyManagement</code> et laissez chaque enfant déclarer ce dont il a besoin.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html">Maven · Dependency Mechanism</a><span><code>dependencyManagement</code>, BOM, <code>scope import</code> et médiation des versions</span></li>
+      <li><a href="https://maven.apache.org/guides/introduction/introduction-to-the-pom.html">Maven · Introduction to the POM</a><span>Héritage, agrégation et POM effectif</span></li>
+      <li><a href="https://maven.apache.org/plugins/maven-dependency-plugin/tree-mojo.html">Maven · dependency:tree</a><span>Options pour filtrer et diagnostiquer les conflits</span></li>
+      <li><a href="https://www.mojohaus.org/versions/versions-maven-plugin/">Versions Maven Plugin</a><span>Commandes <code>display-*</code> et <code>update-*</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

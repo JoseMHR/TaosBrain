@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Índices e desempenho · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="indices-sql">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Índices e <span class="degradado">desempenho</span></h1>
+    <p class="lead">Como encontrar uma linha entre milhões sem as ler todas.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>índice</b> é como o índice alfabético de um livro: uma estrutura à parte, <b>ordenada</b> por uma ou várias colunas, que aponta para as linhas da tabela. Sem ele, a base de dados tem de ler a tabela inteira (<b>full scan</b>).</p>
+      <p>O tipo por defeito é o <b>B-tree</b>: uma árvore ordenada e pouco profunda onde se desce em 3-4 saltos até ao valor procurado. Acelera as leituras, mas <b>ocupa espaço e torna</b> cada INSERT/UPDATE/DELETE <b>mais lento</b>, porque também é preciso atualizá-lo.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Árvore B-tree de um índice por nome: da raiz desce-se por ramos ordenados alfabeticamente até à folha que aponta para a linha da Ana">
+        <defs><marker id="idx-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <!-- raíz -->
+        <rect x="290" y="15" width="140" height="38" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="360" y="39" text-anchor="middle" font-family="var(--mono)" font-size="13">G | P</text>
+        <text x="445" y="39" font-size="12" class="t2">raiz</text>
+        <!-- ramas -->
+        <rect x="60" y="95" width="160" height="38" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="140" y="119" text-anchor="middle" font-family="var(--mono)" font-size="13">A … F</text>
+        <rect x="280" y="95" width="160" height="38" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+        <text x="360" y="119" text-anchor="middle" font-family="var(--mono)" font-size="13">G … O</text>
+        <rect x="500" y="95" width="160" height="38" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+        <text x="580" y="119" text-anchor="middle" font-family="var(--mono)" font-size="13">P … Z</text>
+        <line x1="330" y1="53" x2="150" y2="93" stroke="var(--acento)" stroke-width="2" marker-end="url(#idx-f)"/>
+        <line x1="360" y1="53" x2="360" y2="93" stroke="var(--borde)" stroke-width="1.5"/>
+        <line x1="390" y1="53" x2="570" y2="93" stroke="var(--borde)" stroke-width="1.5"/>
+        <!-- hojas -->
+        <rect x="20" y="175" width="240" height="38" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="140" y="199" text-anchor="middle" font-family="var(--mono)" font-size="13">Ana→linha 1 · Bea→linha 7</text>
+        <line x1="140" y1="133" x2="140" y2="173" stroke="var(--acento)" stroke-width="2" marker-end="url(#idx-f)"/>
+        <rect x="430" y="175" width="270" height="38" rx="8" fill="none" stroke="var(--peligro)" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="565" y="199" text-anchor="middle" font-size="13">Sem índice: ler as N linhas</text>
+        <text x="360" y="245" text-anchor="middle" font-size="13" class="t2">WHERE nombre = 'Ana' → 3 saltos na árvore em vez de percorrer toda a tabela.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="cuando" class="ficha-bloque">
+    <h2>Quando ajuda e quando não</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Consulta (índice em <code>nombre</code>)</th><th>Usa o índice?</th><th>Porquê</th></tr></thead>
+        <tbody>
+          <tr><td><code>WHERE nombre = 'Ana'</code></td><td class="si">Sim</td><td>Pesquisa exata: o caso ideal.</td></tr>
+          <tr><td><code>WHERE nombre LIKE 'An%'</code></td><td class="si">Sim</td><td>Prefixo conhecido: a árvore está ordenada pelo início.</td></tr>
+          <tr><td><code>WHERE nombre LIKE '%na'</code></td><td class="no">Não</td><td>Sem prefixo não sabe por onde começar: full scan.</td></tr>
+          <tr><td><code>WHERE UPPER(nombre) = 'ANA'</code></td><td class="no">Não</td><td>Uma função sobre a coluna "esconde" o valor indexado. Solução: índice de expressão ou não aplicar a função.</td></tr>
+          <tr><td><code>ORDER BY nombre</code></td><td class="si">Sim</td><td>Os dados já vêm ordenados no índice.</td></tr>
+          <tr><td>Coluna com poucos valores (<code>activo</code> sim/não)</td><td class="parcial">Pouco</td><td>Se devolve metade da tabela, lê-la inteira sai igual ou mais barato.</td></tr>
+          <tr><td>Tabela pequena (centenas de linhas)</td><td class="parcial">Indiferente</td><td>Lê-la inteira é instantâneo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="indices.sql"><code>-- Índice simples
+CREATE INDEX idx_personas_nombre ON personas (nombre);
+
+-- Índice composto: a ORDEM das colunas importa
+CREATE INDEX idx_personas_ciudad_edad ON personas (ciudad, edad);
+--   WHERE ciudad = 'Madrid'                 → usa-o
+--   WHERE ciudad = 'Madrid' AND edad &gt; 30   → usa-o (melhor caso)
+--   WHERE edad &gt; 30                         → normalmente NÃO (falta a 1.ª coluna)
+
+-- Índice de expressão (PostgreSQL) para pesquisas sem distinguir maiúsculas
+CREATE INDEX idx_personas_nombre_lower ON personas (LOWER(nombre));
+
+-- Ver o plano de execução
+EXPLAIN SELECT nombre FROM personas WHERE ciudad = 'Madrid';
+EXPLAIN ANALYZE SELECT ...;   -- PostgreSQL: executa-o e dá tempos reais</code></pre>
+
+    <h3>Ler um EXPLAIN em 10 segundos</h3>
+    <div class="rejilla dos">
+      <div><span class="etq">Mau</span><pre><code>Seq Scan on personas        -- PostgreSQL
+type: ALL                   -- MySQL
+TABLE ACCESS FULL           -- Oracle</code></pre><p class="tenue">Lê a tabela inteira.</p></div>
+      <div><span class="etq">Bom</span><pre><code>Index Scan using idx_...    -- PostgreSQL
+type: ref / range           -- MySQL
+INDEX RANGE SCAN            -- Oracle</code></pre><p class="tenue">Entra pelo índice.</p></div>
+    </div>
+    <p class="nota consejo">Regra do índice composto: primeiro as colunas que filtra com <b>igualdade</b>, depois as de <b>intervalo</b> (<code>&gt;</code>, <code>BETWEEN</code>) ou <code>ORDER BY</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Não indexar as chaves estrangeiras</b> (<code>mascotas.persona_id</code>): cada JOIN ou apagado em cascata percorre a tabela.</li>
+      <li><b>Indexar todas as colunas "por via das dúvidas"</b>: escritas mais lentas e mais disco sem ganhar nada.</li>
+      <li><b>Pesquisar com <code>LIKE '%texto%'</code></b> em tabelas grandes: para isso existe a pesquisa de texto completo (full-text).</li>
+      <li><b>Comparar com outro tipo</b> (<code>WHERE telefono = 600111222</code> se a coluna é texto): a conversão implícita pode anular o índice.</li>
+      <li><b>Opinar sem medir</b>: veja sempre o <code>EXPLAIN</code> antes e depois.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/indexes.html">PostgreSQL · Indexes</a><span>Tipos de índice, compostos, de expressão e parciais</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL · Using EXPLAIN</a><span>Como ler um plano de execução passo a passo</span></li>
+      <li><a href="https://dev.mysql.com/doc/refman/8.4/en/optimization-indexes.html">MySQL · Optimization and Indexes</a><span>Como o MySQL usa os índices</span></li>
+      <li><a href="https://use-the-index-luke.com/">Use The Index, Luke!</a><span>Guia de referência sobre índices, independente do motor</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

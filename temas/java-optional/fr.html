@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optional · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-optional">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java <span class="degradado">Optional</span></h1>
+    <p class="lead">Une boîte qui contient une valeur ou qui est vide, au lieu de renvoyer <code>null</code>.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><code>Optional&lt;T&gt;</code> est un <b>conteneur de zéro ou une valeur</b>. On l'utilise comme <b>type de retour</b> quand une méthode peut ne rien trouver (<code>buscarPorEmail</code>), pour que l'appelant <b>soit obligé de penser au cas vide</b>.</p>
+      <p>Au lieu de <code>if (x != null)</code>, vous enchaînez <code>map</code>, <code>filter</code> et terminez par <code>orElse</code>, <code>orElseGet</code> ou <code>orElseThrow</code>. Il n'est <b>pas</b> conçu pour les champs, les paramètres ni les collections.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Deux boîtes Optional : l'une contient un client, passe par map et renvoie son email ; l'autre est vide, passe par map sans rien faire et aboutit à la valeur par défaut d'orElse">
+        <defs>
+          <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <!-- fila con valor -->
+          <text x="20" y="30" text-anchor="start" font-weight="700">Avec valeur</text>
+          <rect x="20" y="45" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="105" y="72">Optional.of(</text><text x="105" y="92" font-weight="700">cliente</text>
+          <line x1="192" y1="75" x2="262" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="228" y="65" class="t2">map(email)</text>
+          <rect x="265" y="45" width="190" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="360" y="72">Optional.of(</text><text x="360" y="92" font-weight="700">"ana@ejemplo.com"</text>
+          <line x1="457" y1="75" x2="537" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="497" y="65" class="t2">orElse("—")</text>
+          <rect x="540" y="45" width="200" height="60" rx="10" fill="var(--ok)" opacity=".2"/>
+          <text x="640" y="80" font-weight="700">"ana@ejemplo.com"</text>
+          <!-- fila vacía -->
+          <text x="20" y="145" text-anchor="start" font-weight="700">Vide</text>
+          <rect x="20" y="160" width="170" height="60" rx="10" fill="none" stroke="var(--borde)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="105" y="195">Optional.empty()</text>
+          <line x1="192" y1="190" x2="262" y2="190" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="228" y="180" class="t2">map(email)</text>
+          <rect x="265" y="160" width="190" height="60" rx="10" fill="none" stroke="var(--borde)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="360" y="187">Optional.empty()</text><text x="360" y="207" class="t2">map n'est pas exécuté</text>
+          <line x1="457" y1="190" x2="537" y2="190" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="497" y="180" class="t2">orElse("—")</text>
+          <rect x="540" y="160" width="200" height="60" rx="10" fill="var(--aviso)" opacity=".2"/>
+          <text x="640" y="195" font-weight="700">"—"</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="ClienteService.java"><code>// Créer
+Optional&lt;Cliente&gt; a = Optional.of(cliente);         // échoue si cliente est null
+Optional&lt;Cliente&gt; b = Optional.ofNullable(talVez);  // vide si null
+Optional&lt;Cliente&gt; c = Optional.empty();
+
+// Consommer
+String email = repo.findByEmail(e)
+    .map(Cliente::email)
+    .filter(m -&gt; m.endsWith(".com"))
+    .orElse("sans-email");
+
+Cliente cli = repo.findById(id)
+    .orElseThrow(() -&gt; new ClienteNoEncontradoException(id));
+
+repo.findById(id).ifPresentOrElse(
+    this::enviarBienvenida,
+    () -&gt; log.warn("Le client {} n'existe pas", id));
+
+// Enchaîner des méthodes qui renvoient déjà un Optional : flatMap
+Optional&lt;Direccion&gt; dir = repo.findById(id).flatMap(Cliente::direccionEnvio);
+
+// orElse évalue TOUJOURS l'argument ; orElseGet seulement si c'est vide
+Cliente def = opt.orElseGet(this::crearClienteInvitado);</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b><code>opt.get()</code> sans vérifier</b> : lève <code>NoSuchElementException</code>. Utilisez <code>orElseThrow()</code>, qui fait la même chose mais de façon explicite.</li>
+      <li><b><code>if (opt.isPresent()) { opt.get() }</code></b> : c'est un test de <code>null</code> déguisé. Préférez <code>map</code>/<code>ifPresent</code>/<code>orElse</code>.</li>
+      <li><b>Renvoyer <code>null</code> dans une méthode qui renvoie un <code>Optional</code></b> : cela casse tout le contrat. Renvoyez <code>Optional.empty()</code>.</li>
+      <li><b><code>orElse(llamadaCostosa())</code></b> : l'appel s'exécute même s'il y a une valeur. Utilisez <code>orElseGet</code>.</li>
+      <li><b>Optional dans des champs, des paramètres ou <code>Optional&lt;List&gt;</code></b> : il n'est pas sérialisable et complique l'API. Pour les collections, renvoyez une liste vide.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html">Javadoc · Optional (Java 21)</a><span>Toutes les méthodes et la note officielle sur son usage comme type de retour</span></li>
+      <li><a href="https://dev.java/learn/api/streams/optionals/">dev.java · Using Optionals</a><span>Tutoriel officiel avec les bons et les mauvais usages</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

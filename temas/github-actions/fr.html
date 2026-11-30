@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI/CD avec GitHub Actions · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="github-actions">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>CI/CD avec <span class="degradado">GitHub Actions</span></h1>
+    <p class="lead">Workflows, jobs et steps pour compiler, tester et déployer à chaque changement.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>CI</b> (intégration continue) = chaque changement est <b>compilé et testé automatiquement</b>. <b>CD</b> (livraison/déploiement continu) = ce qui passe la CI est <b>prêt à être déployé</b> ou se déploie tout seul.</p>
+      <p>Dans GitHub Actions, on le définit avec un <b>workflow</b> YAML dans <code>.github/workflows/</code> : il est déclenché par des <b>événements</b> (<code>push</code>, <code>pull_request</code>…), contient des <b>jobs</b> qui tournent sur des <b>runners</b> (machines), et chaque job est une liste de <b>steps</b> : des commandes ou des <b>actions</b> réutilisables.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · Commit</b>push ou pull request</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Build</b>mvn compile</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Test</b>unitaires et intégration</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · Analyse</b>qualité, couverture, dépendances</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Déploiement</b>image + environnement</div>
+      </div>
+      <p class="tenue">Étapes 1-4 = <b>CI</b> (sur chaque PR). Étape 5 = <b>CD</b> (en général seulement lors du merge dans <code>main</code> ou de la création d'un tag). Si une étape échoue, tout s'arrête et la PR ne peut pas être fusionnée.</p>
+      <pre data-archivo=".github/workflows/ci.yml"><code>name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest           # runner hébergé par GitHub
+    steps:
+      - uses: actions/checkout@v7    # action réutilisable : récupère le code
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven               # cache de ~/.m2 entre les exécutions
+      - run: mvn -B verify           # compile + tests + contrôles</code></pre>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo=".github/workflows/cd.yml"><code>name: CD
+on:
+  push:
+    tags: ["v*"]                     # déploie à la publication d'une version
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [21, 25]               # le même job avec chaque version
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "${{ matrix.java }}", cache: maven }
+      - run: mvn -B verify
+
+  deploy:
+    needs: test                      # attend que test réussisse
+    runs-on: ubuntu-latest
+    environment: produccion          # peut exiger une approbation manuelle
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t registro.ejemplo.com/pedidos:${{ github.ref_name }} .
+      - run: echo "$REGISTRY_TOKEN" | docker login registro.ejemplo.com -u ci --password-stdin
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}   # jamais en clair dans le YAML
+      - run: docker push registro.ejemplo.com/pedidos:${{ github.ref_name }}</code></pre>
+    <ul>
+      <li><b>Secrets</b> : <em>Settings → Secrets and variables → Actions</em> ; on les lit avec <code>${{ secrets.NOMBRE }}</code> et ils sont masqués dans les logs.</li>
+      <li>Les <b>jobs</b> s'exécutent en parallèle sauf si vous utilisez <code>needs</code> ; les <b>steps</b> d'un job, dans l'ordre et sur la même machine.</li>
+      <li><b>Réutiliser</b> : actions du Marketplace (<code>uses:</code>) ou workflows réutilisables (<code>workflow_call</code>).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Pas de cache des dépendances</b> : chaque exécution télécharge la moitié d'Internet. Utilisez <code>cache: maven</code> dans <code>setup-java</code>.</li>
+      <li><b>Afficher des secrets</b> ou les transmettre aux PR issues de forks : les workflows <code>pull_request</code> venant de forks ne reçoivent pas les secrets, et c'est tant mieux.</li>
+      <li><b>Actions tierces sans version fixe</b> (<code>@main</code>) : épinglez une version ou, mieux, le hash du commit.</li>
+      <li><b>Tests lents ou instables</b> : l'équipe finit par ignorer la CI en rouge. Gardez un pipeline rapide et fiable.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.github.com/es/actions/get-started/understand-github-actions">Comprendre GitHub Actions</a><span>Concepts : workflows, événements, jobs, steps, runners</span></li>
+      <li><a href="https://docs.github.com/es/actions/reference/workflows-and-actions/workflow-syntax">Syntaxe des workflows</a><span>Référence complète du YAML : on, jobs, matrix, needs…</span></li>
+      <li><a href="https://docs.github.com/es/actions/tutorials/build-and-test-code/java-with-maven">Compiler et tester du Java avec Maven</a><span>Guide officiel avec cache et publication d'artefacts</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

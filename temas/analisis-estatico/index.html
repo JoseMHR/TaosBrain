@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PMD, Checkstyle y formateadores · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="analisis-estatico">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>PMD, Checkstyle y <span class="degradado">formateadores</span></h1>
+    <p class="lead">Revisores automáticos que leen tu código sin ejecutarlo y rompen el build si algo no cumple.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>El <b>análisis estático</b> revisa el código <b>sin ejecutarlo</b> buscando errores probables y faltas de estilo. En Java los clásicos son <b>Checkstyle</b> (estilo), <b>PMD</b> (malas prácticas), <b>SpotBugs</b> (bugs en el bytecode) y un <b>formateador</b> (google-java-format, normalmente a través de Spotless).</p>
+      <p>Se enganchan a Maven/Gradle y <b>fallan el build</b> si hay infracciones, así que lo que no pasa en local tampoco pasa en el pipeline. Ahorran discusiones de estilo en las revisiones.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Cuatro herramientas y qué mira cada una: el formateador arregla espacios e importaciones en el código fuente; Checkstyle comprueba convenciones de estilo en el fuente; PMD busca malas prácticas en el fuente; SpotBugs busca bugs probables en el bytecode compilado. Todas se ejecutan en el build y, si fallan, el build se para.">
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="97" y="46" font-weight="700">Formateador</text>
+          <text x="97" y="66" font-size="11" class="t2">google-java-format</text>
+          <text x="97" y="90" font-size="11">sangría, espacios,</text>
+          <text x="97" y="106" font-size="11">orden de imports</text>
+          <text x="97" y="128" font-size="11" class="t2">lo ARREGLA solo</text>
+          <rect x="197" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="284" y="46" font-weight="700">Checkstyle</text>
+          <text x="284" y="66" font-size="11" class="t2">fuente .java</text>
+          <text x="284" y="90" font-size="11">nombres, longitud,</text>
+          <text x="284" y="106" font-size="11">Javadoc, imports *</text>
+          <text x="284" y="128" font-size="11" class="t2">avisa: estilo</text>
+          <rect x="384" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="471" y="46" font-weight="700">PMD</text>
+          <text x="471" y="66" font-size="11" class="t2">fuente .java</text>
+          <text x="471" y="90" font-size="11">variables sin usar,</text>
+          <text x="471" y="106" font-size="11">complejidad, catch vacío</text>
+          <text x="471" y="128" font-size="11" class="t2">avisa: malas prácticas</text>
+          <rect x="571" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2"/>
+          <text x="658" y="46" font-weight="700">SpotBugs</text>
+          <text x="658" y="66" font-size="11" class="t2">bytecode .class</text>
+          <text x="658" y="90" font-size="11">null posibles,</text>
+          <text x="658" y="106" font-size="11">equals sin hashCode</text>
+          <text x="658" y="128" font-size="11" class="t2">avisa: bugs probables</text>
+          <rect x="10" y="165" width="736" height="40" rx="10" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="378" y="190">mvn verify → si alguno encuentra infracciones: BUILD FAILURE</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <p>Antes de subir, ejecuta en local lo mismo que el pipeline:</p>
+<pre><code># Formatear (Spotless con google-java-format) y comprobar
+mvn spotless:apply        # reescribe los ficheros con el formato correcto
+mvn spotless:check        # solo comprueba (lo que hace el pipeline)
+# Alternativa habitual: fmt-maven-plugin → mvn fmt:format / mvn fmt:check
+
+# Analizadores
+mvn checkstyle:check
+mvn pmd:check
+mvn pmd:cpd-check         # CPD: detector de código copiado y pegado
+mvn spotbugs:check
+
+# Todo junto, como en CI
+mvn clean verify</code></pre>
+<pre data-archivo="pom.xml (fragmento)"><code>&lt;plugin&gt;
+  &lt;groupId&gt;com.diffplug.spotless&lt;/groupId&gt;
+  &lt;artifactId&gt;spotless-maven-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;java&gt;
+      &lt;googleJavaFormat/&gt;
+      &lt;removeUnusedImports/&gt;
+    &lt;/java&gt;
+  &lt;/configuration&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;&lt;goals&gt;&lt;goal&gt;check&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;
+  &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+    <h3>Suprimir una regla (solo si está justificado)</h3>
+    <p>A veces la regla no aplica. Se suprime <b>lo más localmente posible</b> y <b>explicando por qué</b>; nunca se desactiva para todo el proyecto para salir del paso.</p>
+<pre data-archivo="Ejemplos.java"><code>// PMD: en un método concreto
+@SuppressWarnings("PMD.AvoidCatchingGenericException") // la librería solo lanza Exception
+public void cargar() { … }
+
+// PMD: en una línea
+System.out.println("Hola, Ana"); // NOPMD - app de consola: la salida es la interfaz
+
+// Checkstyle (requiere SuppressWarningsHolder + SuppressWarningsFilter)
+@SuppressWarnings("checkstyle:MagicNumber")
+
+// SpotBugs (anotación de spotbugs-annotations)
+@SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "lista inmutable")</code></pre>
+    <div class="nota consejo">Formatea <b>solo lo que tocas</b> en un PR con cambios funcionales: reformatear ficheros enteros mezcla cientos de líneas de ruido con el cambio real y complica la revisión. Si hace falta, un PR aparte solo de formato.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Subir sin ejecutar en local</b> y descubrir en el pipeline (10 minutos después) un import sin usar.</li>
+      <li><b>Formateador del IDE distinto al del build</b>: configura el IDE con el mismo (hay plugin de google-java-format para IntelliJ y Eclipse) o ejecuta <code>spotless:apply</code> antes del commit.</li>
+      <li><b><code>@SuppressWarnings</code> sin motivo</b> o a nivel de clase entera: esconde problemas reales.</li>
+      <li><b>Arreglar el aviso, no la causa</b>: renombrar una variable para que PMD no la detecte en lugar de eliminar el código muerto.</li>
+    </ul>
+    <p>Para métricas globales, deuda y quality gate ver <a href="../sonarqube/index.html">SonarQube</a>; para reglas de arquitectura (capas, dependencias) ver <a href="../archunit/index.html">ArchUnit</a>.</p>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://checkstyle.org/">Checkstyle</a><span>Reglas disponibles, configuraciones de Google y Sun, filtros de supresión</span></li>
+      <li><a href="https://pmd.github.io/">PMD</a><span>Catálogo de reglas por lenguaje y CPD</span></li>
+      <li><a href="https://spotbugs.github.io/">SpotBugs</a><span>Descripción de los patrones de bugs y plugin de Maven</span></li>
+      <li><a href="https://github.com/google/google-java-format">google-java-format</a><span>El formateador y sus plugins de IDE</span></li>
+      <li><a href="https://github.com/diffplug/spotless">Spotless</a><span>Plugin de Maven/Gradle para aplicar y comprobar formato</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

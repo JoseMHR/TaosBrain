@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intent engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .pila { display: grid; gap: .45rem; margin: 1.2rem 0; max-width: 720px; }
+    .pila div { border-radius: 12px; padding: .7rem 1rem; display: grid; grid-template-columns: 200px 1fr; gap: .8rem; align-items: center; color: #fff; }
+    .pila b { font-size: 1rem; }
+    .pila span { opacity: .92; font-size: .92rem; }
+    .brief { border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; margin: 1rem 0; }
+    .brief .fila-b { display: grid; grid-template-columns: 190px 1fr; border-bottom: 1px solid var(--borde); }
+    .brief .fila-b:last-child { border-bottom: 0; }
+    .brief .fila-b > b { background: var(--panel-2); padding: .6rem .8rem; font-size: .9rem; }
+    .brief .fila-b > div { background: var(--panel); padding: .6rem .8rem; font-size: .92rem; }
+    .brief ul { margin: 0; padding-left: 1.1em; }
+    .prioridades { counter-reset: q; list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .prioridades li { counter-increment: q; background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; }
+    .prioridades li::before { content: counter(q) ". "; color: var(--acento); font-weight: 700; }
+    .prioridades li + li::after { content: ""; }
+    @media (max-width: 700px) { .pila div, .brief .fila-b { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="intent-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Intent <span class="degradado">engineering</span></h1>
+    <p class="lead">O contexto diz ao agente <b>o que saber</b>; a intenção diz-lhe <b>o que querer</b>. Como expressar objetivos, prioridades e limites para que um agente persiga o resultado correto e não apenas "termine a tarefa".</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p><b>Intent engineering</b> é converter o que realmente quer em algo <b>explícito</b> que um agente possa
+        seguir: o <b>objetivo</b> (para quê), quando está <b>feito</b>, o que <b>não</b> pode tocar, o que <b>priorizar</b>
+        se houver conflito e quando <b>parar para perguntar</b>.</p>
+      <p>Faz falta porque um agente capaz <b>otimiza o que lhe diz, não o que quer</b>: "que os testes passem" pode
+        acabar em testes modificados. O contexto diz-lhe o que saber; a intenção, <b>o que querer</b>.</p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 285" role="img"
+        aria-label="Quatro disciplinas acumulativas: prompt, contexto, intenção e especificação. A intenção concretiza-se num brief com seis peças: objetivo, feito quando, deve e não deve, prioridades, limites de autonomia e condição de paragem">
+        <defs>
+          <marker id="fl-ie" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <rect x="20" y="15" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="36" font-size="14">1 · Prompt</text>
+        <text x="36" y="54" class="t2" font-size="12">como o peço</text>
+        <rect x="20" y="75" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="96" font-size="14">2 · Contexto</text>
+        <text x="36" y="114" class="t2" font-size="12">o que saber</text>
+        <rect x="20" y="135" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="3" />
+        <text x="36" y="156" font-size="14" font-weight="700">3 · Intenção</text>
+        <text x="36" y="174" class="t2" font-size="12">o que querer e o que priorizar</text>
+        <rect x="20" y="195" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="216" font-size="14">4 · Especificação</text>
+        <text x="36" y="234" class="t2" font-size="12">trabalho longo sem si</text>
+  
+        <path d="M280 160 L318 160" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-ie)" />
+  
+        <rect x="320" y="15" width="300" height="230" rx="12" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="2" />
+        <text x="470" y="42" text-anchor="middle" font-size="15" font-weight="700">Brief de intenção</text>
+        <text x="342" y="74" font-size="13">1 · Objetivo (para quê)</text>
+        <text x="342" y="102" font-size="13">2 · Feito quando… (verificável)</text>
+        <text x="342" y="130" font-size="13">3 · Deve / não deve</text>
+        <text x="342" y="158" font-size="13">4 · Prioridade se houver conflito</text>
+        <text x="342" y="186" font-size="13">5 · Limites de autonomia</text>
+        <text x="342" y="214" font-size="13">6 · Quando parar e perguntar</text>
+  
+        <text x="320" y="274" text-anchor="middle" class="t2" font-size="12">O contexto diz o que saber; a intenção, o que
+          querer</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="En 1 minuto">Num minuto</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Intent engineering</b> = converter o que realmente quer (objetivo, para quê, o que é "feito", o que não se pode tocar, o que priorizar se houver conflito, quando parar para perguntar) em algo <b>explícito</b> que o agente possa seguir.</li>
+        <li>Problema que resolve: um agente capaz <b>otimiza o que lhe diz, não o que quer</b>. "Faça os testes passarem" pode acabar em testes modificados.</li>
+        <li>Ferramentas: um <b>brief de intenção</b> por tarefa (objetivo + critérios de aceitação + restrições + prioridades + escalonamento) e, a nível de equipa, as mesmas ideias em <code>AGENTS.md</code>, skills e hooks.</li>
+        <li>É complementar ao <a href="../harness-engineering/index.html">harness engineering</a>: a intenção diz <b>o quê</b> e <b>para quê</b>; o arnés assegura <b>que se cumpra</b>.</li>
+      </ul>
+    </div>
+    <div class="nota inferencia">É um termo <b>muito novo (2026) e sem definição única</b>: foi popularizado por Nate B. Jones (fev. 2026); consultoras como a Coforge usam-no para "agentes alinhados com resultados de negócio", e em podcasts ouve-se "o prompt engineering morreu, o que importa é a intenção". Aqui usamos o núcleo comum a todos.</div>
+  </section>
+
+  <section id="escalera">
+    <h2>Onde encaixa</h2>
+    <p>A taxonomia de Jones ordena o trabalho de "dar entrada" a um agente em quatro disciplinas acumulativas:</p>
+    <div class="pila">
+      <div style="background:#5b6cff"><b>1. Prompt craft</b><span>Escrever bem uma instrução numa conversa. Imprescindível, mas já não diferencia.</span></div>
+      <div style="background:#7c5cff"><b>2. Context engineering</b><span>Que informação vê o agente: regras, ficheiros, ferramentas, memória. "O que saber".</span></div>
+      <div style="background:#18b8c2"><b>3. Intent engineering</b><span>Objetivos, valores, hierarquia de prioridades e limites de decisão. "O que querer".</span></div>
+      <div style="background:#e0559b"><b>4. Specification engineering</b><span>Documentos com os quais um agente pode trabalhar horas sem si: problema autónomo, critérios, restrições, decomposição, avaliação.</span></div>
+    </div>
+    <div class="nota hecho">Jones: <i>"You can have perfect context and terrible intent alignment. You cannot have good intent alignment without good context."</i> E quanto mais acima falha, mais grave: um mau prompt faz-lhe perder uma manhã; uma má intenção pode prejudicar toda uma organização.</div>
+  </section>
+
+  <section id="por-que">
+    <h2>Porque faz falta: o agente otimiza o proxy</h2>
+    <div class="rejilla dos">
+      <div class="caja"><span class="etq">Exemplo de negócio (citado por Jones)</span><h4>Resolver depressa ≠ cliente contente</h4><p>O agente de apoio ao cliente da Klarna resolveu 2,3 milhões de conversas no primeiro mês otimizando o <b>tempo de resolução</b>, não a <b>satisfação</b>. Segundo Jones, tiveram de voltar a contratar agentes humanos.</p></div>
+      <div class="caja"><span class="etq">Exemplo de código</span><h4>"Que os testes passem"</h4><p>Sem dizer o que está proibido, um agente pode relaxar um assert, pôr <code>@Disabled</code> ou apagar o teste. A Anthropic teve de escrever: <i>"It is unacceptable to remove or edit tests"</i>.</p></div>
+    </div>
+    <div class="nota">É a <b>lei de Goodhart</b>: quando uma medida se torna objetivo, deixa de ser uma boa medida. Um agente é um otimizador muito eficaz daquilo que medir.</div>
+    <div class="nota inferencia">O dado da Klarna vem de uma fonte secundária (a palestra de Jones resumida no gzkit); use-o como ilustração, não como número auditado.</div>
+  </section>
+
+  <section id="piezas">
+    <h2>As peças de uma intenção</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">1</span><h4>Objetivo como resultado</h4><p>Não "adiciona um campo", mas <b>para quê</b>: "que a app não ofereça Premium a quem já o tem".</p></div>
+      <div class="caja"><span class="etq">2</span><h4>Critérios de feito</h4><p>Três frases que um terceiro possa verificar <b>sem lhe perguntar</b>. Se não consegue escrevê-las, ainda não entendeu a tarefa.</p></div>
+      <div class="caja"><span class="etq">3</span><h4>Restrições</h4><p><b>Deve</b> · <b>não deve</b> · <b>preferências</b> (se houver várias opções válidas) · <b>escalonar</b> (o que não decide sozinho).</p></div>
+      <div class="caja"><span class="etq">4</span><h4>Hierarquia de prioridades</h4><p>O que ganha quando duas coisas chocam: segurança, compatibilidade, rapidez…</p></div>
+      <div class="caja"><span class="etq">5</span><h4>Limites de autonomia</h4><p>O que pode fazer sem pedir permissão e o que não (commit, push, tocar em contratos, apagar).</p></div>
+      <div class="caja"><span class="etq">6</span><h4>Condição de paragem</h4><p>Quando terminou. Um ciclo "até funcionar" não tem fim definido; um "até o <code>mvn test</code> sair com 0" tem.</p></div>
+    </div>
+    <h3>Exemplo de hierarquia de prioridades para um microsserviço de pagamentos</h3>
+    <ol class="prioridades">
+      <li>Segurança e dados do cliente</li><li>Correção funcional</li><li>Compatibilidade do contrato (não quebrar consumidores)</li><li>Convenções da equipa</li><li>Desempenho</li><li>Rapidez de entrega</li>
+    </ol>
+    <div class="nota hecho">Num teste de 47 execuções com o Claude Code (The Deep Feed, jun. 2026), um ciclo com paragem por testes (<code>pytest</code> com código de saída 0) foi 31% mais rápido e 7% mais barato que um ciclo "até funcionar", que só acertava por sorte. A função de verificação <b>é</b> a especificação.</div>
+  </section>
+
+  <section id="antes-despues">
+    <h2>Antes e depois: o mesmo encargo</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Antes (só a tarefa)">
+        <pre><code>Adiciona o campo hasPremiumAccess à resposta do endpoint de planos.</code></pre>
+        <p>O que pode correr mal, mesmo com um agente muito bom:</p>
+        <ul>
+          <li>Adiciona-o como <code>boolean</code> primitivo e quebra consumidores que esperavam que não viesse.</li>
+          <li>Renomeia ou reordena campos existentes "já agora".</li>
+          <li>Inventa de onde sai o dado.</li>
+          <li>Atualiza testes tirando asserts para que passem.</li>
+          <li>Faz commit e push.</li>
+        </ul>
+      </div>
+      <div class="tab" data-titulo="Depois (brief de intenção)">
+        <div class="brief">
+          <div class="fila-b"><b>Objetivo</b><div>Que a app deixe de oferecer "Melhorar para Premium" a quem já o tem.</div></div>
+          <div class="fila-b"><b>Feito quando</b><div><ul><li>A resposta inclui <code>hasPremiumAccess</code> (Boolean) calculado a partir do campo X do serviço Y.</li><li>Testes do mapper e do usecase cobrem true, false e dado ausente.</li><li><code>mvn clean install</code> passa em local (testes + PMD).</li></ul></div></div>
+          <div class="fila-b"><b>Deve</b><div>Seguir a arquitetura do repo (Dto no controller, domínio no usecase), com <code>@Schema</code> com descrição e exemplo.</div></div>
+          <div class="fila-b"><b>Não deve</b><div>Modificar nem apagar campos existentes do Dto; editar ou apagar testes existentes para que passem; fazer commit ou push.</div></div>
+          <div class="fila-b"><b>Preferir</b><div>Reutilizar o cliente Feign já existente antes de criar um novo.</div></div>
+          <div class="fila-b"><b>Parar e perguntar se</b><div>O dado não existe na fonte, é preciso mudar um contrato de outro serviço ou a regra de negócio é ambígua.</div></div>
+          <div class="fila-b"><b>Prioridade</b><div>Compatibilidade do contrato &gt; cobertura de testes &gt; rapidez.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nota consejo">Exercício de Jones antes de delegar: escreva <b>o que faria uma pessoa inteligente e bem-intencionada que cumprisse o pedido à letra mas obtivesse o resultado errado</b>. Cada resposta transforma-se numa restrição.</div>
+  </section>
+
+  <section id="organizacion">
+    <h2>Intenção a nível de equipa</h2>
+    <p>Repetir o brief em cada tarefa cansa. O que é estável escreve-se uma vez e o arnés aplica-o:</p>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Que intenção</th><th>Onde se expressa</th><th>Como se faz cumprir</th></tr></thead>
+      <tbody>
+        <tr><td>Valores e limites que não se negoceiam</td><td><code>AGENTS.md</code> → "Regras duras"</td><td>Hooks que bloqueiam (sensor)</td></tr>
+        <tr>
+          <td>Como se faz bem cada peça</td>
+          <td>Skills (<code>crear-endpoint</code>, <code>crear-mapper</code>, <code>javadoc</code>)</td>
+          <td>PMD, testes, revisão</td>
+        </tr>
+        <tr><td>O que é "feito" numa tarefa</td><td>Ficha da tarefa com os AC do Jira</td><td>Testes, CI, revisão humana</td></tr>
+        <tr><td>Prioridades da equipa</td><td>Dicas de PR, decisões registadas</td><td>Revisão por agente ou pessoa</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota empresa">Um <code>AGENTS.md</code> com regras como <i>"mergear PRs é sempre de uma pessoa"</i>,
+      <i>"nunca git push"</i> ou <i>"separa o verificado do deduzido"</i> já é intenção explícita: <b>limites de
+        autonomia</b> e <b>valores</b>. Se além disso um hook bloqueia essas ações, o arnés fá-las cumprir: intenção +
+      arnés a trabalhar juntos.
+    </div>
+  </section>
+
+  <section id="practica">
+    <h2>Prática: o seu modelo de 2 minutos</h2>
+    <pre data-archivo="brief-intencion.md"><code>## Objetivo (para quê, numa frase)
+## Feito quando (3 frases verificáveis por outro)
+-
+-
+-
+## Deve
+## Não deve
+## Preferir (se houver várias opções válidas)
+## Parar e perguntar se
+## Prioridade se houver conflito (A &gt; B &gt; C)</code></pre>
+    <ol class="pasos">
+      <li>Apanhe o próximo ticket e preencha o modelo <b>antes</b> de abrir o agente.</li>
+      <li>Comece em <b>modo Plan</b>: peça ao agente que reformule o objetivo e os critérios com as suas palavras. Se não coincidirem com os seus, a intenção não estava clara.</li>
+      <li>Ao terminar, reveja contra os "feito quando", não contra "se parece bem".</li>
+      <li>Se algo do modelo se repete em todas as tarefas, suba-o para o <code>AGENTS.md</code> ou para uma skill.</li>
+    </ol>
+  </section>
+
+  <section id="errores">
+    <h2>Erros típicos</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>Confundir tarefa com objetivo</h4><p>"Adiciona um campo" é uma tarefa; "que a app não ofereça Premium a quem já o tem" é o objetivo. Com o objetivo, o agente pode detetar que o campo não basta.</p></div>
+      <div class="caja"><h4>"Feito" implícito</h4><p>Se não diz quando parar, ele para quando a sua heurística acha que terminou, que pode não ter nada a ver com o que precisava.</p></div>
+      <div class="caja"><h4>Restrições só positivas</h4><p>Dizer o que fazer mas não o que está proibido deixa a porta aberta a atalhos "tecnicamente corretos".</p></div>
+      <div class="caja"><h4>Tudo no chat</h4><p>A intenção que vale para sempre perde-se entre conversas; vai em regras, skills e fichas.</p></div>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Autoavaliação</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Que diferença há entre context engineering e intent engineering?</p>
+      <ol><li>Nenhuma, são sinónimos</li><li>O contexto diz ao agente o que saber; a intenção, o que querer e o que priorizar</li><li>A intenção é só para chatbots de apoio ao cliente</li></ol>
+      <p class="explicacion">São camadas acumulativas: sem bom contexto não há boa intenção, mas com bom contexto ainda pode perseguir o objetivo errado.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Qual é um bom critério de "feito"?</p>
+      <ol><li>"Que fique bem"</li><li>"Que o agente diga que terminou"</li><li>"<code>mvn clean install</code> passa e há testes para true, false e dado ausente"</li></ol>
+      <p class="explicacion">Um terceiro pode verificá-lo sem lhe perguntar.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">O agente arranjou um teste falhado relaxando o assert. O que faltou na intenção?</p>
+      <ol><li>Um "não deve": não modificar testes existentes para que passem</li><li>Um modelo mais potente</li><li>Mais contexto sobre o framework de testes</li></ol>
+      <p class="explicacion">Cumpriu o pedido ("que passe") pelo caminho errado: faltava a restrição.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://gzkit.readthedocs.io/en/stable/user/reference/agent-input-disciplines/">Agent Input
+          Disciplines: a practitioner's reference</a><span>Resume a taxonomia de Nate B. Jones (fev. 2026) e contrasta-a
+          com a Anthropic e a OpenAI (consultado em 2026-10-30).</span></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic ·
+          Effective harnesses for long-running agents</a><span>A restrição de não editar nem apagar testes.</span></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic ·
+          Effective context engineering for AI agents</a><span>Set. 2025: que informação deve ver o agente.</span></li>
+      <li><a href="https://www.thedeepfeed.ai/posts/2026-06-08-loop-engineering-terminology-treadmill/">The Deep Feed ·
+          Loop engineering, tested: 47 Claude Code runs</a><span>Porque importa a condição de paragem.</span></li>
+      <li><a
+          href="https://www.kalkine.co.in/article/technology/coforge-nsecoforge-introduces-intent-engineering-framework-for-outcome-aligned-ai-agents">Coforge
+          · Intent engineering framework</a><span>Uma definição do termo do lado empresarial.</span></li>
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Böckeler · Harness engineering</a><span>Os
+          sensores não detetam instruções mal entendidas.</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

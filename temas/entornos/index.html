@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entornos: desarrollo, QA, preproducción y producción · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="entornos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Los <span class="degradado">entornos</span></h1>
+    <p class="lead">Local, desarrollo, QA, preproducción y producción: para qué sirve cada uno y cómo pasa un cambio de uno a otro.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>entorno</b> es una instalación completa de la aplicación con su configuración, sus datos y sus dependencias. Se encadenan varios, de menos a más parecido a la realidad, para encontrar los fallos <b>antes</b> de que lleguen a los usuarios.</p>
+      <p>La regla de oro: se compila <b>un único artefacto</b> y se <b>promociona</b> el mismo de entorno en entorno; lo único que cambia es la <b>configuración</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 230" role="img" aria-label="Cadena de entornos local, dev, QA, pre y producción. El mismo artefacto 1.5.0 se promociona por todos; cambia la configuración y los datos van de mocks a reales">
+        <g stroke-width="2">
+          <rect x="10" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <rect x="172" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="334" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="496" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <rect x="658" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="15" font-weight="bold" text-anchor="middle">
+          <text x="77" y="90">Local</text>
+          <text x="239" y="90">Dev</text>
+          <text x="401" y="90">QA</text>
+          <text x="563" y="90">Pre / staging</text>
+          <text x="725" y="90">Producción</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="77" y="112">tu máquina</text>
+          <text x="239" y="112">integración</text>
+          <text x="401" y="112">pruebas funcionales</text>
+          <text x="563" y="112">copia de producción</text>
+          <text x="725" y="112">usuarios reales</text>
+          <text x="77" y="128">desarrollador</text>
+          <text x="239" y="128">desarrolladores</text>
+          <text x="401" y="128">QA / testers</text>
+          <text x="563" y="128">QA + negocio</text>
+          <text x="725" y="128">monitorización</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2">
+          <path d="M145,100 L172,100"/><path d="M307,100 L334,100"/><path d="M469,100 L496,100"/><path d="M631,100 L658,100"/>
+        </g>
+        <rect x="172" y="20" width="621" height="26" rx="6" fill="none" stroke="var(--ok)" stroke-width="2"/>
+        <text x="482" y="38" font-size="13" text-anchor="middle" font-weight="bold">mismo artefacto: personas-api 1.5.0 (promoción, no recompilar)</text>
+        <defs>
+          <linearGradient id="g-datos" x1="0" x2="1">
+            <stop offset="0" stop-color="var(--acento-2)"/>
+            <stop offset="1" stop-color="var(--peligro)"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="165" width="783" height="10" rx="5" fill="url(#g-datos)"/>
+        <g font-size="12">
+          <text x="10" y="200">mocks · datos inventados</text>
+          <text x="401" y="200" text-anchor="middle">datos de prueba</text>
+          <text x="793" y="200" text-anchor="end">datos reales · acceso restringido</text>
+        </g>
+        <text x="401" y="222" font-size="11" class="t2" text-anchor="middle">cuanto más a la derecha, más parecido a la realidad y más control de cambios</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Entorno</th><th>Para qué</th><th>Dependencias externas</th><th>Quién prueba</th></tr></thead>
+        <tbody>
+          <tr><td>Local</td><td>Programar y depurar</td><td>Mocks (p. ej. WireMock), contenedores (<a href="../testcontainers/index.html">Testcontainers</a>)</td><td>Tú: tests unitarios y de integración</td></tr>
+          <tr><td>Dev</td><td>Ver que tu cambio convive con el de los demás</td><td>Mocks o servicios de dev, a veces inestables</td><td>Desarrolladores</td></tr>
+          <tr><td>QA / test</td><td>Probar historias y regresión</td><td>Servicios reales de test, datos de prueba</td><td>QA / testers, tests automáticos E2E</td></tr>
+          <tr><td>Pre / staging</td><td>Ensayo general: misma infraestructura y versiones que producción</td><td>Como producción, con datos anonimizados</td><td>QA, negocio (aceptación), pruebas de rendimiento</td></tr>
+          <tr><td>Producción</td><td>Usuarios reales</td><td>Reales</td><td>Nadie "prueba": se monitoriza (<a href="../observabilidad/index.html">observabilidad</a>, <a href="../apm/index.html">APM</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Configuración por entorno</h3>
+    <p>El código es el mismo; cambian URLs, credenciales y flags. En Spring Boot, con <b>perfiles</b>: un fichero común y uno por entorno, elegido al arrancar. Los secretos llegan por variables de entorno o un gestor de secretos, nunca en el fichero.</p>
+    <pre data-archivo="application.yml (común)"><code>app:
+  saludo: "Hola"
+  libros-url: http://localhost:8081</code></pre>
+    <pre data-archivo="application-qa.yml"><code>app:
+  libros-url: https://libros.qa.ejemplo.com
+  clave-api: ${LIBROS_API_KEY}     # la inyecta el despliegue</code></pre>
+    <pre data-archivo="Arranque"><code>java -jar personas-api-1.5.0.jar --spring.profiles.active=qa
+# o en Kubernetes/OpenShift: variable SPRING_PROFILES_ACTIVE=qa + ConfigMap y Secret</code></pre>
+    <p class="tenue">Detalles en <a href="../spring-boot/index.html">Spring Boot</a> y <a href="../kubernetes/index.html">Kubernetes</a>; el pipeline que promociona, en <a href="../github-actions/index.html">GitHub Actions</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Recompilar para cada entorno</b>: lo que llega a producción no es lo que se probó.</li>
+      <li><b>"En mi máquina funciona"</b>: versiones distintas de Java, base de datos o configuración entre entornos. Acerca local a los demás con contenedores.</li>
+      <li><b>Datos reales de clientes en entornos bajos</b>: riesgo legal y de seguridad. Usa datos inventados o anonimizados.</li>
+      <li><b>Probar en producción "un momento"</b> o cambiar configuración a mano sin dejar rastro.</li>
+      <li><b>Saltarse pre</b> con cambios de infraestructura o de rendimiento: es justo donde se ven.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://12factor.net/es/config">The Twelve-Factor App · Configuración</a><span>Guardar la configuración en el entorno</span></li>
+      <li><a href="https://12factor.net/es/dev-prod-parity">The Twelve-Factor App · Paridad dev/prod</a><span>Mantener los entornos lo más parecidos posible</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Boot · Profiles</a><span>Ficheros y propiedades por perfil</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>Orden de precedencia de la configuración</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

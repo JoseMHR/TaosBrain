@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="docker">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Docker</span></h1>
+    <p class="lead">Package your application with everything it needs and run it the same way on any machine.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>An <b>image</b> is a read-only template (base system + runtime + your app) built in <b>layers</b> from a <b>Dockerfile</b>. A <b>container</b> is an image <b>that is running</b>: an isolated process with its own filesystem and network.</p>
+      <p>You can start many containers from one image. Data that must survive goes into <b>volumes</b>; to start several services together you use <b>docker compose</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 250" role="img" aria-label="A Dockerfile is built with docker build into a layered image, and docker run starts several containers from that image">
+        <defs>
+          <marker id="dk-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="10" y="40" width="200" height="170" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="110" y="65" text-anchor="middle" font-weight="bold">Dockerfile</text>
+        <g font-family="monospace" font-size="12">
+          <text x="25" y="95">FROM eclipse-temurin</text>
+          <text x="25" y="118">WORKDIR /app</text>
+          <text x="25" y="141">COPY app.jar .</text>
+          <text x="25" y="164">EXPOSE 8080</text>
+          <text x="25" y="187">CMD ["java","-jar",…]</text>
+        </g>
+        <path d="M212,125 L285,125" stroke="var(--acento)" stroke-width="2" marker-end="url(#dk-fl)"/>
+        <text x="248" y="115" text-anchor="middle" font-family="monospace" font-size="12">build</text>
+
+        <text x="390" y="35" text-anchor="middle" font-weight="bold">Image pedidos:1.0</text>
+        <g text-anchor="middle" font-size="12">
+          <rect x="295" y="50" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="390" y="72">layer: app.jar (changes often)</text>
+          <rect x="295" y="88" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="110">layer: WORKDIR /app</text>
+          <rect x="295" y="126" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="148">layer: JRE</text>
+          <rect x="295" y="164" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="186">layer: base system</text>
+          <text x="390" y="222" class="t2">read-only · pushed to a registry (push)</text>
+        </g>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#dk-fl)">
+          <path d="M487,125 L585,60"/>
+          <path d="M487,125 L585,125"/>
+          <path d="M487,125 L585,190"/>
+        </g>
+        <text x="530" y="117" text-anchor="middle" font-family="monospace" font-size="12">run</text>
+
+        <g font-size="13" text-anchor="middle">
+          <rect x="590" y="35" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="57">container pedidos-1</text>
+          <text x="690" y="75" class="t2" font-size="11">port 8081 → 8080</text>
+          <rect x="590" y="100" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="122">container pedidos-2</text>
+          <text x="690" y="140" class="t2" font-size="11">port 8082 → 8080</text>
+          <rect x="590" y="165" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="187">container pedidos-3</text>
+          <text x="690" y="205" class="t2" font-size="11">its own writable layer</text>
+        </g>
+      </svg>
+      <p class="tenue">Each instruction creates a layer and is cached: if a layer doesn't change, it is reused. That's why what rarely changes (dependencies) goes <b>at the top</b> of the Dockerfile and your code <b>at the bottom</b>.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Multi-stage Dockerfile (Java)">
+        <pre data-archivo="Dockerfile"><code># Stage 1: build with Maven (does not reach the final image)
+FROM maven:3-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -q dependency:go-offline        # cached layer as long as the pom doesn't change
+COPY src ./src
+RUN mvn -q package -DskipTests
+
+# Stage 2: only the JRE and the jar
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /src/target/pedidos.jar app.jar
+EXPOSE 8080
+USER 1000
+ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
+        <p class="tenue"><code>ENTRYPOINT</code> sets the executable; <code>CMD</code> provides default arguments that can be overridden in <code>docker run</code>. Add a <code>.dockerignore</code> (<code>target/</code>, <code>.git/</code>) so you don't send junk to the build.</p>
+      </div>
+      <div class="tab" data-titulo="Commands">
+        <pre><code>docker build -t pedidos:1.0 .                  # build the image
+docker images                                  # list images
+docker run -d --name pedidos -p 8080:8080 pedidos:1.0
+docker run --rm -it -e SPRING_PROFILES_ACTIVE=local pedidos:1.0
+docker ps            # running containers (-a: all)
+docker logs -f pedidos
+docker exec -it pedidos sh                     # open a shell in the container
+docker stop pedidos &amp;&amp; docker rm pedidos
+docker volume create datos-pg
+docker network create tienda                   # containers see each other by name
+docker system prune                            # clean up what isn't used</code></pre>
+      </div>
+      <div class="tab" data-titulo="docker compose">
+        <pre data-archivo="compose.yaml"><code>services:
+  pedidos:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tienda
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on: [db]
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tienda
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos-pg:/var/lib/postgresql/data   # data survives the container
+
+volumes:
+  datos-pg:</code></pre>
+        <pre><code>docker compose up -d      # start everything (creates a shared network: "db" is a DNS name)
+docker compose logs -f pedidos
+docker compose down       # stop and remove containers (-v also removes volumes)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Storing data inside the container</b>: it's lost when you remove it. Use volumes.</li>
+      <li><b><code>COPY . .</code> at the beginning</b>: any change invalidates the cache and all dependencies are downloaded again.</li>
+      <li><b>Using the <code>latest</code> tag</b> in production: you don't know which version is running. Tag with a version or hash.</li>
+      <li><b>Putting secrets in the image</b> (<code>ENV PASSWORD=…</code> or copying <code>.env</code>): they stay in the layers. Pass them at runtime.</li>
+      <li><b>Huge images</b> with the JDK and Maven inside: use multi-stage and a JRE-only base.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/">Docker · The basics</a><span>Images, containers and registries explained step by step</span></li>
+      <li><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a><span>Every instruction: FROM, COPY, RUN, CMD, ENTRYPOINT…</span></li>
+      <li><a href="https://docs.docker.com/build/building/multi-stage/">Multi-stage builds</a><span>How to separate the build from the final image</span></li>
+      <li><a href="https://docs.docker.com/compose/">Docker Compose</a><span>Define and start several services with one YAML file</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

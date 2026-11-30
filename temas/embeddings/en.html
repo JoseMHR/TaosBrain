@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings and semantic search · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="embeddings">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Embeddings and <span class="degradado">semantic</span> search</h1>
+    <p class="lead">Turn text into vectors to search by meaning instead of exact words.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>An <b>embedding</b> is a <b>vector of numbers</b> (hundreds or thousands of dimensions) that a model generates from a piece of text. Texts with <b>similar meaning</b> end up <b>close together</b> in that space, even if they share no words: “return my purchase” and “returns policy”.</p>
+      <p>Closeness is measured with <b>cosine similarity</b> (1 = same direction, 0 = unrelated). A <b>vector store</b> keeps the vectors together with their text and quickly finds the ones most similar to a query. It is the foundation of semantic search and of <a href="../rag/">RAG</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 340" role="img" aria-label="2D plane with sentences grouped by meaning: returns, shipping and account. A query about a broken product lands near the returns group">
+        <line x1="30" y1="320" x2="740" y2="320" stroke="var(--borde)"/>
+        <line x1="30" y1="320" x2="30" y2="15" stroke="var(--borde)"/>
+        <!-- Returns group -->
+        <ellipse cx="195" cy="108" rx="160" ry="58" fill="var(--acento)" fill-opacity=".08" stroke="var(--acento)" stroke-dasharray="5 4"/>
+        <text x="60" y="44" font-size="13" font-weight="700" fill="var(--acento)">Returns</text>
+        <circle cx="140" cy="80" r="6" fill="var(--acento)"/><text x="152" y="84" font-size="12">How do I return an order?</text>
+        <circle cx="160" cy="110" r="6" fill="var(--acento)"/><text x="172" y="114" font-size="12">I want to return my purchase</text>
+        <circle cx="140" cy="138" r="6" fill="var(--acento)"/><text x="152" y="142" font-size="12">Returns policy</text>
+        <!-- Shipping group -->
+        <ellipse cx="580" cy="100" rx="150" ry="55" fill="var(--acento-2)" fill-opacity=".08" stroke="var(--acento-2)" stroke-dasharray="5 4"/>
+        <text x="470" y="38" font-size="13" font-weight="700" fill="var(--acento-2)">Shipping</text>
+        <circle cx="490" cy="72" r="6" fill="var(--acento-2)"/><text x="502" y="76" font-size="12">How long does shipping take?</text>
+        <circle cx="510" cy="102" r="6" fill="var(--acento-2)"/><text x="522" y="106" font-size="12">Delivery time</text>
+        <circle cx="490" cy="130" r="6" fill="var(--acento-2)"/><text x="502" y="134" font-size="12">My package hasn't arrived</text>
+        <!-- Account group -->
+        <ellipse cx="580" cy="258" rx="150" ry="50" fill="var(--ok)" fill-opacity=".08" stroke="var(--ok)" stroke-dasharray="5 4"/>
+        <text x="470" y="200" font-size="13" font-weight="700" fill="var(--ok)">Account</text>
+        <circle cx="490" cy="232" r="6" fill="var(--ok)"/><text x="502" y="236" font-size="12">Change my password</text>
+        <circle cx="510" cy="260" r="6" fill="var(--ok)"/><text x="522" y="264" font-size="12">I can't log in</text>
+        <circle cx="490" cy="288" r="6" fill="var(--ok)"/><text x="502" y="292" font-size="12">I forgot my password</text>
+        <!-- Query -->
+        <line x1="110" y1="230" x2="138" y2="146" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="70" y="190" font-size="12" font-weight="700" fill="var(--aviso)">0.89</text>
+        <line x1="116" y1="234" x2="482" y2="284" stroke="var(--peligro)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="300" y="275" font-size="12" font-weight="700" fill="var(--peligro)">0.14</text>
+        <polygon points="110,218 114,228 125,228 116,234 119,245 110,238 101,245 104,234 95,228 106,228" fill="var(--aviso)"/>
+        <text x="132" y="226" font-size="12" font-weight="700">Query: “it arrived broken, can I return it?”</text>
+        <text x="740" y="336" text-anchor="end" font-size="11" class="t2">Real vectors have hundreds or thousands of dimensions; here, 2 so you can see them</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="busqueda.py"><code>import numpy as np
+
+def coseno(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+# embed() = call to your provider's embedding model (ALWAYS the same model)
+docs = ["Returns policy: 30 days", "Shipping times", "Change your password"]
+indice = [(d, embed(d)) for d in docs]            # computed once and stored
+
+q = embed("Can I return a broken product?")
+top = sorted(indice, key=lambda dv: coseno(q, dv[1]), reverse=True)[:2]
+print([d for d, _ in top])   # ['Returns policy: 30 days', ...]</code></pre>
+    <div class="nota consejo">With a few thousand texts, an in-memory array is enough. Beyond that, use a <b>vector store</b> (an extension of your database, such as pgvector in PostgreSQL, or a dedicated engine): it stores <code>vector + text + metadata</code> and finds approximate neighbours with HNSW-style indexes.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Mixing models</b>: the query and the documents must be vectorized with the same model. If you switch models, reindex everything.</li>
+      <li><b>Expecting exact matches</b>: semantic search struggles with codes, references or proper names. Combine it with keyword search (<b>hybrid</b> search, BM25).</li>
+      <li><b>One vector for a huge document</b>: the meaning gets diluted. Split it into chunks of one topic each.</li>
+      <li><b>Copying a similarity threshold</b>: the values depend on the model. Calibrate it with examples from your own data.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://developers.google.com/machine-learning/crash-course/embeddings">Google · ML Crash Course: Embeddings</a><span>What an embedding is and why it groups by meaning, with visual examples</span></li>
+      <li><a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a><span>How to get embeddings through the API, cosine similarity and use cases</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/embeddings">Google AI · Gemini embeddings</a><span>Task types (search, classification) and vector size</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

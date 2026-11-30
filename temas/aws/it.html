@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS: i servizi di base · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="aws">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>AWS: i servizi <span class="degradado">di base</span></h1>
+    <p class="lead">I quindici servizi di Amazon Web Services che compaiono in quasi ogni applicazione, in una pagina.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><b>AWS</b> è il cloud di Amazon: centinaia di servizi che si creano e si pagano a consumo. A uno sviluppatore basta conoscerne pochi: dove <b>gira</b> il codice (EC2, Lambda, ECS/EKS), dove si <b>salvano</b> i dati (S3, RDS, DynamoDB), come <b>comunicano</b> i pezzi (SQS, SNS, API Gateway) e come si <b>monitora e protegge</b> il tutto (CloudWatch, IAM, Parameter Store, Secrets Manager).</p>
+      <p>Tutto vive dentro un <b>account</b> e una <b>regione</b>. Se non hai ancora chiaro cos'è il cloud, inizia da <a href="../cloud-conceptos/index.html">Cos'è il cloud</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 330" role="img" aria-label="Architettura tipica su AWS: l'utente entra da Route 53 e CloudFront, passa per API Gateway fino all'applicazione su ECS o Lambda, che salva dati in RDS, DynamoDB e S3 e invia messaggi tramite SQS e SNS; IAM, Parameter Store e CloudWatch fanno da supporto a tutto">
+        <defs>
+          <marker id="aws-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <!-- account / regione -->
+        <rect x="150" y="10" width="640" height="250" rx="12" fill="none" stroke="var(--borde)" stroke-dasharray="6 4"/>
+        <text x="165" y="30" font-size="12" class="t2">Account AWS · regione eu-west-1</text>
+
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="110" width="110" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="65" y="140">Utente</text>
+
+          <rect x="170" y="60" width="140" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="240" y="82">Route 53</text>
+          <text x="240" y="99" font-size="11" class="t2">DNS</text>
+          <rect x="170" y="160" width="140" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="240" y="182">CloudFront</text>
+          <text x="240" y="199" font-size="11" class="t2">CDN / cache</text>
+
+          <rect x="340" y="110" width="130" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="405" y="132">API Gateway</text>
+          <text x="405" y="149" font-size="11" class="t2">ingresso HTTP</text>
+
+          <rect x="500" y="110" width="130" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="565" y="132">ECS / Lambda</text>
+          <text x="565" y="149" font-size="11" class="t2">il tuo codice</text>
+
+          <rect x="660" y="40" width="115" height="40" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="717" y="65">RDS</text>
+          <rect x="660" y="90" width="115" height="40" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="717" y="115">DynamoDB</text>
+          <rect x="660" y="140" width="115" height="40" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="717" y="165">S3</text>
+          <rect x="660" y="190" width="115" height="40" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="717" y="215">SQS / SNS</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#aws-fl)">
+          <path d="M120,125 L168,92"/>
+          <path d="M120,145 L168,178"/>
+          <path d="M310,180 L338,148"/>
+          <path d="M470,135 L498,135"/>
+          <path d="M630,125 L658,62"/>
+          <path d="M630,130 L658,110"/>
+          <path d="M630,140 L658,158"/>
+          <path d="M630,148 L658,208"/>
+        </g>
+        <!-- supporto -->
+        <g font-size="13" text-anchor="middle">
+          <rect x="150" y="275" width="200" height="45" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="250" y="296">IAM</text>
+          <text x="250" y="312" font-size="11" class="t2">chi può fare cosa</text>
+          <rect x="370" y="275" width="200" height="45" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="470" y="296">Parameter Store / Secrets</text>
+          <text x="470" y="312" font-size="11" class="t2">configurazione e chiavi</text>
+          <rect x="590" y="275" width="200" height="45" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="690" y="296">CloudWatch</text>
+          <text x="690" y="312" font-size="11" class="t2">log, metriche, allarmi</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="servicios" class="ficha-bloque">
+    <h2>I servizi: cosa sono e a cosa servono</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Servizio</th><th>Cos'è</th><th>Quando lo useresti</th></tr></thead>
+        <tbody>
+          <tr><td colspan="3" class="tenue"><b>Calcolo</b></td></tr>
+          <tr><td><b>EC2</b></td><td>Macchine virtuali che noleggi al secondo.</td><td>Un server con pieno controllo del sistema operativo.</td></tr>
+          <tr><td><b>Lambda</b></td><td>Funzioni senza server (serverless): carichi il codice e AWS lo esegue quando arriva un evento.</td><td>Ridimensionare una foto al caricamento, task brevi e sporadici.</td></tr>
+          <tr><td><b>ECS / EKS</b></td><td>Eseguire container. ECS è l'orchestratore di AWS; EKS è Kubernetes gestito.</td><td>Fare il deploy di microservizi su <a href="../docker/index.html">Docker</a> o <a href="../kubernetes/index.html">Kubernetes</a>.</td></tr>
+          <tr><td colspan="3" class="tenue"><b>Dati</b></td></tr>
+          <tr><td><b>S3</b></td><td>Archivio di file (oggetti) in <i>bucket</i>, praticamente illimitato.</td><td>Foto, PDF, backup, siti statici.</td></tr>
+          <tr><td><b>RDS</b></td><td>Database relazionali gestiti (PostgreSQL, MySQL…).</td><td>Il database della tua app senza installare né patchare nulla.</td></tr>
+          <tr><td><b>DynamoDB</b></td><td>Database NoSQL chiave-valore, molto veloce e senza server da gestire.</td><td>Salvare note o sessioni per id con milioni di letture.</td></tr>
+          <tr><td colspan="3" class="tenue"><b>Integrazione</b></td></tr>
+          <tr><td><b>SQS</b></td><td>Code di messaggi: qualcuno lascia un messaggio, qualcun altro lo preleva quando può.</td><td>Disaccoppiare: "inviare l'email di benvenuto ad Ana" senza bloccare la registrazione.</td></tr>
+          <tr><td><b>SNS</b></td><td>Publish/subscribe (pub/sub): un messaggio arriva a molti iscritti.</td><td>Avvisare più code, email o SMS dello stesso evento.</td></tr>
+          <tr><td><b>API Gateway</b></td><td>Punto di ingresso HTTP gestito per le tue API.</td><td>Esporre una Lambda o un servizio con autenticazione e limiti di richieste.</td></tr>
+          <tr><td colspan="3" class="tenue"><b>Rete</b></td></tr>
+          <tr><td><b>Route 53</b></td><td>Il DNS di AWS: traduce i nomi di dominio in indirizzi.</td><td>Far puntare <code>tareas.ejemplo.com</code> alla tua app.</td></tr>
+          <tr><td><b>CloudFront</b></td><td>CDN: copia i tuoi contenuti su server sparsi nel mondo.</td><td>Servire velocemente un sito o immagini salvate su S3.</td></tr>
+          <tr><td colspan="3" class="tenue"><b>Sicurezza e operatività</b></td></tr>
+          <tr><td><b>IAM</b></td><td>Utenti, ruoli e permessi.</td><td>Fare in modo che la tua app possa leggere solo il <i>suo</i> bucket. Vedi <a href="../aws-iam/index.html">AWS IAM</a>.</td></tr>
+          <tr><td><b>SSM Parameter Store</b></td><td>Archivio gerarchico di parametri di configurazione (cifrabili).</td><td>URL, flag e valori per ambiente. Vedi <a href="../aws-parameter-store/index.html">Parameter Store</a>.</td></tr>
+          <tr><td><b>Secrets Manager</b></td><td>Archivio di segreti con rotazione automatica.</td><td>Password del database che cambia da sola.</td></tr>
+          <tr><td><b>CloudWatch</b></td><td>Log, metriche, allarmi e dashboard.</td><td>Vedere cosa succede e ricevere un avviso se qualcosa si rompe. Vedi <a href="../aws-cloudwatch/index.html">CloudWatch</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota consejo">EC2, Lambda o container? Lambda per pezzi brevi guidati da eventi; container (ECS/EKS) per servizi sempre accesi; EC2 solo se devi controllare la macchina.</p>
+  </section>
+
+  <section id="cuenta" class="ficha-bloque">
+    <h2>Account, regione e console</h2>
+    <ul>
+      <li><b>Account</b>: il contenitore di tutto (risorse, permessi e fattura). Di solito si ha un account per ambiente: sviluppo, test, produzione.</li>
+      <li><b>Regione</b>: quasi tutte le risorse vivono in una regione precisa (<code>eu-west-1</code>, <code>eu-south-2</code>…). Se "non vedi" una risorsa nella console, controlla prima il selettore di regione in alto a destra.</li>
+      <li><b>Console</b>: il sito di AWS per creare e consultare risorse con pochi clic. Utile per esplorare; per ripetere le operazioni meglio la CLI o l'infrastruttura come codice.</li>
+      <li><b>ARN</b> (Amazon Resource Name): l'identificatore univoco di qualsiasi risorsa, ad es. <code>arn:aws:s3:::fotos-ana</code>.</li>
+    </ul>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica: la CLI</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Configurare">
+        <pre><code>aws configure                 # chiede Access Key, Secret, regione e formato
+# AWS Access Key ID:     &lt;tua-access-key&gt;
+# AWS Secret Access Key: &lt;tuo-secret&gt;
+# Default region name:   eu-west-1
+# Default output format: json
+
+aws sts get-caller-identity   # chi sono? (account e utente/ruolo)</code></pre>
+        <p class="tenue">Viene salvato in <code>~/.aws/credentials</code> (chiavi) e <code>~/.aws/config</code> (regione, formato). Se la tua organizzazione usa l'accesso con SSO, usa <code>aws configure sso</code> e <code>aws sso login</code> invece di chiavi fisse.</p>
+      </div>
+      <div class="tab" data-titulo="Profili">
+        <pre data-archivo="~/.aws/config"><code>[default]
+region = eu-west-1
+
+[profile pruebas]
+region = eu-west-1
+output = json
+
+[profile prod]
+region = eu-west-1</code></pre>
+        <pre><code>aws s3 ls --profile pruebas         # usare un profilo specifico
+export AWS_PROFILE=pruebas          # oppure per tutto il terminale
+aws configure list                  # quali credenziali e regione si stanno usando</code></pre>
+      </div>
+      <div class="tab" data-titulo="Comandi frequenti">
+        <pre><code>aws s3 ls                                     # elencare i bucket
+aws s3 cp foto.jpg s3://fotos-ana/            # caricare un file
+aws sqs send-message --queue-url &lt;url-coda&gt; --message-body "ciao"
+aws lambda invoke --function-name saludar salida.json
+aws ec2 describe-instances --output table
+aws logs tail /aws/lambda/saludar --follow     # vedere i log in diretta
+aws ssm get-parameter --name /tareas/dev/url-api</code></pre>
+      </div>
+    </div>
+    <p>Per provare tutto questo senza account né costi, usa <a href="../localstack/index.html">LocalStack</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Regione sbagliata</b>: la risorsa esiste, ma in un'altra regione. Controlla il selettore della console o <code>--region</code>.</li>
+      <li><b>Chiavi di accesso nel codice o in Git</b>: usa ruoli IAM per l'app e SSO o profili per te.</li>
+      <li><b>Bucket S3 pubblici per sbaglio</b>: lascia attivo il blocco dell'accesso pubblico, a meno che non sia un sito web.</li>
+      <li><b>Lanciare comandi in produzione per errore</b>: verifica sempre con <code>aws sts get-caller-identity</code> in quale account sei.</li>
+      <li><b>Non impostare avvisi sui costi</b>: configura un budget in AWS Budgets fin dal primo giorno.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html">Overview of Amazon Web Services</a><span>Panoramica ufficiale di tutti i servizi per categoria</span></li>
+      <li><a href="https://docs.aws.amazon.com/">Documentazione di AWS</a><span>Guida di ogni servizio</span></li>
+      <li><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html">AWS CLI · File di configurazione e credenziali</a><span>aws configure, profili e variabili d'ambiente</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

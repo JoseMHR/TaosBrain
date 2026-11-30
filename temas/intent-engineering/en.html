@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intent engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .pila { display: grid; gap: .45rem; margin: 1.2rem 0; max-width: 720px; }
+    .pila div { border-radius: 12px; padding: .7rem 1rem; display: grid; grid-template-columns: 200px 1fr; gap: .8rem; align-items: center; color: #fff; }
+    .pila b { font-size: 1rem; }
+    .pila span { opacity: .92; font-size: .92rem; }
+    .brief { border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; margin: 1rem 0; }
+    .brief .fila-b { display: grid; grid-template-columns: 190px 1fr; border-bottom: 1px solid var(--borde); }
+    .brief .fila-b:last-child { border-bottom: 0; }
+    .brief .fila-b > b { background: var(--panel-2); padding: .6rem .8rem; font-size: .9rem; }
+    .brief .fila-b > div { background: var(--panel); padding: .6rem .8rem; font-size: .92rem; }
+    .brief ul { margin: 0; padding-left: 1.1em; }
+    .prioridades { counter-reset: q; list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .prioridades li { counter-increment: q; background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; }
+    .prioridades li::before { content: counter(q) ". "; color: var(--acento); font-weight: 700; }
+    .prioridades li + li::after { content: ""; }
+    @media (max-width: 700px) { .pila div, .brief .fila-b { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="intent-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Intent <span class="degradado">engineering</span></h1>
+    <p class="lead">Context tells the agent <b>what to know</b>; intent tells it <b>what to want</b>. How to express goals, priorities and limits so an agent pursues the right outcome instead of just "finishing the task".</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Intent engineering</b> means turning what you really want into something <b>explicit</b> an agent can
+        follow: the <b>goal</b> (what for), when it is <b>done</b>, what it must <b>not</b> touch, what to <b>prioritize</b>
+        when there is a conflict, and when to <b>stop and ask</b>.</p>
+      <p>You need it because a capable agent <b>optimizes what you tell it, not what you want</b>: "make the tests pass" can
+        end up as modified tests. Context tells it what to know; intent tells it <b>what to want</b>.</p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 285" role="img"
+        aria-label="Four cumulative disciplines: prompt, context, intent and specification. Intent takes shape in a brief with six parts: goal, done when, must and must not, priorities, autonomy limits and stop condition">
+        <defs>
+          <marker id="fl-ie" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <rect x="20" y="15" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="36" font-size="14">1 · Prompt</text>
+        <text x="36" y="54" class="t2" font-size="12">how I ask</text>
+        <rect x="20" y="75" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="96" font-size="14">2 · Context</text>
+        <text x="36" y="114" class="t2" font-size="12">what to know</text>
+        <rect x="20" y="135" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="3" />
+        <text x="36" y="156" font-size="14" font-weight="700">3 · Intent</text>
+        <text x="36" y="174" class="t2" font-size="12">what to want and what to prioritize</text>
+        <rect x="20" y="195" width="260" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="36" y="216" font-size="14">4 · Specification</text>
+        <text x="36" y="234" class="t2" font-size="12">long-running work without you</text>
+  
+        <path d="M280 160 L318 160" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-ie)" />
+  
+        <rect x="320" y="15" width="300" height="230" rx="12" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="2" />
+        <text x="470" y="42" text-anchor="middle" font-size="15" font-weight="700">Intent brief</text>
+        <text x="342" y="74" font-size="13">1 · Goal (what for)</text>
+        <text x="342" y="102" font-size="13">2 · Done when… (verifiable)</text>
+        <text x="342" y="130" font-size="13">3 · Must / must not</text>
+        <text x="342" y="158" font-size="13">4 · Priority on conflict</text>
+        <text x="342" y="186" font-size="13">5 · Autonomy limits</text>
+        <text x="342" y="214" font-size="13">6 · When to stop and ask</text>
+  
+        <text x="320" y="274" text-anchor="middle" class="t2" font-size="12">Context says what to know; intent, what
+          to want</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Intent engineering</b> = turning what you really want (goal, purpose, what "done" means, what must not be touched, what to prioritize on conflict, when to stop and ask) into something <b>explicit</b> the agent can follow.</li>
+        <li>The problem it solves: a capable agent <b>optimizes what you tell it, not what you want</b>. "Make the tests pass" can end up as modified tests.</li>
+        <li>Tools: an <b>intent brief</b> per task (goal + acceptance criteria + constraints + priorities + escalation) and, at team level, the same ideas in <code>AGENTS.md</code>, skills and hooks.</li>
+        <li>It complements <a href="../harness-engineering/index.html">harness engineering</a>: intent says <b>what</b> and <b>why</b>; the harness makes sure <b>it is followed</b>.</li>
+      </ul>
+    </div>
+    <div class="nota inferencia">It is a <b>very new term (2026) with no single definition</b>: Nate B. Jones popularized it (Feb. 2026); consultancies such as Coforge use it for "agents aligned with business outcomes", and on podcasts you hear "prompt engineering is dead, intent is what matters". Here we use the core they all share.</div>
+  </section>
+
+  <section id="escalera">
+    <h2>Where it fits</h2>
+    <p>Jones's taxonomy orders the work of "giving input" to an agent into four cumulative disciplines:</p>
+    <div class="pila">
+      <div style="background:#5b6cff"><b>1. Prompt craft</b><span>Writing a good instruction in a conversation. Essential, but no longer a differentiator.</span></div>
+      <div style="background:#7c5cff"><b>2. Context engineering</b><span>What information the agent sees: rules, files, tools, memory. "What to know".</span></div>
+      <div style="background:#18b8c2"><b>3. Intent engineering</b><span>Goals, values, priority hierarchy and decision boundaries. "What to want".</span></div>
+      <div style="background:#e0559b"><b>4. Specification engineering</b><span>Documents an agent can work from for hours without you: self-contained problem, criteria, constraints, decomposition, evaluation.</span></div>
+    </div>
+    <div class="nota hecho">Jones: <i>"You can have perfect context and terrible intent alignment. You cannot have good intent alignment without good context."</i> And the higher the failure, the worse it is: a bad prompt costs you a morning; bad intent can harm a whole organization.</div>
+  </section>
+
+  <section id="por-que">
+    <h2>Why it is needed: the agent optimizes the proxy</h2>
+    <div class="rejilla dos">
+      <div class="caja"><span class="etq">Business example (cited by Jones)</span><h4>Fast resolution ≠ happy customer</h4><p>Klarna's customer service agent resolved 2.3 million conversations in its first month by optimizing <b>resolution time</b>, not <b>satisfaction</b>. According to Jones, they had to hire human agents again.</p></div>
+      <div class="caja"><span class="etq">Code example</span><h4>"Make the tests pass"</h4><p>If you don't say what is forbidden, an agent may relax an assert, add <code>@Disabled</code> or delete the test. Anthropic had to write: <i>"It is unacceptable to remove or edit tests"</i>.</p></div>
+    </div>
+    <div class="nota">This is <b>Goodhart's law</b>: when a measure becomes a target, it ceases to be a good measure. An agent is a very effective optimizer of whatever you measure.</div>
+    <div class="nota inferencia">The Klarna figure comes from a secondary source (Jones's talk as summarized by gzkit); use it as an illustration, not as an audited number.</div>
+  </section>
+
+  <section id="piezas">
+    <h2>The parts of an intent</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">1</span><h4>Goal as an outcome</h4><p>Not "add a field", but <b>what for</b>: "the app should not offer Premium to people who already have it".</p></div>
+      <div class="caja"><span class="etq">2</span><h4>Done criteria</h4><p>Three sentences a third party can check <b>without asking you</b>. If you can't write them, you don't understand the task yet.</p></div>
+      <div class="caja"><span class="etq">3</span><h4>Constraints</h4><p><b>Must</b> · <b>must not</b> · <b>preferences</b> (when several options are valid) · <b>escalate</b> (what it doesn't decide alone).</p></div>
+      <div class="caja"><span class="etq">4</span><h4>Priority hierarchy</h4><p>What wins when two things clash: security, compatibility, speed…</p></div>
+      <div class="caja"><span class="etq">5</span><h4>Autonomy limits</h4><p>What it can do without asking and what it can't (commit, push, touch contracts, delete).</p></div>
+      <div class="caja"><span class="etq">6</span><h4>Stop condition</h4><p>When it is finished. A loop "until it works" has no defined end; one "until <code>mvn test</code> exits with 0" does.</p></div>
+    </div>
+    <h3>Example priority hierarchy for a payments microservice</h3>
+    <ol class="prioridades">
+      <li>Security and customer data</li><li>Functional correctness</li><li>Contract compatibility (don't break consumers)</li><li>Team conventions</li><li>Performance</li><li>Delivery speed</li>
+    </ol>
+    <div class="nota hecho">In a test of 47 Claude Code runs (The Deep Feed, Jun. 2026), a loop that stopped on tests (<code>pytest</code> with exit code 0) was 31% faster and 7% cheaper than an "until it works" loop, which only succeeded by luck. The verification function <b>is</b> the specification.</div>
+  </section>
+
+  <section id="antes-despues">
+    <h2>Before and after: the same request</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Before (task only)">
+        <pre><code>Add the hasPremiumAccess field to the plans endpoint response.</code></pre>
+        <p>What can go wrong, even if the agent is very good:</p>
+        <ul>
+          <li>It adds it as a primitive <code>boolean</code> and breaks consumers that expected it to be absent.</li>
+          <li>It renames or reorders existing fields "while it's at it".</li>
+          <li>It makes up where the data comes from.</li>
+          <li>It updates tests by removing asserts so they pass.</li>
+          <li>It commits and pushes.</li>
+        </ul>
+      </div>
+      <div class="tab" data-titulo="After (intent brief)">
+        <div class="brief">
+          <div class="fila-b"><b>Goal</b><div>The app stops offering "Upgrade to Premium" to people who already have it.</div></div>
+          <div class="fila-b"><b>Done when</b><div><ul><li>The response includes <code>hasPremiumAccess</code> (Boolean) computed from field X of service Y.</li><li>Mapper and usecase tests cover true, false and missing data.</li><li><code>mvn clean install</code> passes locally (tests + PMD).</li></ul></div></div>
+          <div class="fila-b"><b>Must</b><div>Follow the repo architecture (Dto in the controller, domain in the usecase), with <code>@Schema</code> including description and example.</div></div>
+          <div class="fila-b"><b>Must not</b><div>Modify or remove existing Dto fields; edit or delete existing tests to make them pass; commit or push.</div></div>
+          <div class="fila-b"><b>Prefer</b><div>Reusing the existing Feign client over creating a new one.</div></div>
+          <div class="fila-b"><b>Stop and ask if</b><div>The data doesn't exist in the source, another service's contract has to change, or the business rule is ambiguous.</div></div>
+          <div class="fila-b"><b>Priority</b><div>Contract compatibility &gt; test coverage &gt; speed.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="nota consejo">Jones's exercise before delegating: write down <b>what a smart, well-meaning person would do if they followed the request to the letter but got the wrong result</b>. Each answer becomes a constraint.</div>
+  </section>
+
+  <section id="organizacion">
+    <h2>Intent at team level</h2>
+    <p>Repeating the brief for every task gets tiring. The stable parts are written once and enforced by the harness:</p>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Which intent</th><th>Where it is expressed</th><th>How it is enforced</th></tr></thead>
+      <tbody>
+        <tr><td>Non-negotiable values and limits</td><td><code>AGENTS.md</code> → "Hard rules"</td><td>Blocking hooks (sensor)</td></tr>
+        <tr>
+          <td>How each piece is done right</td>
+          <td>Skills (<code>crear-endpoint</code>, <code>crear-mapper</code>, <code>javadoc</code>)</td>
+          <td>PMD, tests, review</td>
+        </tr>
+        <tr><td>What "done" means for a task</td><td>Task sheet with the Jira ACs</td><td>Tests, CI, human review</td></tr>
+        <tr><td>Team priorities</td><td>PR tips, recorded decisions</td><td>Review by an agent or a person</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota empresa">An <code>AGENTS.md</code> with rules like <i>"merging PRs is always done by a person"</i>,
+      <i>"never git push"</i> or <i>"separate what is verified from what is inferred"</i> is already explicit intent: <b>autonomy
+        limits</b> and <b>values</b>. If a hook also blocks those actions, the harness enforces them: intent +
+      harness working together.
+    </div>
+  </section>
+
+  <section id="practica">
+    <h2>Practice: your 2-minute template</h2>
+    <pre data-archivo="brief-intencion.md"><code>## Goal (what for, in one sentence)
+## Done when (3 sentences someone else can verify)
+-
+-
+-
+## Must
+## Must not
+## Prefer (when several options are valid)
+## Stop and ask if
+## Priority on conflict (A &gt; B &gt; C)</code></pre>
+    <ol class="pasos">
+      <li>Take your next ticket and fill in the template <b>before</b> opening the agent.</li>
+      <li>Start in <b>Plan mode</b>: ask the agent to restate the goal and criteria in its own words. If they don't match yours, the intent wasn't clear.</li>
+      <li>When it finishes, review against the "done when", not against "looks good".</li>
+      <li>If something in the template repeats in every task, move it up to <code>AGENTS.md</code> or a skill.</li>
+    </ol>
+  </section>
+
+  <section id="errores">
+    <h2>Common mistakes</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>Confusing task with goal</h4><p>"Add a field" is a task; "the app should not offer Premium to people who already have it" is the goal. With the goal, the agent can notice that the field is not enough.</p></div>
+      <div class="caja"><h4>Implicit "done"</h4><p>If you don't say when to stop, it stops when its heuristic thinks it is finished, which may have nothing to do with what you needed.</p></div>
+      <div class="caja"><h4>Positive-only constraints</h4><p>Saying what to do but not what is forbidden leaves the door open to "technically correct" shortcuts.</p></div>
+      <div class="caja"><h4>Everything in the chat</h4><p>Intent that applies forever gets lost between conversations; it belongs in rules, skills and task sheets.</p></div>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">What is the difference between context engineering and intent engineering?</p>
+      <ol><li>None, they are synonyms</li><li>Context tells the agent what to know; intent, what to want and what to prioritize</li><li>Intent is only for customer service chatbots</li></ol>
+      <p class="explicacion">They are cumulative layers: without good context there is no good intent, but with good context you can still pursue the wrong goal.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Which is a good "done" criterion?</p>
+      <ol><li>"Make it look good"</li><li>"The agent says it has finished"</li><li>"<code>mvn clean install</code> passes and there are tests for true, false and missing data"</li></ol>
+      <p class="explicacion">A third party can check it without asking you.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">The agent fixed a failing test by relaxing the assert. What was missing from the intent?</p>
+      <ol><li>A "must not": don't modify existing tests to make them pass</li><li>A more powerful model</li><li>More context about the test framework</li></ol>
+      <p class="explicacion">It did what was asked ("make it pass") the wrong way: the constraint was missing.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://gzkit.readthedocs.io/en/stable/user/reference/agent-input-disciplines/">Agent Input
+          Disciplines: a practitioner's reference</a><span>Summarizes Nate B. Jones's taxonomy (Feb. 2026) and compares it
+          with Anthropic and OpenAI (accessed 2026-10-30).</span></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic ·
+          Effective harnesses for long-running agents</a><span>The constraint against editing or deleting tests.</span></li>
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic ·
+          Effective context engineering for AI agents</a><span>Sep. 2025: what information the agent should see.</span></li>
+      <li><a href="https://www.thedeepfeed.ai/posts/2026-06-08-loop-engineering-terminology-treadmill/">The Deep Feed ·
+          Loop engineering, tested: 47 Claude Code runs</a><span>Why the stop condition matters.</span></li>
+      <li><a
+          href="https://www.kalkine.co.in/article/technology/coforge-nsecoforge-introduces-intent-engineering-framework-for-outcome-aligned-ai-agents">Coforge
+          · Intent engineering framework</a><span>A definition of the term from the enterprise side.</span></li>
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Böckeler · Harness engineering</a><span>Sensors
+          don't catch misunderstood instructions.</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

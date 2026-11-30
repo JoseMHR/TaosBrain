@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java version by version · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-versiones">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java version by <span class="degradado">version</span></h1>
+    <p class="lead">What each version brought from Java 8 to 25, which ones are LTS and how to find out which one you have.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>Since Java 10 a new version comes out <b>every six months</b> (March and September). Most are supported only until the next one; a few are <b>LTS</b> (<i>Long-Term Support</i>): they get security patches for years and they are the ones used in production.</p>
+      <p>The LTS versions since Java 8 are <b>8, 11, 17, 21 and 25</b>. Today the norm is to work with <b>21 or 25</b>; Spring Boot 3 and 4 require at least Java 17.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 200" role="img" aria-label="Java timeline from 8 to 25. The LTS versions are 8 (2014, lambdas and streams), 11 (2018, HttpClient), 17 (2021, sealed classes), 21 (2023, virtual threads) and 25 (2025, compact main). In between: 9 modules, 10 var, 14 switch expressions, 15 text blocks, 16 records, 18 UTF-8 by default, 22 FFM API, 24 stream gatherers.">
+        <line x1="40" y1="100" x2="726" y2="100" stroke="var(--borde)" stroke-width="3"/>
+        <g font-size="12" text-anchor="middle">
+          <!-- non-LTS versions -->
+          <g fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2">
+            <circle cx="98" cy="100" r="5"/><circle cx="136" cy="100" r="5"/>
+            <circle cx="212" cy="100" r="5"/><circle cx="250" cy="100" r="5"/><circle cx="288" cy="100" r="5"/><circle cx="326" cy="100" r="5"/><circle cx="364" cy="100" r="5"/>
+            <circle cx="440" cy="100" r="5"/><circle cx="478" cy="100" r="5"/><circle cx="516" cy="100" r="5"/>
+            <circle cx="592" cy="100" r="5"/><circle cx="630" cy="100" r="5"/><circle cx="668" cy="100" r="5"/>
+          </g>
+          <!-- LTS -->
+          <g fill="var(--acento-2)">
+            <circle cx="60" cy="100" r="10"/><circle cx="174" cy="100" r="10"/><circle cx="402" cy="100" r="10"/><circle cx="554" cy="100" r="10"/><circle cx="706" cy="100" r="10"/>
+          </g>
+          <!-- numbers -->
+          <g class="t2">
+            <text x="98" y="125">9</text><text x="136" y="125">10</text>
+            <text x="212" y="125">12</text><text x="250" y="125">13</text><text x="288" y="125">14</text><text x="326" y="125">15</text><text x="364" y="125">16</text>
+            <text x="440" y="125">18</text><text x="478" y="125">19</text><text x="516" y="125">20</text>
+            <text x="592" y="125">22</text><text x="630" y="125">23</text><text x="668" y="125">24</text>
+          </g>
+          <g font-weight="700" font-size="14">
+            <text x="60" y="127">8</text><text x="174" y="127">11</text><text x="402" y="127">17</text><text x="554" y="127">21</text><text x="706" y="127">25</text>
+          </g>
+          <!-- LTS highlights (top) -->
+          <g class="t2"><text x="60" y="50">2014</text><text x="174" y="50">2018</text><text x="402" y="50">2021</text><text x="554" y="50">2023</text><text x="706" y="50">2025</text></g>
+          <g font-weight="600"><text x="60" y="72">lambdas · streams</text><text x="174" y="72">HttpClient</text><text x="402" y="72">sealed classes</text><text x="554" y="72">virtual threads</text><text x="706" y="72">compact main</text></g>
+          <!-- intermediate highlights (bottom) -->
+          <g font-size="11">
+            <text x="98" y="148">modules</text><text x="136" y="166">var</text>
+            <text x="288" y="148">switch expr.</text><text x="326" y="166">text blocks</text><text x="364" y="148">records</text>
+            <text x="440" y="148">UTF-8</text>
+            <text x="592" y="148">FFM API</text><text x="668" y="166">gatherers</text>
+          </g>
+        </g>
+        <circle cx="48" cy="190" r="6" fill="var(--acento-2)"/><text x="60" y="194" font-size="12" class="t2">LTS (long-term support)</text>
+        <circle cx="210" cy="190" r="4" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/><text x="220" y="194" font-size="12" class="t2">6-month release</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="tabla" class="ficha-bloque">
+    <h2>What each version brought</h2>
+    <p class="tenue">Only what became <b>final</b> in that version (<i>previews</i> are mentioned separately). In parentheses, the JEP number: the official OpenJDK proposal that describes the change.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Version</th><th>Year</th><th>LTS</th><th>Key features</th></tr></thead>
+        <tbody>
+          <tr><td><b>8</b></td><td>2014</td><td class="si">Yes</td><td><b>Lambdas</b> and method references, <b>Streams</b> (<a href="../java-streams/index.html">page</a>), <code>Optional</code> (<a href="../java-optional/index.html">page</a>), the <code>java.time</code> date API (<code>LocalDate</code>…), <code>default</code> and <code>static</code> methods in interfaces, <code>CompletableFuture</code>.</td></tr>
+          <tr><td><b>9</b></td><td>2017</td><td class="no">No</td><td><b>Modules</b> (JPMS, <code>module-info.java</code>, JEP 261), <b>JShell</b> (interactive console), <code>List.of</code> / <code>Set.of</code> / <code>Map.of</code> factories, private methods in interfaces, G1 becomes the default GC.</td></tr>
+          <tr><td><b>10</b></td><td>2018</td><td class="no">No</td><td><b><code>var</code></b> for local variables (JEP 286). The six-month cadence begins.</td></tr>
+          <tr><td><b>11</b></td><td>2018</td><td class="si">Yes</td><td>Standard <b><code>HttpClient</code></b> (JEP 321), <code>String</code> methods: <code>isBlank</code>, <code>strip</code>, <code>lines</code>, <code>repeat</code>; running a single file with <code>java Hola.java</code> (JEP 330); <code>var</code> in lambda parameters. The Java EE and CORBA modules are removed (JAXB, JAX-WS become separate dependencies).</td></tr>
+          <tr><td><b>12-16</b></td><td>2019-2021</td><td class="no">No</td><td><b>Switch expressions</b> (14, JEP 361), <b>helpful NullPointerException messages</b> (14), <b>text blocks</b> <code>"""…"""</code> (15, JEP 378), ZGC and Shenandoah production-ready (15), <b>records</b> (16, JEP 395, <a href="../java-records/index.html">page</a>), <b>pattern matching for <code>instanceof</code></b> (16, JEP 394), <code>Stream.toList()</code> (16).</td></tr>
+          <tr><td><b>17</b></td><td>2021</td><td class="si">Yes</td><td><b>Sealed classes</b> (JEP 409): closed hierarchies with <code>permits</code>; strong encapsulation of JDK internals (JEP 403); new random number generators. Minimum for Spring Boot 3 and 4.</td></tr>
+          <tr><td><b>18-20</b></td><td>2022-2023</td><td class="no">No</td><td><b>UTF-8 by default</b> on all platforms (18, JEP 400), simple web server <code>jwebserver</code> (18), <code>@snippet</code> in Javadoc (18). Virtual threads and record patterns in <i>preview</i>.</td></tr>
+          <tr><td><b>21</b></td><td>2023</td><td class="si">Yes</td><td><b>Virtual threads</b> (JEP 444, <a href="../java-concurrencia/index.html">page</a>), <b>sequenced collections</b> (<code>getFirst()</code>, <code>getLast()</code>, <code>reversed()</code>; JEP 431), <b>record patterns</b> (JEP 440), <b>pattern matching for <code>switch</code></b> (JEP 441), generational ZGC (JEP 439).</td></tr>
+          <tr><td><b>22-24</b></td><td>2024-2025</td><td class="no">No</td><td>Unnamed variables and patterns <code>_</code> (22, JEP 456), FFM API to call native code without JNI (22, JEP 454), launching multi-file source programs (22), Markdown Javadoc comments (23, JEP 467), <b>stream gatherers</b> (24, JEP 485), virtual threads without "pinning" in <code>synchronized</code> (24, JEP 491), Security Manager permanently disabled (24). <b>String templates</b>: preview in 21 and 22, <b>withdrawn in 23</b> (they do not exist in current Java).</td></tr>
+          <tr><td><b>25</b></td><td>2025</td><td class="si">Yes</td><td><b>Compact source files and instance <code>main</code></b> (JEP 512: <code>void main() { IO.println("Hello"); }</code>), <b>flexible constructor bodies</b> (code before <code>super(…)</code>, JEP 513), <b><code>import module</code></b> (JEP 511), <b>scoped values</b> (JEP 506), compact object headers (less memory, JEP 519), generational Shenandoah (JEP 521).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>After 25, versions keep coming out every six months (26, 27…). If a non-LTS version brings something you want, it is usually worth waiting for the next LTS.</p>
+  </section>
+
+  <section id="lts" class="ficha-bloque">
+    <h2>What LTS means</h2>
+    <ul>
+      <li><b>LTS = Long-Term Support</b>: JDK vendors (Oracle, Eclipse Adoptium/Temurin, Amazon Corretto, Microsoft, Azul…) publish security patches and fixes for <b>several years</b>.</li>
+      <li>A <b>non-LTS</b> version only gets patches for six months: when the next one comes out, it stops being updated. It is for trying out new features, not for production.</li>
+      <li>Pace: an LTS every three years up to 17; since then, <b>every two years</b> (17 → 21 → 25 → …).</li>
+      <li>Each vendor decides what is LTS, but in practice they all agree on the same versions.</li>
+    </ul>
+    <div class="nota consejo">A <b>preview</b> is a complete but not yet final feature: you have to enable it with <code>--enable-preview</code> and it may change or disappear (like string templates). Do not use it in production code.</div>
+  </section>
+
+  <section id="version" class="ficha-bloque">
+    <h2>How to find out which version you have</h2>
+    <pre data-archivo="terminal"><code>java -version          # the JVM it runs on
+# openjdk version "21.0.5" 2024-10-15 LTS   (example)
+javac -version         # the compiler
+echo $JAVA_HOME        # which JDK Maven and the IDE use
+mvn -v                 # Maven also tells you which Java it is using</code></pre>
+    <pre data-archivo="Version.java"><code>Runtime.version();                 // 21.0.5+11-LTS
+Runtime.version().feature();       // 21
+System.getProperty("java.version"); // "21.0.5"</code></pre>
+    <pre data-archivo="pom.xml"><code>&lt;properties&gt;
+  &lt;!-- language version the project compiles with --&gt;
+  &lt;maven.compiler.release&gt;21&lt;/maven.compiler.release&gt;
+&lt;/properties&gt;</code></pre>
+    <p>The number has the form <code>feature.interim.update</code>: in <code>21.0.5</code>, the version is 21 and the <b>5</b> is the patch number. More about the <code>pom.xml</code> in <a href="../maven/index.html">Maven</a>.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice: before and now</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Java 8 · lambdas">
+<pre><code>List&lt;String&gt; frutas = Arrays.asList("Apple", "Pear", "Kiwi");
+
+// Before Java 8
+for (String f : frutas) {
+  if (f.length() &gt; 4) System.out.println(f);
+}
+
+// Java 8
+frutas.stream()
+    .filter(f -&gt; f.length() &gt; 4)
+    .forEach(System.out::println);   // Apple</code></pre>
+      </div>
+      <div class="tab" data-titulo="10-11 · var and List.of">
+<pre><code>var frutas = List.of("Apple", "Pear");  // immutable (9) + var (10)
+var texto = "  hello  ";
+texto.strip();      // "hello"  (11)
+texto.isBlank();    // false    (11)
+"ab".repeat(3);     // "ababab" (11)</code></pre>
+      </div>
+      <div class="tab" data-titulo="14-16 · switch, text blocks, records">
+<pre><code>// switch expression (14)
+String tipo = switch (dia) {
+  case SABADO, DOMINGO -&gt; "weekend";
+  default -&gt; "weekday";
+};
+
+// text block (15)
+String json = """
+    {"nombre": "Ana", "edad": 30}
+    """;
+
+// record (16) + pattern matching instanceof (16)
+record Persona(String nombre, int edad) {}
+if (obj instanceof Persona p) {
+  System.out.println(p.nombre());
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="17-21 · sealed and patterns">
+<pre><code>sealed interface Animal permits Perro, Gato {}
+record Perro(String nombre) implements Animal {}
+record Gato(String nombre) implements Animal {}
+
+// pattern matching in switch + record patterns (21)
+String sonido = switch (animal) {
+  case Perro(String nombre) -&gt; nombre + " says woof";
+  case Gato(String nombre) -&gt; nombre + " says meow";
+};  // no default: the compiler knows there are no other cases
+
+// sequenced collections (21)
+lista.getFirst();  lista.getLast();  lista.reversed();</code></pre>
+      </div>
+      <div class="tab" data-titulo="21 · virtual threads">
+<pre><code>try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+  for (int i = 1; i &lt;= 10_000; i++) {
+    int n = i;
+    executor.submit(() -&gt; tarea(n));   // one virtual thread per task, very cheap
+  }
+}
+// In Spring Boot 3.2+: spring.threads.virtual.enabled=true</code></pre>
+      </div>
+      <div class="tab" data-titulo="25 · compact main">
+<pre><code>// Hola.java: no class, no static, no String[] args
+void main() {
+  String nombre = IO.readln("What's your name? ");
+  IO.println("Hello, " + nombre);
+}
+// java Hola.java</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b><code>UnsupportedClassVersionError</code></b> ("class file version 65.0…"): you compiled with a newer Java than the one running it. Align <code>maven.compiler.release</code> with the runtime JVM.</li>
+      <li><b>The IDE, Maven and the terminal use different JDKs</b>: check <code>JAVA_HOME</code>, <code>mvn -v</code> and the project SDK in the IDE.</li>
+      <li><b>Using a non-LTS version in production</b>: after six months it no longer gets security patches.</li>
+      <li><b>Writing code with preview features</b>: it does not compile without <code>--enable-preview</code> and may break in the next version.</li>
+      <li><b>Jumping from 8 to 17/21 without reviewing dependencies</b>: JAXB and other Java EE APIs no longer ship with the JDK, and libraries that used internal classes fail because of strong encapsulation.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://openjdk.org/projects/jdk/25/">OpenJDK · JDK 25</a><span>Official list of JEPs for each version (change the number in the URL: /21/, /17/…)</span></li>
+      <li><a href="https://openjdk.org/jeps/0">JEP index</a><span>All proposals, with their status and version</span></li>
+      <li><a href="https://www.oracle.com/java/technologies/java-se-support-roadmap.html">Oracle · Java SE Support Roadmap</a><span>Which versions are LTS and how long they are supported</span></li>
+      <li><a href="https://dev.java/learn/">dev.java · Learn</a><span>Official tutorials on the new language features</span></li>
+    </ul>
+    <p class="tenue">Related: <a href="../java-chuleta/index.html">Java basics summary</a> · <a href="../jvm-memoria/index.html">the JVM: memory and GC</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumo do terminal · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="terminal-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Resumo do <span class="degradado">terminal</span></h1>
+    <p class="lead">Navegar, pesquisar, processos, rede e pipes em bash/zsh.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O <b>terminal</b> (bash, zsh) é uma janela onde escreves comandos em vez de usar o rato. Cada comando faz <b>uma coisa</b>, e podem <b>encadear-se</b>: a saída de um entra no seguinte (<code>|</code>) ou guarda-se num ficheiro (<code>&gt;</code>).</p>
+      <p>Aqui estão só os comandos do dia a dia, com os exemplos mais simples possíveis.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 200" role="img" aria-label="Pipe: cat lê notas.txt, a sua saída passa para grep, que fica com as linhas que dizem olá, e o resultado é guardado em resultado.txt">
+        <defs>
+          <marker id="tm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <text x="400" y="28" text-anchor="middle" font-family="monospace" font-size="15">cat notas.txt | grep "olá" &gt; resultado.txt</text>
+        <g text-anchor="middle" font-family="monospace" font-size="14">
+          <rect x="40" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="130" y="98">cat notas.txt</text>
+          <text x="130" y="116" font-size="11" class="t2" font-family="sans-serif">lê o ficheiro</text>
+          <rect x="310" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="400" y="98">grep "olá"</text>
+          <text x="400" y="116" font-size="11" class="t2" font-family="sans-serif">deixa as linhas com "olá"</text>
+          <rect x="580" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="670" y="98">resultado.txt</text>
+          <text x="670" y="116" font-size="11" class="t2" font-family="sans-serif">guarda o resultado</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#tm-fl)">
+          <path d="M220,98 L308,98"/><path d="M490,98 L578,98"/>
+        </g>
+        <g text-anchor="middle" font-size="18" font-family="monospace" font-weight="bold">
+          <text x="265" y="88">|</text>
+          <text x="535" y="88">&gt;</text>
+        </g>
+        <text x="400" y="164" text-anchor="middle" font-size="12" class="t2">|  passa a saída para o comando seguinte</text>
+        <text x="400" y="186" text-anchor="middle" font-size="12" class="t2">&gt;  guarda num ficheiro (substitui-o)  ·  &gt;&gt;  acrescenta no fim</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Resumo</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Mover-se</h3><pre><code>pwd                  # onde estou
+cd fotos             # entrar em fotos/
+cd ..                # subir uma pasta
+cd ~                 # ir para a tua pasta pessoal
+cd -                 # voltar à anterior</code></pre><ul><li>Carrega em <b>Tab</b> para completar nomes de pastas e ficheiros.</li></ul></div>
+
+      <div class="caja"><h3>Listar</h3><pre><code>ls                   # o que há aqui
+ls -l                # com tamanho e data
+ls -la               # incluindo os ocultos (.algo)
+ls -lh               # tamanhos legíveis (2K, 5M)
+ls fotos             # o que há em fotos/</code></pre></div>
+
+      <div class="caja"><h3>Criar, copiar, mover</h3><pre><code>mkdir fotos               # criar pasta
+mkdir -p fotos/2026/enero # com as intermédias
+touch notas.txt           # criar ficheiro vazio
+cp notas.txt copia.txt    # copiar
+cp -r fotos fotos-copia   # copiar uma pasta
+mv notas.txt fotos/       # mover
+mv notas.txt viejo.txt    # renomear</code></pre></div>
+
+      <div class="caja"><h3>Apagar</h3><pre><code>rm notas.txt         # apagar um ficheiro
+rm -i notas.txt      # pergunta antes de apagar
+rmdir fotos          # apagar pasta vazia
+rm -r fotos          # apagar pasta com tudo lá dentro</code></pre><ul><li><b>Atenção:</b> no terminal não há lixeira; o que apagas não volta.</li><li><code>rm -rf</code> apaga sem perguntar nada: revê o caminho duas vezes antes de carregar em Enter.</li></ul></div>
+
+      <div class="caja"><h3>Ver ficheiros</h3><pre><code>cat notas.txt        # tudo de uma vez
+less notas.txt       # página a página (q para sair)
+head notas.txt       # as 10 primeiras linhas
+tail notas.txt       # as 10 últimas
+tail -f app.log      # ver o que se vai acrescentando
+wc -l notas.txt      # quantas linhas tem</code></pre><ul><li>Para sair de <code>tail -f</code>: <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Pesquisar texto (grep)</h3><pre><code>grep "olá" notas.txt      # linhas que dizem olá
+grep -i "olá" notas.txt   # sem importar maiúsculas
+grep -n "olá" notas.txt   # com número de linha
+grep -r "olá" .           # em todos os ficheiros daqui
+grep -v "olá" notas.txt   # as que NÃO dizem olá</code></pre></div>
+
+      <div class="caja"><h3>Pesquisar ficheiros (find)</h3><pre><code>find . -name "notas.txt"  # por nome exato
+find . -name "*.txt"      # todos os .txt
+find fotos -name "*.jpg"  # as fotos .jpg
+find . -type d -name fotos  # só pastas</code></pre><ul><li><code>.</code> significa "a pasta onde estou".</li></ul></div>
+
+      <div class="caja"><h3>Pipes e redireções</h3><pre><code>ls | wc -l              # quantos ficheiros há
+cat notas.txt | grep olá
+ls &gt; lista.txt          # guardar (substitui)
+echo "olá" &gt;&gt; notas.txt # acrescentar no fim
+comando 2&gt; errores.txt  # guardar só os erros</code></pre><ul><li><code>|</code> passa a saída para o seguinte; <code>&gt;</code> sobrescreve o ficheiro, <code>&gt;&gt;</code> acrescenta.</li></ul></div>
+
+      <div class="caja"><h3>Encadear comandos</h3><pre><code>mkdir fotos &amp;&amp; cd fotos   # o 2.º só se o 1.º correr bem
+cd fotos || echo "No existe" # o 2.º só se o 1.º falhar
+clear; ls                   # um a seguir ao outro, sempre</code></pre></div>
+
+      <div class="caja"><h3>Permissões</h3><pre><code>ls -l notas.txt      # -rw-r--r--  (tu | grupo | outros)
+chmod +x saludo.sh   # torná-lo executável
+./saludo.sh          # executá-lo
+sudo comando         # executar como administrador</code></pre><ul><li><code>r</code> = ler, <code>w</code> = escrever, <code>x</code> = executar.</li><li><code>sudo</code> pede a tua palavra-passe: usa-o só quando for preciso.</li></ul></div>
+
+      <div class="caja"><h3>Processos</h3><pre><code>ps aux | grep java   # procurar um programa em execução
+top                  # o que consome mais (q para sair)
+kill 4321            # pedir que se feche (pelo seu PID)
+kill -9 4321         # fechá-lo à força
+lsof -i :8080        # quem usa a porta 8080</code></pre><ul><li>O <b>PID</b> é o número do processo; aparece em <code>ps</code> e em <code>top</code>.</li><li>Para parar o que está a correr no terminal: <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Variáveis e PATH</h3><pre><code>NOMBRE="Ana"            # variável deste terminal
+echo "Olá $NOMBRE"      # Olá Ana
+export NOMBRE="Ana"     # que a vejam os programas
+echo $PATH              # onde se procuram os comandos
+which java              # que java se está a usar</code></pre><ul><li>Para que dure ao abrir outro terminal: põe-no em <code>~/.zshrc</code> (ou <code>~/.bashrc</code>) e executa <code>source ~/.zshrc</code>.</li></ul></div>
+
+      <div class="caja"><h3>Internet (curl, ssh)</h3><pre><code>curl http://localhost:8080          # pedir uma página
+curl -o foto.jpg URL                # descarregar para um ficheiro
+ssh ana@servidor                    # entrar noutra máquina
+scp notas.txt ana@servidor:/tmp/    # copiar um ficheiro para lá</code></pre></div>
+
+      <div class="caja"><h3>Comprimir</h3><pre><code>zip -r fotos.zip fotos/      # comprimir em .zip
+unzip fotos.zip              # descomprimir
+tar -czf fotos.tar.gz fotos/ # comprimir em .tar.gz
+tar -xzf fotos.tar.gz        # descomprimir</code></pre><ul><li>Em <code>tar</code>: <code>c</code> = criar, <code>x</code> = extrair, <code>z</code> = comprimido, <code>f</code> = nome do ficheiro.</li></ul></div>
+
+      <div class="caja"><h3>Atalhos de teclado</h3><pre><code>Tab          autocompletar
+↑ / ↓        comandos anteriores
+Ctrl+R       pesquisar no histórico
+Ctrl+C       cancelar o que está a correr
+Ctrl+L       limpar o ecrã
+Ctrl+A / E   ir para o início / fim da linha
+history      ver os últimos comandos</code></pre></div>
+
+      <div class="caja"><h3>Ajuda</h3><pre><code>man ls               # manual completo (q para sair)
+ls --help            # resumo das opções
+tldr tar             # exemplos rápidos (se o tiveres)</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.gnu.org/software/bash/manual/bash.html">Bash Reference Manual</a><span>O manual oficial do bash: expansões, variáveis, scripts</span></li>
+      <li><a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">Bash · Redirections</a><span>Todas as formas de redirecionar entrada, saída e erros</span></li>
+      <li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils</a><span>Manual de ls, cp, mv, rm, cat, head, tail e companhia</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

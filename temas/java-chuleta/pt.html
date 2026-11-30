@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumo do básico · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java: resumo do <span class="degradado">básico</span></h1>
+    <p class="lead">A página para quando não se lembra de como se fazia algo simples em Java.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O essencial de <b>Java</b> numa página, com os exemplos mais simples possíveis: variáveis, textos, arrays, listas, mapas, condições, ciclos, classes e erros.</p>
+      <p>Cada caixa é o mínimo para o escrever bem à primeira. O avançado tem a sua própria ficha.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="As coleções básicas: List (com ordem e repetidos, ArrayList), Set (sem repetidos, HashSet) e Map (chave a valor, HashMap)">
+        <g font-size="13" text-anchor="middle">
+          <rect x="20" y="20" width="210" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="125" y="46" font-weight="700" font-size="15">List</text><text x="125" y="67" class="t2">com ordem · admite repetidos</text>
+          <rect x="255" y="20" width="210" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="360" y="46" font-weight="700" font-size="15">Set</text><text x="360" y="67" class="t2">sem repetidos</text>
+          <rect x="490" y="20" width="210" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="595" y="46" font-weight="700" font-size="15">Map</text><text x="595" y="67" class="t2">chave → valor</text>
+          <g stroke="var(--borde)" stroke-width="2"><line x1="125" y1="80" x2="125" y2="110"/><line x1="360" y1="80" x2="360" y2="110"/><line x1="595" y1="80" x2="595" y2="110"/></g>
+          <rect x="55" y="110" width="140" height="32" rx="7" fill="var(--ok)" opacity=".25"/><text x="125" y="131">ArrayList</text>
+          <rect x="290" y="110" width="140" height="32" rx="7" fill="var(--ok)" opacity=".25"/><text x="360" y="131">HashSet</text>
+          <rect x="525" y="110" width="140" height="32" rx="7" fill="var(--ok)" opacity=".25"/><text x="595" y="131">HashMap</text>
+          <text x="125" y="172" font-family="var(--mono)" font-size="12">[Maçã, Pera, Maçã]</text>
+          <text x="360" y="172" font-family="var(--mono)" font-size="12">{Maçã, Pera}</text>
+          <text x="595" y="172" font-family="var(--mono)" font-size="12">{Maçã=3, Pera=5}</text>
+          <text x="125" y="196" font-size="12" class="t2">lista.get(0) → Maçã</text>
+          <text x="360" y="196" font-size="12" class="t2">conjunto.contains("Pera") → true</text>
+          <text x="595" y="196" font-size="12" class="t2">mapa.get("Pera") → 5</text>
+        </g>
+        <text x="20" y="236" font-size="12" class="t2">A verde, a implementação que se usa quase sempre. Um array (String[]) é como uma List de tamanho fixo.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Resumo</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Variáveis e tipos</h3>
+<pre><code>int edad = 30;
+double precio = 9.99;
+boolean activo = true;
+char letra = 'A';
+String nombre = "Ana";
+long grande = 10_000_000_000L;
+var ciudad = "Madrid";      // o tipo deduz-se (String)</code></pre>
+        <ul><li>Tipos com minúscula (<code>int</code>, <code>double</code>…) são primitivos; <code>String</code> é um objeto.</li><li>Cada primitivo tem a sua classe: <code>Integer</code>, <code>Double</code>, <code>Boolean</code>…</li></ul></div>
+
+      <div class="caja"><h3>Operadores</h3>
+<pre><code>int suma = 5 + 3;       // 8
+int resto = 7 % 2;      // 1
+int div = 7 / 2;        // 3 (inteiro)
+double real = 7 / 2.0;  // 3.5
+x++;  x += 5;
+a == b   a != b   a &gt; b   a &lt;= b
+&amp;&amp; (e)   || (ou)   ! (não)
+String r = edad &gt;= 18 ? "adulto" : "menor";</code></pre></div>
+
+      <div class="caja"><h3>Textos (String)</h3>
+<pre><code>String s = "Olá mundo";
+s.length();             // 10
+s.toUpperCase();        // "OLÁ MUNDO"
+s.contains("mundo");    // true
+s.substring(0, 3);      // "Olá"
+s.split(" ");           // ["Olá", "mundo"]
+s.equals("Olá mundo");  // true  (nunca ==)
+"Olá " + nombre;
+String.format("%s tem %d anos", nombre, edad);</code></pre></div>
+
+      <div class="caja"><h3>Arrays</h3>
+<pre><code>String[] frutas = {"Maçã", "Banana", "Laranja"};
+frutas[0];              // "Maçã"
+frutas.length;          // 3 (sem parênteses)
+frutas[1] = "Pera";
+int[] numeros = new int[5];   // 5 zeros
+Arrays.sort(frutas);
+Arrays.toString(frutas);      // "[Maçã, Laranja, Pera]"</code></pre>
+        <ul><li>Tamanho <b>fixo</b>: se precisar de adicionar ou tirar, use uma <code>List</code>.</li></ul></div>
+
+      <div class="caja"><h3>List</h3>
+<pre><code>List&lt;String&gt; frutas = new ArrayList&lt;&gt;();
+frutas.add("Maçã");
+frutas.add("Banana");
+frutas.get(0);           // "Maçã"
+frutas.size();           // 2
+frutas.contains("Banana"); // true
+frutas.remove("Banana");
+List&lt;String&gt; fija = List.of("A", "B");  // não se pode modificar</code></pre></div>
+
+      <div class="caja"><h3>Set e Map</h3>
+<pre><code>Set&lt;String&gt; colores = new HashSet&lt;&gt;();
+colores.add("vermelho");
+colores.add("vermelho");  // não se repete
+colores.size();           // 1
+
+Map&lt;String, Integer&gt; edades = new HashMap&lt;&gt;();
+edades.put("Ana", 30);
+edades.get("Ana");                 // 30
+edades.getOrDefault("Luis", 0);    // 0
+edades.containsKey("Ana");         // true
+for (var e : edades.entrySet()) {
+  System.out.println(e.getKey() + ": " + e.getValue());
+}</code></pre></div>
+
+      <div class="caja"><h3>Condições</h3>
+<pre><code>if (edad &gt;= 18) {
+  System.out.println("Adulto");
+} else if (edad &gt;= 13) {
+  System.out.println("Adolescente");
+} else {
+  System.out.println("Criança");
+}
+
+String tipo = switch (dia) {
+  case "sábado", "domingo" -&gt; "fim de semana";
+  default -&gt; "dia útil";
+};</code></pre></div>
+
+      <div class="caja"><h3>Ciclos</h3>
+<pre><code>for (int i = 0; i &lt; 5; i++) {
+  System.out.println(i);   // 0 1 2 3 4
+}
+for (String fruta : frutas) {   // percorrer uma lista ou array
+  System.out.println(fruta);
+}
+while (contador &lt; 10) {
+  contador++;
+}
+break;      // sair do ciclo
+continue;   // passar à volta seguinte</code></pre></div>
+
+      <div class="caja"><h3>Métodos</h3>
+<pre><code>static int sumar(int a, int b) {
+  return a + b;
+}
+static void saludar(String nombre) {   // void = não devolve nada
+  System.out.println("Olá " + nombre);
+}
+
+int total = sumar(2, 3);   // 5
+saludar("Ana");</code></pre></div>
+
+      <div class="caja"><h3>Classes e objetos</h3>
+<pre><code>public class Persona {
+  private String nombre;
+  private int edad;
+
+  public Persona(String nombre, int edad) {   // construtor
+    this.nombre = nombre;
+    this.edad = edad;
+  }
+  public String getNombre() { return nombre; }
+  public boolean esMayorDeEdad() { return edad &gt;= 18; }
+}
+
+Persona ana = new Persona("Ana", 30);
+ana.getNombre();        // "Ana"</code></pre>
+        <ul><li>Para classes que só guardam dados: <a href="../java-records/index.html">records</a> (<code>record Persona(String nombre, int edad) {}</code>).</li></ul></div>
+
+      <div class="caja"><h3>Herança e interfaces</h3>
+<pre><code>public interface Animal {
+  String sonido();
+}
+public class Perro implements Animal {
+  public String sonido() { return "Au"; }
+}
+public class Gato implements Animal {
+  public String sonido() { return "Miau"; }
+}
+
+Animal a = new Perro();
+a.sonido();             // "Au"
+
+public class Coche extends Vehiculo { … }   // herança de classe</code></pre>
+        <ul><li>Uma classe herda de <b>uma</b> só classe (<code>extends</code>) mas pode implementar <b>várias</b> interfaces.</li></ul></div>
+
+      <div class="caja"><h3>Modificadores</h3>
+<pre><code>public       // visível de qualquer lugar
+private      // só dentro da classe
+protected    // a classe, as suas filhas e o pacote
+static       // pertence à classe, não ao objeto
+final        // não se pode mudar
+
+public static final int MAXIMO = 100;   // constante</code></pre></div>
+
+      <div class="caja"><h3>Enums</h3>
+<pre><code>enum Color { ROJO, VERDE, AZUL }
+
+Color c = Color.ROJO;
+c.name();               // "ROJO"
+Color.valueOf("AZUL");  // Color.AZUL
+for (Color x : Color.values()) { … }</code></pre></div>
+
+      <div class="caja"><h3>Erros (exceções)</h3>
+<pre><code>try {
+  int n = Integer.parseInt("abc");
+} catch (NumberFormatException e) {
+  System.out.println("Não é um número");
+} finally {
+  System.out.println("Isto executa-se sempre");
+}
+
+throw new IllegalArgumentException("A idade não pode ser negativa");</code></pre>
+        <ul><li>Nunca deixe um <code>catch</code> vazio.</li><li>Erros típicos: <code>NullPointerException</code> (usar algo que é <code>null</code>) e <code>ArrayIndexOutOfBoundsException</code> (posição que não existe).</li></ul></div>
+
+      <div class="caja"><h3>null e Optional</h3>
+<pre><code>String texto = null;
+if (texto != null) { texto.length(); }
+
+Optional&lt;String&gt; quizas = Optional.ofNullable(texto);
+quizas.orElse("vazio");   // "vazio"</code></pre>
+        <ul><li>Mais em <a href="../java-optional/index.html">Optional</a>.</li></ul></div>
+
+      <div class="caja"><h3>Datas</h3>
+<pre><code>LocalDate hoy = LocalDate.now();
+LocalDate manana = hoy.plusDays(1);
+LocalDate fecha = LocalDate.of(2026, 1, 31);
+LocalDateTime ahora = LocalDateTime.now();
+hoy.isBefore(manana);   // true
+DateTimeFormatter.ofPattern("dd/MM/yyyy").format(hoy);</code></pre>
+        <ul><li>Use <code>java.time</code> (<code>LocalDate</code>, <code>LocalDateTime</code>); esqueça <code>Date</code>.</li></ul></div>
+
+      <div class="caja"><h3>Percorrer e filtrar listas (streams)</h3>
+<pre><code>List&lt;Integer&gt; numeros = List.of(1, 2, 3, 4, 5);
+
+List&lt;Integer&gt; pares = numeros.stream()
+    .filter(n -&gt; n % 2 == 0)   // [2, 4]
+    .toList();
+
+List&lt;Integer&gt; dobles = numeros.stream()
+    .map(n -&gt; n * 2)           // [2, 4, 6, 8, 10]
+    .toList();</code></pre>
+        <ul><li>Mais em <a href="../java-streams/index.html">Streams e lambdas</a>.</li></ul></div>
+
+      <div class="caja"><h3>Ler e escrever ficheiros</h3>
+<pre><code>Path ruta = Path.of("notas.txt");
+String contenido = Files.readString(ruta);
+List&lt;String&gt; lineas = Files.readAllLines(ruta);
+Files.writeString(ruta, "Olá");
+Files.exists(ruta);     // true</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://dev.java/learn/">dev.java · Learn Java</a><span>Tutoriais oficiais da linguagem, passo a passo</span></li>
+      <li><a href="https://dev.java/learn/api/collections-framework/">dev.java · The Collections Framework</a><span>Listas, conjuntos e mapas: quando usar cada um</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/index.html">Javadoc · Java SE 21 API</a><span>Referência completa de todas as classes padrão</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

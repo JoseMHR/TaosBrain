@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagrammes avec Mermaid · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mermaid">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Diagrammes avec <span class="degradado">Mermaid</span></h1>
+    <p class="lead">Des diagrammes de flux, de séquence, de classes ou d'états écrits en texte, dessinés automatiquement et versionnés avec le code.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p><b>Mermaid</b> est un langage textuel pour décrire des diagrammes et une bibliothèque JavaScript qui les dessine. Vous écrivez <code>App-&gt;&gt;API: GET /personas</code> et une flèche apparaît.</p>
+      <p>Comme c'est du texte, il vit dans le dépôt à côté du code, se relit dans les PR et se modifie en quelques secondes (<i>docs as code</i>). <b>GitHub</b> le dessine directement dans les fichiers <a href="../markdown/index.html">Markdown</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 320" role="img" aria-label="À gauche, le texte Mermaid d'un diagramme de séquence ; à droite, le diagramme dessiné : l'App demande GET /personas/7 à l'API, l'API interroge la BD avec SELECT, la BD renvoie la ligne et l'API répond 200 avec Ana">
+        <rect x="10" y="10" width="270" height="300" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+        <text x="24" y="34" font-size="12" class="t2">Ce que vous écrivez</text>
+        <g font-family="var(--mono)" font-size="12">
+          <text x="24" y="64">sequenceDiagram</text>
+          <text x="36" y="90">App-&gt;&gt;API: GET /personas/7</text>
+          <text x="36" y="114">API-&gt;&gt;BD: SELECT ...</text>
+          <text x="36" y="138">BD--&gt;&gt;API: ligne</text>
+          <text x="36" y="162">API--&gt;&gt;App: 200 {Ana}</text>
+        </g>
+        <text x="24" y="200" font-size="12" class="t2">-&gt;&gt;  trait continu (requête)</text>
+        <text x="24" y="222" font-size="12" class="t2">--&gt;&gt; trait pointillé (réponse)</text>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="var(--acento)">
+          <line x1="286" y1="160" x2="306" y2="160"/><path d="M314 160 l-9 -6 v12 z"/>
+        </g>
+
+        <g font-size="13" text-anchor="middle">
+          <rect x="330" y="20" width="90" height="34" rx="7" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/><text x="375" y="42" font-weight="700">App</text>
+          <rect x="475" y="20" width="90" height="34" rx="7" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/><text x="520" y="42" font-weight="700">API</text>
+          <rect x="620" y="20" width="90" height="34" rx="7" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/><text x="665" y="42" font-weight="700">BD</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2" stroke-dasharray="4 4">
+          <line x1="375" y1="54" x2="375" y2="300"/><line x1="520" y1="54" x2="520" y2="300"/><line x1="665" y1="54" x2="665" y2="300"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <line x1="375" y1="100" x2="512" y2="100" stroke="var(--acento)" stroke-width="2"/><path d="M518 100 l-9 -5 v10 z" fill="var(--acento)"/>
+          <text x="447" y="92">GET /personas/7</text>
+          <line x1="520" y1="150" x2="657" y2="150" stroke="var(--acento)" stroke-width="2"/><path d="M663 150 l-9 -5 v10 z" fill="var(--acento)"/>
+          <text x="592" y="142">SELECT …</text>
+          <line x1="665" y1="200" x2="528" y2="200" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/><path d="M522 200 l9 -5 v10 z" fill="var(--ok)"/>
+          <text x="592" y="192">ligne</text>
+          <line x1="520" y1="250" x2="383" y2="250" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/><path d="M377 250 l9 -5 v10 z" fill="var(--ok)"/>
+          <text x="447" y="242">200 {Ana}</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <p>En Markdown, un bloc de code avec le langage <code>mermaid</code>. Chaque type commence par son mot-clé :</p>
+    <div class="tabs">
+      <div class="tab" data-titulo="Séquence">
+<pre data-archivo="README.md"><code>```mermaid
+sequenceDiagram
+  actor Ana
+  participant App
+  participant API
+  participant BD as Base de données
+  Ana-&gt;&gt;App: Clique sur "Voir le profil"
+  App-&gt;&gt;API: GET /personas/7
+  API-&gt;&gt;BD: SELECT nombre, edad FROM persona WHERE id = 7
+  BD--&gt;&gt;API: {nombre: Ana, edad: 30}
+  alt existe
+    API--&gt;&gt;App: 200 OK
+  else n'existe pas
+    API--&gt;&gt;App: 404 Not Found
+  end
+  App--&gt;&gt;Ana: Affiche le profil
+```</code></pre>
+        <ul><li><code>-&gt;&gt;</code> requête (trait continu), <code>--&gt;&gt;</code> réponse (pointillé). <code>alt / else / end</code> pour les chemins alternatifs ; <code>loop</code> pour les répétitions.</li></ul>
+      </div>
+      <div class="tab" data-titulo="Flux">
+<pre><code>```mermaid
+flowchart TD
+  A[Recevoir la requête] --&gt; B{Token valide ?}
+  B -- Oui --&gt; C[Chercher la personne]
+  B -- Non --&gt; D[401 Unauthorized]
+  C --&gt; E([Fin])
+```</code></pre>
+        <ul><li>Direction : <code>TD</code> (haut-bas) ou <code>LR</code> (gauche-droite).</li><li>Formes : <code>[boîte]</code>, <code>{décision}</code>, <code>([arrondie])</code>, <code>[(base de données)]</code>.</li></ul>
+      </div>
+      <div class="tab" data-titulo="Classes">
+<pre><code>```mermaid
+classDiagram
+  class Animal {
+    +String nombre
+    +sonido() String
+  }
+  Animal &lt;|-- Perro
+  Animal &lt;|-- Gato
+  Persona "1" --&gt; "*" Animal : possède
+```</code></pre>
+        <ul><li><code>&lt;|--</code> héritage, <code>--&gt;</code> association, <code>*--</code> composition. <code>+</code> public, <code>-</code> privé.</li></ul>
+      </div>
+      <div class="tab" data-titulo="États">
+<pre><code>```mermaid
+stateDiagram-v2
+  [*] --&gt; PorHacer
+  PorHacer --&gt; EnCurso : commencer
+  EnCurso --&gt; EnRevision : ouvrir une PR
+  EnRevision --&gt; EnCurso : modifications demandées
+  EnRevision --&gt; Hecho : approuver
+  Hecho --&gt; [*]
+```</code></pre>
+        <ul><li><code>[*]</code> représente le début ou la fin. Idéal pour les cycles de vie (une tâche, le prêt d'un livre…).</li></ul>
+      </div>
+      <div class="tab" data-titulo="Gantt">
+<pre><code>```mermaid
+gantt
+  title Plan du sprint
+  dateFormat YYYY-MM-DD
+  section Développement
+    Endpoint personas :a1, 2026-12-01, 3d
+    Tests             :after a1, 2d
+  section Livraison
+    Revue et déploiement :2026-12-07, 1d
+```</code></pre>
+        <ul><li>Pour des plannings simples. Pour quelque chose de sérieux, préférez l'outil de planification de l'équipe.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="donde" class="ficha-bloque">
+    <h2>Où l'afficher</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Outil</th><th>Le dessine ?</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>GitHub / GitLab</td><td class="si">Oui</td><td>Bloc <code>```mermaid</code> dans les fichiers <code>.md</code>, issues, PR et wikis</td></tr>
+          <tr><td>IntelliJ IDEA</td><td class="si">Oui</td><td>Aperçu Markdown ; activer Mermaid dans <i>Settings → Languages &amp; Frameworks → Markdown</i> (voir <a href="../intellij/index.html">IntelliJ</a>)</td></tr>
+          <tr><td>VS Code</td><td class="parcial">Avec extension</td><td>Installer une extension de support Mermaid pour l'aperçu Markdown (voir <a href="../vscode/index.html">VS Code</a>)</td></tr>
+          <tr><td>Confluence</td><td class="parcial">Avec app</td><td>Via une app de l'Atlassian Marketplace ; à défaut, exportez en SVG/PNG et joignez le fichier (voir <a href="../confluence/index.html">Confluence</a>)</td></tr>
+          <tr><td>Navigateur</td><td class="si">Oui</td><td><a href="https://mermaid.live/">mermaid.live</a> : éditeur en ligne avec aperçu et export en SVG/PNG</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Caractères spéciaux dans les libellés</b> (parenthèses, accolades, <code>:</code>) qui cassent le diagramme : mettez le texte entre guillemets, <code>A["Alta (v2)"]</code>.</li>
+      <li><b>Diagrammes géants</b> : au-delà de 10-12 boîtes, c'est illisible. Découpez en plusieurs.</li>
+      <li><b>Oublier le langage</b> du bloc : <code>```</code> sans <code>mermaid</code> s'affiche comme du code, pas comme un dessin.</li>
+      <li><b>Coller une image exportée</b> au lieu du texte : on ne peut plus la modifier. Conservez toujours la source.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://mermaid.js.org/intro/">Mermaid · Documentation</a><span>Syntaxe de chaque type de diagramme, avec exemples</span></li>
+      <li><a href="https://mermaid.live/">Mermaid Live Editor</a><span>Tester et exporter des diagrammes dans le navigateur</span></li>
+      <li><a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams">GitHub Docs · Créer des diagrammes</a><span>Comment utiliser Mermaid sur GitHub</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

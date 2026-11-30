@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings y búsqueda semántica · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="embeddings">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Embeddings y búsqueda <span class="degradado">semántica</span></h1>
+    <p class="lead">Convertir texto en vectores para buscar por significado y no por palabras exactas.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>embedding</b> es un <b>vector de números</b> (cientos o miles de dimensiones) que un modelo genera a partir de un texto. Textos con <b>significado parecido</b> quedan <b>cerca</b> en ese espacio, aunque no compartan palabras: «devolver mi compra» y «política de devoluciones».</p>
+      <p>La cercanía se mide con la <b>similitud coseno</b> (1 = misma dirección, 0 = nada que ver). Un <b>vector store</b> guarda los vectores con su texto y encuentra rápido los más parecidos a una consulta. Es la base de la búsqueda semántica y del <a href="../rag/">RAG</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 340" role="img" aria-label="Plano 2D con frases agrupadas por significado: devoluciones, envíos y cuenta. Una consulta sobre un producto roto cae cerca del grupo de devoluciones">
+        <line x1="30" y1="320" x2="740" y2="320" stroke="var(--borde)"/>
+        <line x1="30" y1="320" x2="30" y2="15" stroke="var(--borde)"/>
+        <!-- Grupo devoluciones -->
+        <ellipse cx="195" cy="108" rx="160" ry="58" fill="var(--acento)" fill-opacity=".08" stroke="var(--acento)" stroke-dasharray="5 4"/>
+        <text x="60" y="44" font-size="13" font-weight="700" fill="var(--acento)">Devoluciones</text>
+        <circle cx="140" cy="80" r="6" fill="var(--acento)"/><text x="152" y="84" font-size="12">¿Cómo devuelvo un pedido?</text>
+        <circle cx="160" cy="110" r="6" fill="var(--acento)"/><text x="172" y="114" font-size="12">Quiero devolver mi compra</text>
+        <circle cx="140" cy="138" r="6" fill="var(--acento)"/><text x="152" y="142" font-size="12">Política de devoluciones</text>
+        <!-- Grupo envíos -->
+        <ellipse cx="580" cy="100" rx="150" ry="55" fill="var(--acento-2)" fill-opacity=".08" stroke="var(--acento-2)" stroke-dasharray="5 4"/>
+        <text x="470" y="38" font-size="13" font-weight="700" fill="var(--acento-2)">Envíos</text>
+        <circle cx="490" cy="72" r="6" fill="var(--acento-2)"/><text x="502" y="76" font-size="12">¿Cuánto tarda el envío?</text>
+        <circle cx="510" cy="102" r="6" fill="var(--acento-2)"/><text x="522" y="106" font-size="12">Plazo de entrega</text>
+        <circle cx="490" cy="130" r="6" fill="var(--acento-2)"/><text x="502" y="134" font-size="12">Mi paquete no llega</text>
+        <!-- Grupo cuenta -->
+        <ellipse cx="580" cy="258" rx="150" ry="50" fill="var(--ok)" fill-opacity=".08" stroke="var(--ok)" stroke-dasharray="5 4"/>
+        <text x="470" y="200" font-size="13" font-weight="700" fill="var(--ok)">Cuenta</text>
+        <circle cx="490" cy="232" r="6" fill="var(--ok)"/><text x="502" y="236" font-size="12">Cambiar mi contraseña</text>
+        <circle cx="510" cy="260" r="6" fill="var(--ok)"/><text x="522" y="264" font-size="12">No puedo iniciar sesión</text>
+        <circle cx="490" cy="288" r="6" fill="var(--ok)"/><text x="502" y="292" font-size="12">Olvidé mi clave</text>
+        <!-- Consulta -->
+        <line x1="110" y1="230" x2="138" y2="146" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="70" y="190" font-size="12" font-weight="700" fill="var(--aviso)">0,89</text>
+        <line x1="116" y1="234" x2="482" y2="284" stroke="var(--peligro)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="300" y="275" font-size="12" font-weight="700" fill="var(--peligro)">0,14</text>
+        <polygon points="110,218 114,228 125,228 116,234 119,245 110,238 101,245 104,234 95,228 106,228" fill="var(--aviso)"/>
+        <text x="132" y="226" font-size="12" font-weight="700">Consulta: «me llegó roto, ¿lo puedo devolver?»</text>
+        <text x="740" y="336" text-anchor="end" font-size="11" class="t2">Los vectores reales tienen cientos o miles de dimensiones; aquí, 2 para verlo</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="busqueda.py"><code>import numpy as np
+
+def coseno(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+# embed() = llamada al modelo de embeddings de tu proveedor (mismo modelo SIEMPRE)
+docs = ["Política de devoluciones: 30 días", "Plazos de envío", "Cambiar la contraseña"]
+indice = [(d, embed(d)) for d in docs]            # se calcula una vez y se guarda
+
+q = embed("¿Puedo devolver un producto roto?")
+top = sorted(indice, key=lambda dv: coseno(q, dv[1]), reverse=True)[:2]
+print([d for d, _ in top])   # ['Política de devoluciones: 30 días', ...]</code></pre>
+    <div class="nota consejo">Con pocos miles de textos basta un array en memoria. Con más, usa un <b>vector store</b> (una extensión de tu base de datos, como pgvector en PostgreSQL, o un motor dedicado): guarda <code>vector + texto + metadatos</code> y busca vecinos aproximados con índices tipo HNSW.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Mezclar modelos</b>: consulta y documentos deben vectorizarse con el mismo modelo. Si cambias de modelo, reindexa todo.</li>
+      <li><b>Esperar coincidencias exactas</b>: la búsqueda semántica falla con códigos, referencias o nombres propios. Combínala con búsqueda por palabras clave (búsqueda <b>híbrida</b>, BM25).</li>
+      <li><b>Un vector por documento enorme</b>: el significado se diluye. Trocea en fragmentos de un tema cada uno.</li>
+      <li><b>Copiar un umbral de similitud</b>: los valores dependen del modelo. Calíbralo con ejemplos de tus datos.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://developers.google.com/machine-learning/crash-course/embeddings">Google · ML Crash Course: Embeddings</a><span>Qué es un embedding y por qué agrupa por significado, con ejemplos visuales</span></li>
+      <li><a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a><span>Cómo obtener embeddings por API, similitud coseno y casos de uso</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/embeddings">Google AI · Gemini embeddings</a><span>Tipos de tarea (búsqueda, clasificación) y tamaño del vector</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

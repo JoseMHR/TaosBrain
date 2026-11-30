@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amazon CloudWatch · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="aws-cloudwatch">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Amazon <span class="degradado">CloudWatch</span></h1>
+    <p class="lead">Wo du die Logs, Metriken und Alarme von allem findest, was in AWS läuft.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>CloudWatch</b> ist der Observability-Service von AWS. Er sammelt <b>Logs</b> (organisiert in <b>Log Groups</b>, eine pro App, und <b>Log Streams</b>, einer pro Instanz oder Container), <b>Metriken</b> (Zahlen über die Zeit: CPU, Fehler, Latenz) und löst <b>Alarme</b> aus, wenn eine Metrik einen Schwellenwert überschreitet.</p>
+      <p>Mit <b>Logs Insights</b> fragst du die Logs in einer einfachen Sprache ab, und mit <b>Dashboards</b> fasst du Grafiken in einem Panel zusammen. Lambda, ECS oder RDS senden Daten fast ohne Konfiguration.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 270" role="img" aria-label="Die Anwendung sendet Logs an eine Log Group mit mehreren Log Streams und Metriken an CloudWatch; Logs Insights fragt die Logs ab, ein Alarm überwacht die Metrik und benachrichtigt über SNS, und ein Dashboard zeigt die Grafiken">
+        <defs>
+          <marker id="cw-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="105" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="75" y="131">App „tareas“</text>
+          <text x="75" y="150" font-size="11" class="t2">ECS · 2 Container</text>
+
+          <rect x="200" y="20" width="250" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="325" y="42" font-weight="bold">Log group /ecs/tareas</text>
+          <rect x="215" y="55" width="220" height="30" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="325" y="75" font-size="12">stream: Container-1</text>
+          <rect x="215" y="95" width="220" height="30" rx="6" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="325" y="115" font-size="12">stream: Container-2</text>
+
+          <rect x="200" y="170" width="250" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="325" y="195" font-weight="bold">Metriken</text>
+          <text x="325" y="217" font-size="12" class="t2">CPUUtilization · Fehler · Latenz</text>
+
+          <rect x="510" y="30" width="270" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="52">Logs Insights</text>
+          <text x="645" y="69" font-size="11" class="t2">Abfragen über die Logs</text>
+
+          <rect x="510" y="110" width="270" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="132">Dashboard</text>
+          <text x="645" y="149" font-size="11" class="t2">Grafiken in einem Panel</text>
+
+          <rect x="510" y="190" width="130" height="50" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="575" y="212">Alarm</text>
+          <text x="575" y="229" font-size="11" class="t2">CPU &gt; 80 % 5 min</text>
+          <rect x="660" y="190" width="120" height="50" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="720" y="212">SNS</text>
+          <text x="720" y="229" font-size="11" class="t2">E-Mail / Chat</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#cw-fl)">
+          <path d="M140,125 L198,85"/>
+          <path d="M140,145 L198,200"/>
+          <path d="M450,70 L508,58"/>
+          <path d="M450,200 L508,140"/>
+          <path d="M450,215 L508,215"/>
+          <path d="M640,215 L658,215"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Logs Insights">
+        <pre data-archivo="Letzte Fehler"><code>fields @timestamp, @message
+| filter @message like /ERROR/
+| sort @timestamp desc
+| limit 20</code></pre>
+        <pre data-archivo="Fehler pro 5 Minuten"><code>filter @message like /ERROR/
+| stats count(*) as errores by bin(5m)</code></pre>
+        <p class="tenue">Wähle oben die Log Group und den Zeitraum aus, bevor du die Abfrage ausführst. Sind deine Logs JSON, kannst du nach Feld filtern: <code>filter nivel = "ERROR"</code>.</p>
+      </div>
+      <div class="tab" data-titulo="CLI">
+        <pre><code>aws logs describe-log-groups --log-group-name-prefix /ecs/
+aws logs tail /ecs/tareas --follow --since 10m      # wie tail -f
+aws logs tail /ecs/tareas --filter-pattern ERROR
+
+aws cloudwatch put-metric-alarm --alarm-name tareas-cpu-alta \
+  --namespace AWS/ECS --metric-name CPUUtilization \
+  --dimensions Name=ServiceName,Value=tareas Name=ClusterName,Value=principal \
+  --statistic Average --period 300 --evaluation-periods 1 \
+  --threshold 80 --comparison-operator GreaterThanThreshold \
+  --alarm-actions &lt;arn-del-topic-sns&gt;</code></pre>
+      </div>
+    </div>
+    <ul>
+      <li><b>Aufbewahrung</b>: Standardmäßig werden Logs für immer gespeichert (und bezahlt). Lege in jeder Log Group Aufbewahrungstage fest.</li>
+      <li><b>Eigene Metriken</b>: Deine App kann eigene veröffentlichen (z. B. „erstellte Aufgaben“) mit Micrometer oder der CloudWatch-API.</li>
+      <li>Allgemeine Konzepte zu Logs, Metriken und Traces unter <a href="../observabilidad/index.html">Observability</a>.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>In der falschen Log Group oder Region suchen</b>: Jeder Service schreibt in seine eigene (<code>/aws/lambda/&lt;nombre&gt;</code>, <code>/ecs/…</code>).</li>
+      <li><b>Logs als Freitext</b>: Sie lassen sich schlecht filtern. Besser JSON mit festen Feldern (Level, Message, Trace-ID).</li>
+      <li><b>Alarme, die bei allem auslösen</b>: Wenn niemand darauf reagiert, werden sie ignoriert. Alarmiere nur, was eine Aktion erfordert.</li>
+      <li><b>Logs-Insights-Abfragen über ganze Wochen</b>: Es wird pro gescanntem GB abgerechnet; grenze den Zeitraum ein.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html">Was ist Amazon CloudWatch?</a><span>Metriken, Alarme und Dashboards</span></li>
+      <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html">CloudWatch Logs Insights</a><span>Logs mit Abfragen analysieren</span></li>
+      <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html">Abfragesyntax</a><span>fields, filter, stats, sort, limit…</span></li>
+      <li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">Alarme verwenden</a><span>Schwellen, Zustände und Aktionen</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User stories and acceptance criteria · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .historia { border: 2px solid var(--acento); border-radius: 12px; padding: 1rem 1.2rem; background: var(--panel); }
+    .historia .linea { display: grid; grid-template-columns: 1fr 210px; gap: 1rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px dashed var(--borde); }
+    .historia .linea:last-of-type { border-bottom: 0; }
+    .historia .anota { font-size: .82rem; color: var(--texto-2); border-left: 3px solid var(--acento-2); padding-left: .5rem; }
+    @media (max-width: 640px) { .historia .linea { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="historias-usuario">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>User stories and <span class="degradado">acceptance criteria</span></h1>
+    <p class="lead">A need told from the user's point of view, with the conditions that say when it is done.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>user story</b> describes <b>who</b> wants <b>what</b> and <b>why</b>, in one sentence: <i>As a… I want… so that…</i>. It is not a specification: it is a <b>promise of a conversation</b> between the business and the team.</p>
+      <p><b>Acceptance criteria</b> turn that conversation into verifiable examples, often written in <b>Gherkin</b> (<i>Given / When / Then</i>), which can later become automated tests. A good story meets <b>INVEST</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="historia">
+        <span class="etq tenue">Story · Online shop · 3 points</span>
+        <div class="linea"><div><b>As a</b> registered customer</div><div class="anota">Who: a specific type of user, not "the system"</div></div>
+        <div class="linea"><div><b>I want</b> to save products to a wish list</div><div class="anota">What: the need, not the technical solution</div></div>
+        <div class="linea"><div><b>So that</b> I can buy them later without searching for them again</div><div class="anota">Why: the value; it helps to prioritize and cut scope</div></div>
+        <pre data-archivo="lista-deseos.feature"><code># language: en
+Feature: Wish list
+
+  Scenario: Save a product
+    Given I am logged in
+    And I am viewing the product page for "Blue mug"
+    When I click "Add to wish list"
+    Then "Blue mug" appears in my wish list
+
+  Scenario: Anonymous user
+    Given I am not logged in
+    When I click "Add to wish list"
+    Then I am asked to log in</code></pre>
+        <div class="anota">Acceptance criteria: one scenario per rule, with concrete data. Include the negative case.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>INVEST</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><b>I</b>ndependent</td><td>Can be done without waiting for another story</td></tr>
+          <tr><td><b>N</b>egotiable</td><td>The details are agreed by talking; they are not fixed</td></tr>
+          <tr><td><b>V</b>aluable</td><td>Delivers something visible to the user or the business</td></tr>
+          <tr><td><b>E</b>stimable</td><td>The team understands it well enough to estimate it</td></tr>
+          <tr><td><b>S</b>mall</td><td>Fits comfortably in a Sprint (ideally a few days)</td></tr>
+          <tr><td><b>T</b>estable</td><td>Has verifiable acceptance criteria</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Definition of Ready</h3><p>An (optional) team agreement on when a story <b>can be started</b>: understood, with criteria, estimated, unblocked. It applies to <b>one story</b>.</p></div>
+      <div class="caja"><h3>Definition of Done</h3><p>A quality checklist shared by <b>all</b> work: code reviewed, tests passing, deployed to pre-production, documented. Acceptance criteria belong to <b>each</b> story.</p></div>
+    </div>
+    <p><b>Split large stories</b> into vertical slices (each one delivers end-to-end value):</p>
+    <ul>
+      <li>By <b>workflow steps</b>: search → book → pay.</li>
+      <li>By <b>business rules</b>: first the simple case, then discounts, then cancellations.</li>
+      <li>By <b>data variants</b>: one payment method, then the rest.</li>
+      <li>By <b>happy path / errors</b>: first the path that works, then the error messages.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>"As a developer I want a new table"</b>: that is a technical task, not a story; the user and the value are missing.</li>
+      <li><b>Splitting by layers</b> (backend / frontend): neither half delivers value on its own.</li>
+      <li><b>Vague criteria</b> ("it must be fast"): use numbers and concrete examples.</li>
+      <li><b>Gherkin with UI details</b> ("I click the #btn-3 button"): describe the behaviour, not the screen.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.agilealliance.org/glossary/user-stories/">Agile Alliance · User Stories</a><span>Format, the 3 Cs (card, conversation, confirmation) and origin</span></li>
+      <li><a href="https://www.agilealliance.org/glossary/invest/">Agile Alliance · INVEST</a><span>The six criteria of a good story</span></li>
+      <li><a href="https://cucumber.io/docs/gherkin/reference/">Cucumber · Gherkin Reference</a><span>Full syntax, keywords and other languages</span></li>
+      <li><a href="https://www.agilealliance.org/glossary/definition-of-ready/">Agile Alliance · Definition of Ready</a><span>What it is and its risks</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

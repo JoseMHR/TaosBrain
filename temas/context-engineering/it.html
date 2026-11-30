@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="context-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Context <span class="degradado">engineering</span></h1>
+    <p class="lead">Scegliere quali informazioni vede l'agente a ogni passo: meno ma meglio, non di più.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>È decidere <b>quali token vede il modello a ogni passo</b>: istruzioni di sistema, regole, definizioni degli strumenti, cronologia, file e risultati. Il contesto è una <b>risorsa finita</b>: più si riempie, peggio trova e ragiona su ciò che contiene (<b>context rot</b>).</p>
+      <p>L'obiettivo è l'<b>insieme più piccolo di informazioni utili</b>: caricare le cose <b>appena in tempo</b>, <b>compattare</b> ciò che è vecchio e lasciare fuori ciò che non serve. È l'evoluzione del <a href="../prompt-engineering/">prompt engineering</a> per agenti che lavorano in ciclo.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Due barre della finestra di contesto: una sessione lunga e trascurata quasi piena di cronologia e risultati, e lo stesso agente con contesto curato, con riepilogo compattato, file caricati appena in tempo e molto spazio libero">
+        <!-- Barra 1 -->
+        <text x="20" y="28" font-size="14" font-weight="700">Sessione lunga e trascurata · ~95 % pieno</text>
+        <rect x="20" y="40" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="40" width="60" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="130" y="40" width="110" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="240" y="40" width="260" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="500" y="40" width="205" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="40" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="67" text-anchor="middle" font-size="11">Sistema</text>
+        <text x="100" y="67" text-anchor="middle" font-size="11">Regole</text>
+        <text x="185" y="67" text-anchor="middle" font-size="11">Strumenti</text>
+        <text x="370" y="67" text-anchor="middle" font-size="12">Cronologia completa (40 turni)</text>
+        <text x="602" y="67" text-anchor="middle" font-size="12">File e log interi</text>
+        <text x="722" y="67" text-anchor="middle" font-size="10" class="t2">libero</text>
+        <text x="20" y="104" font-size="11" class="t2">Context rot: l'istruzione importante resta sepolta; più costi, più lentezza e risposte peggiori.</text>
+        <!-- Barra 2 -->
+        <text x="20" y="148" font-size="14" font-weight="700">Stesso agente con contesto curato · ~45 % pieno</text>
+        <rect x="20" y="160" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="160" width="45" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="115" y="160" width="70" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="185" y="160" width="75" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="260" y="160" width="85" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="160" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="187" text-anchor="middle" font-size="11">Sistema</text>
+        <text x="92" y="187" text-anchor="middle" font-size="11">Regole</text>
+        <text x="150" y="187" text-anchor="middle" font-size="11">Tools</text>
+        <text x="222" y="187" text-anchor="middle" font-size="11">Riepilogo</text>
+        <text x="302" y="187" text-anchor="middle" font-size="11">L'essenziale</text>
+        <text x="542" y="187" text-anchor="middle" font-size="13" class="t2">libero per ragionare e rispondere</text>
+        <text x="20" y="226" font-size="11" class="t2">Regole occasionali nelle skill · pochi strumenti · cronologia compattata · solo il file necessario</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Tecnica</th><th>Cosa fa</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td><b>Appena in tempo</b></td><td>Conserva riferimenti leggeri (percorsi, query, URL) e carica il contenuto con uno strumento solo quando serve</td><td>Sempre; invece di incollare tutto il repo o tutta la documentazione</td></tr>
+          <tr><td><b>Compattazione</b></td><td>Riassume la cronologia conservando decisioni, errori aperti e file toccati; scarta il resto</td><td>Sessioni lunghe, vicino al limite</td></tr>
+          <tr><td><b>Pulire i vecchi risultati</b></td><td>Cancella gli output degli strumenti già usati</td><td>Agenti con molte chiamate a strumenti</td></tr>
+          <tr><td><b>Note fuori dal contesto</b></td><td>L'agente scrive i suoi progressi in un file (lista di attività, note) e lo rilegge per continuare</td><td>Attività di ore o in più sessioni</td></tr>
+          <tr><td><b>Subagenti</b></td><td>Esplorano con un contesto pulito e restituiscono solo un breve riepilogo</td><td>Ricerche ampie o indagini in parallelo</td></tr>
+          <tr><td><b>Strumenti minimi</b></td><td>Pochi, senza sovrapposizioni e che restituiscano risultati brevi (filtrati, paginati)</td><td>Quando progetti l'agente</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Metterci tutto «per sicurezza»</b>: una finestra di contesto grande non è un invito a riempirla.</li>
+      <li><b>Regole giganti sempre caricate</b>: lascia nel file delle regole ciò che vale sempre e sposta l'occasionale in <a href="../skills-agents-md/">skill su richiesta</a>.</li>
+      <li><b>Strumenti che restituiscono migliaia di righe</b>: un log o un JSON enorme divora il contesto in un colpo. Filtra e pagina.</li>
+      <li><b>Compattare senza criterio</b>: un riepilogo che perde la decisione chiave o l'errore in sospeso costringe a rifare il lavoro.</li>
+      <li><b>Una conversazione eterna per tutto</b>: inizia una sessione nuova per ogni attività e passa solo un riepilogo.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a><span>L'articolo di riferimento: budget di attenzione, appena in tempo, compattazione, note e subagenti</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic · Context windows</a><span>Cosa occupa la finestra di contesto e come cresce turno dopo turno</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Anthropic · Compaction</a><span>Come riassumere la cronologia automaticamente dall'API</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic · Prompting best practices</a><span>Come scrivere il prompt di sistema e le istruzioni per gli agenti</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

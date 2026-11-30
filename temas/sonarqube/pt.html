@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonarQube e quality gates · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="sonarqube">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>SonarQube e <span class="degradado">quality gates</span></h1>
+    <p class="lead">Uma análise automática do código em cada PR e uma porta que diz "sim" ou "não" antes de fazer merge.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O <b>SonarQube</b> (ou a sua versão na nuvem, SonarQube Cloud) analisa o código e encontra <b>bugs</b>, <b>vulnerabilidades</b>, <b>code smells</b> (código que funciona mas custa a manter) e <b>código duplicado</b>; além disso lê a <b>cobertura</b> dos testes.</p>
+      <p>O <b>quality gate</b> é um conjunto de condições (p. ex. "cobertura do código novo ≥ 80 %") que a análise deve cumprir. Se falhar, a PR sai a vermelho e <b>não se deveria fazer merge</b>. Olha sobretudo para o <b>código novo</b>: não lhe pede para corrigir tudo o que é antigo, mas sim para não o piorar.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Fluxo: abre uma PR, o pipeline compila e executa os testes gerando o relatório de cobertura do JaCoCo, o scanner do Sonar envia a análise ao servidor, o servidor avalia o quality gate sobre o código novo e o resultado, verde ou vermelho, aparece na PR e decide se se pode fazer merge.">
+        <defs><marker id="sf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="40" width="120" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="70" y="70" font-weight="700">PR</text><text x="70" y="90" font-size="11" class="t2">código novo</text>
+          <line x1="130" y1="75" x2="163" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="165" y="40" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="240" y="66" font-weight="700">Pipeline</text><text x="240" y="85" font-size="11" class="t2">build + testes</text><text x="240" y="100" font-size="11" class="t2">+ relatório JaCoCo</text>
+          <line x1="315" y1="75" x2="348" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="350" y="40" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="425" y="66" font-weight="700">SonarQube</text><text x="425" y="85" font-size="11" class="t2">bugs · vulnerab. · smells</text><text x="425" y="100" font-size="11" class="t2">duplicados · cobertura</text>
+          <line x1="500" y1="75" x2="533" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="535" y="25" width="215" height="100" rx="10" fill="var(--panel)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="642" y="48" font-weight="700">Quality gate (código novo)</text>
+          <text x="642" y="70" font-size="11">cobertura de linhas ≥ 80 %</text>
+          <text x="642" y="86" font-size="11">cobertura de ramas ≥ 80 %</text>
+          <text x="642" y="102" font-size="11">0 issues novas · dupl. ≤ 3 %</text>
+          <rect x="560" y="150" width="80" height="34" rx="17" fill="var(--ok)" opacity=".3"/><text x="600" y="172" font-weight="700">Passed</text>
+          <rect x="650" y="150" width="80" height="34" rx="17" fill="var(--peligro)" opacity=".3"/><text x="690" y="172" font-weight="700">Failed</text>
+          <text x="600" y="205" font-size="11" class="t2">pode fazer merge</text>
+          <text x="690" y="205" font-size="11" class="t2">corrija e repita</text>
+        </g>
+        <text x="10" y="232" font-size="12" class="t2">O resultado volta à PR como comentário ou check (decoração da PR).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="metricas" class="ficha-bloque">
+    <h2>O que mede</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Tipo</th><th>O que é</th><th>Exemplo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Bug</b> (fiabilidade)</td><td>Código que provavelmente falha</td><td>Possível <code>NullPointerException</code>; <code>equals</code> sem <code>hashCode</code></td></tr>
+          <tr><td><b>Vulnerabilidade</b> (segurança)</td><td>Falha de segurança explorável</td><td>SQL concatenando texto do utilizador</td></tr>
+          <tr><td><b>Security hotspot</b></td><td>Código sensível que uma pessoa deve <b>rever</b> (pode estar bem)</td><td>Uso de um gerador aleatório, CORS aberto</td></tr>
+          <tr><td><b>Code smell</b> (manutenibilidade)</td><td>Funciona, mas é difícil de ler ou mudar</td><td>Método de 200 linhas, variável sem uso, complexidade alta</td></tr>
+          <tr><td><b>Duplicados</b></td><td>% de linhas repetidas em blocos</td><td>O mesmo <code>if</code> de validação copiado em 3 classes</td></tr>
+          <tr><td><b>Cobertura</b></td><td>% de linhas e ramas executadas pelos testes (calcula-a o <a href="../cobertura/index.html">JaCoCo</a>, o Sonar só a lê)</td><td>Um <code>else</code> que nenhum teste percorre</td></tr>
+          <tr><td><b>Dívida técnica</b></td><td>Tempo estimado para corrigir os code smells</td><td>"2 h de dívida"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A cada regra incumprida chama <b>issue</b>, com uma severidade. As regras vêm agrupadas num <b>quality profile</b> por linguagem (o de série chama-se <i>Sonar way</i>).</p>
+    <div class="nota hecho">O quality gate de série (<i>Sonar way</i>) baseia-se na abordagem <b>Clean as You Code</b>: sobre o código novo exige que não haja issues novas, que os hotspots estejam revistos, cobertura ≥ 80 % e duplicados ≤ 3 %. Muitas organizações definem o seu próprio gate, por exemplo com <b>cobertura de linhas ≥ 80 %</b> e <b>de ramas ≥ 80 %</b> em separado.</div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <p>A configuração da análise vai em <code>sonar-project.properties</code> (ou como propriedades de Maven/Gradle). O mais útil: o que se analisa e o que se <b>exclui</b>.</p>
+<pre data-archivo="sonar-project.properties"><code>sonar.projectKey=com.ejemplo:biblioteca
+sonar.projectName=Biblioteca
+sonar.sources=src/main/java
+sonar.tests=src/test/java
+sonar.java.binaries=target/classes
+
+# Relatório de cobertura gerado pelo JaCoCo
+sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+# Nem se analisa nem conta
+sonar.exclusions=**/generated/**,**/*MapperImpl.java
+# Analisa-se, mas não conta para a cobertura (configuração, arranque, modelos)
+sonar.coverage.exclusions=**/config/**,**/*Application.java,**/model/**
+# Não conta para duplicados
+sonar.cpd.exclusions=**/model/**</code></pre>
+<pre><code># Com Maven (o token, sempre a partir de uma variável ou segredo do pipeline)
+mvn clean verify sonar:sonar -Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.token=${SONAR_TOKEN}</code></pre>
+    <ul>
+      <li><b>Análise na PR</b>: o pipeline (p. ex. <a href="../github-actions/index.html">GitHub Actions</a>) lança a análise em cada PR; o Sonar compara com o ramo de destino e publica o resultado na PR. O gate a vermelho bloqueia o merge se a regra de proteção do ramo o exigir.</li>
+      <li><b>No IDE</b>: o plugin <i>SonarQube for IDE</i> (antes SonarLint) marca as issues enquanto escreve, antes de subir nada.</li>
+      <li><b>Falsos positivos</b>: marque-os como tal no Sonar com um comentário, ou suprima a regra no código com justificação (<code>@SuppressWarnings("java:S1234")</code>). Nunca em bloco para "pôr o gate verde".</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Cobertura 0 % no Sonar com testes verdes</b>: não se gerou o XML do JaCoCo ou o caminho de <code>sonar.coverage.jacoco.xmlReportPaths</code> está mal.</li>
+      <li><b>Excluir para aprovar</b>: meter em <code>sonar.coverage.exclusions</code> classes com lógica só para subir a percentagem. Exclua código gerado e configuração, não lógica.</li>
+      <li><b>Testes sem asserções</b> para cobrir linhas: o gate passa e não protegem nada (ver <a href="../cobertura/index.html">cobertura</a>).</li>
+      <li><b>Ignorar o gate "porque o código velho está mal"</b>: o gate só olha para o código novo; o que se pede é não piorar.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/">SonarQube Server · Documentação</a><span>Instalação, análise, regras e integração com PRs</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates/">SonarQube · Quality gates</a><span>O que é um gate, o gate de série e como definir o seu</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/analysis-parameters/">SonarQube · Analysis parameters</a><span>Todas as propriedades: exclusões, caminhos de cobertura, tokens</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/user-guide/code-metrics/metrics-definition/">SonarQube · Metrics definition</a><span>Como calcula cobertura, duplicados e dívida</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

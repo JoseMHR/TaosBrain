@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microservizi · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="microservicios">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Microservizi</span></h1>
+    <p class="lead">Un'applicazione divisa in piccoli servizi che si rilasciano separatamente. Potente, ma non gratis.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Uno stile architetturale in cui il sistema è diviso in <b>piccoli servizi, ognuno costruito attorno a una capacità di business</b> (catalogo, ordini, pagamenti, spedizioni), con <b>il proprio database</b>, il proprio team e il proprio <b>deploy indipendente</b>.</p>
+      <p>Comunicano via rete: in modo <b>sincrono</b> (HTTP/REST, gRPC) o <b>asincrono</b> (eventi su un broker). In cambio di autonomia e scalabilità per singoli pezzi, paghi la complessità di un <b>sistema distribuito</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 740 400" role="img" aria-label="I client web, mobile ed esterno entrano da un API gateway che instrada verso i servizi Catalogo, Ordini, Pagamenti e Spedizioni; ogni servizio ha il proprio database e Ordini, Pagamenti e Spedizioni comunicano anche tramite eventi attraverso un message broker">
+        <defs>
+          <marker id="ms-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--tenue)"/>
+          </marker>
+        </defs>
+        <!-- Client -->
+        <text x="80" y="40" text-anchor="middle" font-size="12" class="t2">Client</text>
+        <g fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="20" y="60" width="120" height="44" rx="8"/>
+          <rect x="20" y="150" width="120" height="44" rx="8"/>
+          <rect x="20" y="240" width="120" height="44" rx="8"/>
+        </g>
+        <text x="80" y="87" text-anchor="middle" font-size="13">Web</text>
+        <text x="80" y="177" text-anchor="middle" font-size="13">App mobile</text>
+        <text x="80" y="267" text-anchor="middle" font-size="13">Partner esterno</text>
+        <g stroke="var(--tenue)" stroke-width="1.5" marker-end="url(#ms-fl)">
+          <line x1="140" y1="82" x2="198" y2="82"/>
+          <line x1="140" y1="172" x2="198" y2="172"/>
+          <line x1="140" y1="262" x2="198" y2="262"/>
+        </g>
+        <!-- Gateway -->
+        <rect x="200" y="40" width="130" height="250" rx="12" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="265" y="140" text-anchor="middle" font-size="14" font-weight="700">API Gateway</text>
+        <text x="265" y="165" text-anchor="middle" font-size="11" class="t2">routing</text>
+        <text x="265" y="182" text-anchor="middle" font-size="11" class="t2">autenticazione</text>
+        <text x="265" y="199" text-anchor="middle" font-size="11" class="t2">rate limiting</text>
+        <!-- Gateway -> servizi -->
+        <g stroke="var(--tenue)" stroke-width="1.5" marker-end="url(#ms-fl)">
+          <line x1="330" y1="60" x2="418" y2="44"/>
+          <line x1="330" y1="130" x2="418" y2="119"/>
+          <line x1="330" y1="200" x2="418" y2="194"/>
+          <line x1="330" y1="270" x2="418" y2="269"/>
+        </g>
+        <!-- Servizi -->
+        <g fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="1.5">
+          <rect x="420" y="20" width="140" height="48" rx="8"/>
+          <rect x="420" y="95" width="140" height="48" rx="8"/>
+          <rect x="420" y="170" width="140" height="48" rx="8"/>
+          <rect x="420" y="245" width="140" height="48" rx="8"/>
+        </g>
+        <text x="490" y="49" text-anchor="middle" font-size="13" font-weight="600">Catalogo</text>
+        <text x="490" y="124" text-anchor="middle" font-size="13" font-weight="600">Ordini</text>
+        <text x="490" y="199" text-anchor="middle" font-size="13" font-weight="600">Pagamenti</text>
+        <text x="490" y="274" text-anchor="middle" font-size="13" font-weight="600">Spedizioni</text>
+        <!-- Servizio -> DB -->
+        <g stroke="var(--tenue)" stroke-width="1.5">
+          <line x1="560" y1="44" x2="620" y2="44"/>
+          <line x1="560" y1="119" x2="620" y2="119"/>
+          <line x1="560" y1="194" x2="620" y2="194"/>
+          <line x1="560" y1="269" x2="620" y2="269"/>
+        </g>
+        <!-- Database (cilindri) -->
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="1.5">
+          <path d="M620 29 v30 a45 7 0 0 0 90 0 v-30"/><ellipse cx="665" cy="29" rx="45" ry="7"/>
+          <path d="M620 104 v30 a45 7 0 0 0 90 0 v-30"/><ellipse cx="665" cy="104" rx="45" ry="7"/>
+          <path d="M620 179 v30 a45 7 0 0 0 90 0 v-30"/><ellipse cx="665" cy="179" rx="45" ry="7"/>
+          <path d="M620 254 v30 a45 7 0 0 0 90 0 v-30"/><ellipse cx="665" cy="254" rx="45" ry="7"/>
+        </g>
+        <text x="665" y="52" text-anchor="middle" font-size="11">DB catalogo</text>
+        <text x="665" y="127" text-anchor="middle" font-size="11">DB ordini</text>
+        <text x="665" y="202" text-anchor="middle" font-size="11">DB pagamenti</text>
+        <text x="665" y="277" text-anchor="middle" font-size="10">DB spedizioni</text>
+        <!-- Asincrono -->
+        <g stroke="var(--aviso)" stroke-width="1.5" stroke-dasharray="5 4" fill="none">
+          <path d="M420 132 H398 V337"/>
+          <line x1="398" y1="207" x2="420" y2="207"/>
+          <line x1="398" y1="282" x2="420" y2="282"/>
+          <line x1="398" y1="337" x2="418" y2="337" marker-end="url(#ms-fl)"/>
+        </g>
+        <rect x="420" y="320" width="290" height="34" rx="8" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="1.5"/>
+        <text x="565" y="342" text-anchor="middle" font-size="12">Message broker · evento OrdinePagato</text>
+        <!-- Legenda -->
+        <line x1="20" y1="385" x2="50" y2="385" stroke="var(--tenue)" stroke-width="1.5"/>
+        <text x="58" y="389" font-size="11" class="t2">sincrono (HTTP)</text>
+        <line x1="170" y1="385" x2="200" y2="385" stroke="var(--aviso)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="208" y="389" font-size="11" class="t2">asincrono (eventi)</text>
+        <text x="420" y="389" font-size="10" class="t2">Nessuno legge il DB di un altro servizio: si chiede via API o evento.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Convengono quando…</h3><ul>
+        <li>Ci sono <b>più team</b> che devono fare deploy senza coordinarsi.</li>
+        <li>Ci sono parti con <b>esigenze di scala</b> molto diverse (il catalogo riceve 100× più letture dei pagamenti).</li>
+        <li>Il dominio è <b>ben compreso</b> e i confini tra i servizi sono chiari.</li></ul></div>
+      <div class="caja"><h3>Meglio un monolite modulare se…</h3><ul>
+        <li>Il team è <b>piccolo</b> o il prodotto è agli inizi.</li>
+        <li>I confini <b>cambiano</b> ancora ogni mese.</li>
+        <li>Non hai CI/CD, osservabilità e automazione mature. Parti da moduli ben separati ed estrai i servizi in seguito.</li></ul></div>
+    </div>
+    <ul>
+      <li><b>Database per servizio</b>: ogni servizio è proprietario dei suoi dati; niente join tra database altrui. La consistenza tra servizi è <b>eventuale</b> (saga, eventi).</li>
+      <li><b>API gateway</b>: unico punto di ingresso (routing, autenticazione, limiti). <b>BFF</b> (<i>Backend for Frontend</i>): un gateway su misura per tipo di client (web, mobile) che aggrega e adatta le risposte.</li>
+      <li><b>Componenti di piattaforma</b>: configurazione centralizzata, service discovery (o il DNS di Kubernetes), tracing distribuito e log con un correlation id.</li>
+      <li><b>Sincrono vs asincrono</b>: HTTP è semplice ma crea accoppiamento temporale (se Pagamenti cade, Ordini resta in attesa). Gli eventi disaccoppiano, al prezzo di più componenti e di dover ragionare in termini di consistenza eventuale.</li>
+    </ul>
+    <div class="nota aviso"><b>Fallacie del calcolo distribuito</b>: la rete è affidabile, la latenza è zero, la banda è infinita, la rete è sicura, la topologia non cambia, c'è un solo amministratore, il trasporto non costa nulla, la rete è omogenea. Sono tutte false: progetta con timeout, retry e circuit breaker.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Monolite distribuito</b>: servizi che vanno rilasciati insieme o che condividono il database. Hai il peggio dei due mondi.</li>
+      <li><b>Servizi troppo piccoli</b> (uno per entità): ogni operazione di business rimbalza tra cinque servizi.</li>
+      <li><b>Catene sincrone lunghe</b>: A → B → C → D; la disponibilità totale è il prodotto di tutte.</li>
+      <li><b>Nessuna osservabilità</b>: senza trace né correlation id, fare debug di un errore tra servizi significa tirare a indovinare.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/microservices.html">Martin Fowler e James Lewis · Microservices</a><span>L'articolo che ha definito il termine e le sue caratteristiche</span></li>
+      <li><a href="https://martinfowler.com/bliki/MonolithFirst.html">Martin Fowler · MonolithFirst</a><span>Perché di solito è meglio partire da un monolite</span></li>
+      <li><a href="https://microservices.io/patterns/microservices.html">microservices.io · Pattern</a><span>Catalogo di pattern: database per service, API gateway, BFF, saga</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

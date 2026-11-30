@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script di automazione · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="python-scripts">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Script di <span class="degradado">automazione</span> in Python</h1>
+    <p class="lead">argparse, subprocess, pathlib e json: il minimo indispensabile per scrivere utility da terminale robuste.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Uno <b>script</b> è un piccolo programma che automatizza un'attività ripetitiva: rinominare file, lanciare comandi, leggere un JSON e ricavarne un riepilogo. La libreria standard offre tutto il necessario, <b>senza installare nulla</b>: <code>argparse</code> (argomenti), <code>pathlib</code> (percorsi e file), <code>subprocess</code> (eseguire comandi), <code>json</code> (leggere/scrivere JSON) e <code>sys</code> (codice di uscita).</p>
+      <p>Un buon script <b>valida il proprio input</b>, <b>termina con un codice diverso da 0</b> quando qualcosa va storto e funziona con la versione di Python di chi lo usa.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 660 230" role="img" aria-label="Flusso di uno script: argparse legge gli argomenti, pathlib individua i file, json legge i dati, subprocess esegue i comandi e sys.exit restituisce 0 se va tutto bene o 1 se fallisce">
+        <defs>
+          <marker id="fl-py" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <text x="330" y="24" text-anchor="middle" font-family="monospace" font-size="13">python3 tareas.py notas.json --solo-pendientes</text>
+        <g fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2">
+          <rect x="10" y="50" width="115" height="70" rx="10"/>
+          <rect x="140" y="50" width="115" height="70" rx="10"/>
+          <rect x="270" y="50" width="115" height="70" rx="10"/>
+          <rect x="400" y="50" width="115" height="70" rx="10"/>
+        </g>
+        <text x="67" y="78" text-anchor="middle" font-family="monospace" font-size="13">argparse</text>
+        <text x="67" y="100" text-anchor="middle" class="t2" font-size="12">argomenti</text>
+        <text x="197" y="78" text-anchor="middle" font-family="monospace" font-size="13">pathlib</text>
+        <text x="197" y="100" text-anchor="middle" class="t2" font-size="12">percorsi, file</text>
+        <text x="327" y="78" text-anchor="middle" font-family="monospace" font-size="13">json</text>
+        <text x="327" y="100" text-anchor="middle" class="t2" font-size="12">leggere dati</text>
+        <text x="457" y="78" text-anchor="middle" font-family="monospace" font-size="13">subprocess</text>
+        <text x="457" y="100" text-anchor="middle" class="t2" font-size="12">comandi</text>
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M125 85 L138 85" marker-end="url(#fl-py)"/>
+          <path d="M255 85 L268 85" marker-end="url(#fl-py)"/>
+          <path d="M385 85 L398 85" marker-end="url(#fl-py)"/>
+          <path d="M515 70 L558 52" marker-end="url(#fl-py)"/>
+          <path d="M515 100 L558 128" marker-end="url(#fl-py)"/>
+        </g>
+        <rect x="560" y="30" width="90" height="40" rx="8" fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)"/>
+        <text x="605" y="55" text-anchor="middle" font-family="monospace" font-size="12">exit 0</text>
+        <rect x="560" y="110" width="90" height="40" rx="8" fill="var(--peligro)" fill-opacity=".15" stroke="var(--peligro)"/>
+        <text x="605" y="135" text-anchor="middle" font-family="monospace" font-size="12">exit 1</text>
+        <text x="330" y="180" text-anchor="middle" class="t2" font-size="12">0 = tutto ok · diverso da 0 = errore (lo capiscono il terminale, make e le pipeline di CI)</text>
+        <text x="330" y="205" text-anchor="middle" class="t2" font-size="12">Messaggi per le persone su stdout; errori su stderr</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <p>Script completo: legge un JSON di attività, filtra e, se richiesto, interroga Git.</p>
+    <pre data-archivo="tareas.py"><code>#!/usr/bin/env python3
+"""Mostra le attività di un file JSON."""
+from __future__ import annotations   # consente annotazioni moderne su Python un po' datati
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+if sys.version_info &lt; (3, 9):
+    sys.exit("Questo script richiede Python 3.9 o superiore")
+
+
+def parsear_args() -&gt; argparse.Namespace:
+    p = argparse.ArgumentParser(description="Elenca le attività di un JSON")
+    p.add_argument("fichero", type=Path, help="percorso del JSON delle attività")
+    p.add_argument("--solo-pendientes", action="store_true", help="nasconde quelle completate")
+    p.add_argument("-n", "--max", type=int, default=10, help="numero massimo da mostrare (10)")
+    return p.parse_args()
+
+
+def rama_actual() -&gt; str:
+    r = subprocess.run(["git", "branch", "--show-current"],
+                       capture_output=True, text=True, check=True)
+    return r.stdout.strip()
+
+
+def main() -&gt; int:
+    args = parsear_args()
+    if not args.fichero.is_file():
+        print(f"Non esiste: {args.fichero}", file=sys.stderr)
+        return 1
+
+    tareas = json.loads(args.fichero.read_text(encoding="utf-8"))
+    # [{"titulo": "Comprare la frutta", "hecha": false}, ...]
+    if args.solo_pendientes:
+        tareas = [t for t in tareas if not t["hecha"]]
+
+    for t in tareas[: args.max]:
+        print(("[x] " if t["hecha"] else "[ ] ") + t["titulo"])
+
+    try:
+        print(f"Branch: {rama_actual()}")
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print(f"Git non disponibile: {e}", file=sys.stderr)
+
+    salida = args.fichero.with_suffix(".resumen.json")
+    salida.write_text(json.dumps({"total": len(tareas)}, indent=2, ensure_ascii=False),
+                      encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Modulo</th><th>Ciò che si usa di più</th></tr></thead>
+        <tbody>
+          <tr><td><code>argparse</code></td><td><code>add_argument("x")</code> posizionale, <code>"--opcion"</code>, <code>type=</code>, <code>default=</code>, <code>action="store_true"</code>, <code>choices=[…]</code>. <code>--help</code> è incluso gratis.</td></tr>
+          <tr><td><code>pathlib</code></td><td><code>Path("a") / "b.txt"</code>, <code>.exists()</code>, <code>.is_file()</code>, <code>.read_text()</code>, <code>.write_text()</code>, <code>.glob("*.json")</code>, <code>.mkdir(parents=True, exist_ok=True)</code>, <code>.stem</code>, <code>.suffix</code>.</td></tr>
+          <tr><td><code>subprocess</code></td><td><code>run([...], capture_output=True, text=True, check=True)</code>; <code>.stdout</code>, <code>.returncode</code>. Sempre una lista di argomenti, senza <code>shell=True</code>.</td></tr>
+          <tr><td><code>json</code></td><td><code>json.loads(texto)</code> / <code>json.dumps(obj, indent=2, ensure_ascii=False)</code>; <code>load</code>/<code>dump</code> per file già aperti.</td></tr>
+          <tr><td><code>sys</code></td><td><code>sys.exit(código)</code>, <code>sys.argv</code>, <code>sys.stderr</code>, <code>sys.version_info</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="nota">Compatibilità di versione: se lo script finirà su altre macchine, controlla <code>sys.version_info</code> all'inizio ed evita sintassi troppo recente (per esempio <code>match</code> o <code>X | None</code> fuori dalle annotazioni richiedono la 3.10). Per le dipendenze esterne usa un ambiente virtuale (<a href="../python-entornos/index.html">ambienti Python</a>).</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b><code>shell=True</code> con dati dell'utente</b>: apre la porta alla command injection. Passa una lista di argomenti.</li>
+      <li><b>Dimenticare <code>check=True</code></b>: il comando fallisce e lo script prosegue come se niente fosse.</li>
+      <li><b>Terminare sempre con 0</b>: la CI e gli altri script credono che sia andato tutto bene. Restituisci 1 (o più) in caso di errore.</li>
+      <li><b>Percorsi costruiti con stringhe</b> (<code>"dir" + "/" + f</code>): falliscono su Windows. Usa <code>Path</code> e <code>/</code>.</li>
+      <li><b>Non indicare <code>encoding="utf-8"</code></b>: accenti corrotti a seconda del sistema.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.python.org/3/library/argparse.html">Python · argparse</a><span>Argomenti, opzioni, sottocomandi e help</span></li>
+      <li><a href="https://docs.python.org/3/library/subprocess.html">Python · subprocess</a><span><code>run</code>, cattura dell'output e sicurezza</span></li>
+      <li><a href="https://docs.python.org/3/library/pathlib.html">Python · pathlib</a><span>Percorsi orientati agli oggetti</span></li>
+      <li><a href="https://docs.python.org/3/library/json.html">Python · json</a><span>Leggere e scrivere JSON</span></li>
+    </ul>
+    <p class="tenue">Correlati: <a href="../python-chuleta/index.html">cheat sheet di Python</a>, <a href="../terminal-chuleta/index.html">cheat sheet del terminale</a>, <a href="../pytest/index.html">pytest</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

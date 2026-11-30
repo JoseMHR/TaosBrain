@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routing · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-routing">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Angular <span class="degradado">Routing</span></h1>
+    <p class="lead">Rotas, parâmetros, guards e carregamento diferido.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O <b>router</b> do Angular associa cada <b>URL</b> a um componente e desenha-o dentro de <code>&lt;router-outlet&gt;</code> sem recarregar a página. As rotas declaram-se num array <b><code>Routes</code></b> e registam-se com <b><code>provideRouter</code></b>.</p>
+      <p>Permite <b>parâmetros</b> (<code>/productos/:id</code>), <b>guards</b> que decidem se se pode entrar e <b>lazy loading</b> para descarregar cada ecrã apenas quando é visitado.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 260" role="img" aria-label="Árvore de rotas: a raiz tem productos, productos/:id, carrito protegido por um guard e uma rota wildcard; o URL productos/42 ativa o detalhe com id 42">
+        <rect x="150" y="10" width="340" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="320" y="35" text-anchor="middle" font-family="monospace">tienda.ejemplo/productos/42</text>
+        <rect x="270" y="80" width="100" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="320" y="105" text-anchor="middle">/ (raiz)</text>
+        <g stroke="var(--borde)" stroke-width="2">
+          <line x1="320" y1="120" x2="85" y2="170"/>
+          <line x1="320" y1="120" x2="245" y2="170"/>
+          <line x1="320" y1="120" x2="405" y2="170"/>
+          <line x1="320" y1="120" x2="565" y2="170"/>
+        </g>
+        <line x1="320" y1="120" x2="245" y2="170" stroke="var(--ok)" stroke-width="3"/>
+        <rect x="15" y="170" width="140" height="56" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="85" y="194" text-anchor="middle" font-family="monospace" font-size="13">productos</text>
+        <text x="85" y="212" text-anchor="middle" class="t2" font-size="12">ListaComponent</text>
+        <rect x="175" y="170" width="140" height="56" rx="8" fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)" stroke-width="2"/>
+        <text x="245" y="194" text-anchor="middle" font-family="monospace" font-size="13">productos/:id</text>
+        <text x="245" y="212" text-anchor="middle" class="t2" font-size="12">Detalhe · id = '42'</text>
+        <rect x="335" y="170" width="140" height="56" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="405" y="194" text-anchor="middle" font-family="monospace" font-size="13">carrito</text>
+        <text x="405" y="212" text-anchor="middle" class="t2" font-size="12">guard + lazy</text>
+        <rect x="495" y="170" width="140" height="56" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="565" y="194" text-anchor="middle" font-family="monospace" font-size="13">**</text>
+        <text x="565" y="212" text-anchor="middle" class="t2" font-size="12">NoEncontrado</text>
+        <path d="M320 50 L320 78" stroke="var(--ok)" stroke-width="3"/>
+        <text x="320" y="250" text-anchor="middle" class="t2" font-size="12">O router percorre as rotas por ordem e usa a primeira que encaixa; '**' vai sempre no fim</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="app.routes.ts"><code>import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'productos', pathMatch: 'full' },
+  { path: 'productos', component: ListaComponent, title: 'Produtos' },
+  { path: 'productos/:id', component: DetalleComponent },
+  {
+    path: 'carrito',
+    canActivate: [sesionGuard],
+    loadComponent: () =&gt; import('./carrito/carrito.component')
+      .then(m =&gt; m.CarritoComponent),          // lazy: chunk à parte
+  },
+  { path: '**', component: NoEncontradoComponent },
+];</code></pre>
+    <pre data-archivo="app.config.ts"><code>providers: [provideRouter(routes, withComponentInputBinding())]</code></pre>
+    <pre data-archivo="detalle.component.ts"><code>export class DetalleComponent {
+  id = input.required&lt;string&gt;();   // :id chega como input (withComponentInputBinding)
+  private catalogo = inject(CatalogoService);
+  producto = computed(() =&gt; this.catalogo.porId(Number(this.id())));
+}</code></pre>
+    <pre data-archivo="sesion.guard.ts"><code>import { CanActivateFn, Router } from '@angular/router';
+
+export const sesionGuard: CanActivateFn = (route, state) =&gt; {
+  const sesion = inject(SesionService);
+  return sesion.activa()
+    ? true
+    : inject(Router).createUrlTree(['/login'], { queryParams: { volver: state.url } });
+};</code></pre>
+    <pre data-archivo="app.component.html"><code>&lt;nav&gt;
+  &lt;a routerLink="/productos" routerLinkActive="activo"&gt;Produtos&lt;/a&gt;
+  &lt;a [routerLink]="['/productos', p.id]"&gt;{{ p.nombre }}&lt;/a&gt;
+&lt;/nav&gt;
+&lt;router-outlet /&gt;
+
+&lt;!-- navegar a partir de código: inject(Router).navigate(['/carrito']) --&gt;</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Pôr <code>'**'</code> antes de outras rotas</b>: a ordem importa e captura tudo.</li>
+      <li><b>Usar <code>href</code> em vez de <code>routerLink</code></b>: recarrega a página inteira e perde o estado.</li>
+      <li><b>Esquecer o <code>withComponentInputBinding()</code></b>: os parâmetros não chegam como <code>input()</code>.</li>
+      <li><b>Confiar a segurança ao guard</b>: só protege a navegação no cliente; o backend deve verificar permissões na mesma.</li>
+      <li><b>Importar o componente lazy de forma estática noutro sítio</b>: acaba no bundle principal e perde-se o carregamento diferido.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/routing">angular.dev · Routing</a><span>Visão geral do router</span></li>
+      <li><a href="https://angular.dev/guide/routing/define-routes">angular.dev · Define routes</a><span>Routes, parâmetros, redirecionamentos e loadComponent</span></li>
+      <li><a href="https://angular.dev/guide/routing/route-guards">angular.dev · Route guards</a><span>CanActivateFn e o resto dos guards funcionais</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

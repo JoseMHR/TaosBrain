@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Records · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-records">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java <span class="degradado">Records</span></h1>
+    <p class="lead">Classes de dados imutáveis declaradas numa só linha.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>record</b> (Java 16+) é uma classe pensada apenas para <b>transportar dados</b>. Declara os seus componentes e o compilador gera o <b>construtor</b>, os <b>acessores</b> (<code>nombre()</code>, sem <code>get</code>), <code>equals</code>, <code>hashCode</code> e <code>toString</code>.</p>
+      <p>Os seus campos são <b>final</b>: não há setters. Ideal para DTOs, respostas de APIs, chaves de mapas e resultados de consultas.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Antes: classe clássica (~40 linhas)</span>
+          <pre><code>public final class Punto {
+  private final int x;
+  private final int y;
+  public Punto(int x, int y) { … }
+  public int getX() { … }
+  public int getY() { … }
+  @Override public boolean equals(Object o) { … }
+  @Override public int hashCode() { … }
+  @Override public String toString() { … }
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Agora: record (1 linha)</span>
+          <pre><code>public record Punto(int x, int y) {}
+
+var p = new Punto(3, 4);
+p.x();          // 3
+p.equals(new Punto(3, 4)); // true
+p.toString();   // Punto[x=3, y=4]</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="Pedido.java"><code>public record Pedido(String id, BigDecimal importe, List&lt;String&gt; lineas) {
+
+  // Construtor compacto: validar e normalizar
+  public Pedido {
+    Objects.requireNonNull(id, "id obrigatório");
+    if (importe.signum() &lt; 0) throw new IllegalArgumentException("valor negativo");
+    lineas = List.copyOf(lineas);   // cópia imutável
+  }
+
+  // Podem adicionar-se métodos e fábricas estáticas
+  public static Pedido vacio(String id) { return new Pedido(id, BigDecimal.ZERO, List.of()); }
+  public boolean esGratis() { return importe.signum() == 0; }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Achar que é imutável "em profundidade"</b>: se um componente for uma <code>List</code> mutável, pode ser modificada a partir de fora. Copie com <code>List.copyOf</code>.</li>
+      <li><b>Usá-lo como entidade JPA</b>: o JPA precisa de construtor vazio e campos modificáveis; os records não servem como <code>@Entity</code> (servem para projeções).</li>
+      <li><b>Procurar <code>getX()</code></b>: os acessores chamam-se igual ao componente, <code>x()</code>.</li>
+      <li><b>Querer herdar</b>: um record é <code>final</code> e não pode estender outra classe (pode implementar interfaces).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://openjdk.org/jeps/395">JEP 395: Records</a><span>A especificação: motivação, regras e restrições</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/language/records.html">Oracle · Record Classes (Java 21)</a><span>Guia oficial com exemplos de construtores compactos</span></li>
+      <li><a href="https://dev.java/learn/records/">dev.java · Using Records</a><span>Tutorial oficial passo a passo</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

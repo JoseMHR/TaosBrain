@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain-Driven Design · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="ddd">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Domain-Driven <span class="degradado">Design</span></h1>
+    <p class="lead">Designing software around the business, speaking the same language as the domain experts.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>DDD</b> proposes that the code model should mirror the business. The <b>strategic</b> part splits the system into <b>bounded contexts</b> (boundaries where each term means exactly one thing), each with its <b>ubiquitous language</b>, and a <b>context map</b> that describes how they relate.</p>
+      <p>The <b>tactical</b> part provides building blocks for modelling inside each context: <b>entities</b>, <b>value objects</b>, <b>aggregates</b> with their <b>root</b>, <b>repositories</b> and <b>domain events</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 370" role="img" aria-label="Two bounded contexts, Orders and Shipping. Orders contains the Pedido aggregate with root Pedido, entity LíneaPedido and value object Importe. Shipping contains the Envío aggregate with root Envío, entity Paquete and value object Dirección. Orders (upstream) publishes the PedidoPagado event and Shipping (downstream) receives it through an anti-corruption layer. The word Customer means buyer in Orders and recipient in Shipping">
+        <defs>
+          <marker id="dd-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--aviso)"/>
+          </marker>
+        </defs>
+        <!-- Contexts -->
+        <rect x="20" y="30" width="300" height="280" rx="16" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <rect x="440" y="30" width="300" height="280" rx="16" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="170" y="58" text-anchor="middle" font-size="15" font-weight="700">Orders context</text>
+        <text x="590" y="58" text-anchor="middle" font-size="15" font-weight="700">Shipping context</text>
+
+        <!-- Aggregates -->
+        <g fill="none" stroke="var(--borde)" stroke-width="1.5" stroke-dasharray="6 4">
+          <rect x="40" y="75" width="260" height="140" rx="10"/>
+          <rect x="460" y="75" width="260" height="140" rx="10"/>
+        </g>
+        <g fill="var(--panel)" stroke="var(--ok)" stroke-width="2">
+          <rect x="60" y="88" width="220" height="38" rx="7"/>
+          <rect x="480" y="88" width="220" height="38" rx="7"/>
+        </g>
+        <text x="170" y="112" text-anchor="middle" font-size="13" font-weight="700">Pedido «root»</text>
+        <text x="590" y="112" text-anchor="middle" font-size="13" font-weight="700">Envío «root»</text>
+        <g fill="var(--panel)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="60" y="142" width="105" height="40" rx="7"/>
+          <rect x="175" y="142" width="105" height="40" rx="7"/>
+          <rect x="480" y="142" width="105" height="40" rx="7"/>
+          <rect x="595" y="142" width="105" height="40" rx="7"/>
+        </g>
+        <text x="112" y="160" text-anchor="middle" font-size="12">LíneaPedido</text>
+        <text x="112" y="175" text-anchor="middle" font-size="10" class="t2">entity</text>
+        <text x="227" y="160" text-anchor="middle" font-size="12">Importe</text>
+        <text x="227" y="175" text-anchor="middle" font-size="10" class="t2">value object</text>
+        <text x="532" y="160" text-anchor="middle" font-size="12">Paquete</text>
+        <text x="532" y="175" text-anchor="middle" font-size="10" class="t2">entity</text>
+        <text x="647" y="160" text-anchor="middle" font-size="12">Dirección</text>
+        <text x="647" y="175" text-anchor="middle" font-size="10" class="t2">value object</text>
+        <text x="170" y="204" text-anchor="middle" font-size="10" class="t2">aggregate: loaded, validated and saved as a whole</text>
+        <text x="590" y="204" text-anchor="middle" font-size="10" class="t2">aggregate: loaded, validated and saved as a whole</text>
+
+        <!-- Language and repository -->
+        <text x="170" y="244" text-anchor="middle" font-size="12">«Customer» = whoever buys and pays</text>
+        <text x="590" y="244" text-anchor="middle" font-size="12">«Customer» = recipient of the package</text>
+        <text x="170" y="270" text-anchor="middle" font-size="11" class="t2">PedidoRepository · its own ubiquitous language</text>
+        <text x="590" y="270" text-anchor="middle" font-size="11" class="t2">EnvioRepository · its own ubiquitous language</text>
+
+        <!-- Relationship -->
+        <rect x="428" y="148" width="26" height="44" rx="5" fill="var(--panel)" stroke="var(--aviso)" stroke-width="1.5"/>
+        <text x="441" y="174" text-anchor="middle" font-size="9" font-weight="700">ACL</text>
+        <line x1="320" y1="170" x2="426" y2="170" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#dd-fl)"/>
+        <text x="373" y="158" text-anchor="middle" font-size="11" font-weight="600">PedidoPagado</text>
+        <text x="373" y="188" text-anchor="middle" font-size="10" class="t2">event</text>
+        <circle cx="306" cy="292" r="11" fill="var(--panel)" stroke="var(--acento)"/>
+        <text x="306" y="296" text-anchor="middle" font-size="11" font-weight="700">U</text>
+        <circle cx="454" cy="292" r="11" fill="var(--panel)" stroke="var(--acento-2)"/>
+        <text x="454" y="296" text-anchor="middle" font-size="11" font-weight="700">D</text>
+
+        <text x="380" y="340" text-anchor="middle" font-size="12">Context map: Orders is <tspan font-weight="700">upstream (U)</tspan> and publishes events; Shipping is <tspan font-weight="700">downstream (D)</tspan></text>
+        <text x="380" y="358" text-anchor="middle" font-size="11" class="t2">and translates them into its own model with an anti-corruption layer (ACL).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Building block</th><th>What it is</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><b>Entity</b></td><td>Has an identity that lasts over time, even if its data changes</td><td><code>Pedido</code>, <code>Cliente</code></td></tr>
+          <tr><td><b>Value object</b></td><td>Defined by its value, immutable, no id</td><td><code>Importe</code>, <code>Direccion</code></td></tr>
+          <tr><td><b>Aggregate</b></td><td>A group of objects that change together and protect their rules; accessed only through the <b>root</b></td><td><code>Pedido</code> + its lines</td></tr>
+          <tr><td><b>Repository</b></td><td>Stores and retrieves whole aggregates, as if it were a collection</td><td><code>PedidoRepository</code></td></tr>
+          <tr><td><b>Domain event</b></td><td>Something that has happened and matters to the business, named in the past tense</td><td><code>PedidoPagado</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo="Pedido.java"><code>public record Importe(BigDecimal valor, String moneda) {   // value object
+  public Importe {
+    if (valor.signum() &lt; 0) throw new IllegalArgumentException("negative amount");
+  }
+}
+
+public class Pedido {                                       // aggregate root
+  private final PedidoId id;
+  private final List&lt;LineaPedido&gt; lineas = new ArrayList&lt;&gt;();
+  private EstadoPedido estado = EstadoPedido.PENDIENTE;
+  private final List&lt;Object&gt; eventos = new ArrayList&lt;&gt;();
+
+  public void anadirLinea(ProductoId producto, int unidades, Importe precio) {
+    if (estado != EstadoPedido.PENDIENTE) throw new IllegalStateException("order closed");
+    lineas.add(new LineaPedido(producto, unidades, precio));   // the rule lives here
+  }
+
+  public void marcarPagado() {
+    estado = EstadoPedido.PAGADO;
+    eventos.add(new PedidoPagado(id, Instant.now()));
+  }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Anemic model</b>: entities with only getters and setters and all the logic in services. Rules should live in the aggregate.</li>
+      <li><b>Giant aggregates</b>: putting the customer, their orders and their shipments into a single one. Keep them small and reference other aggregates <b>by id</b>.</li>
+      <li><b>A single model for the whole system</b>: a «Customer» with 80 fields that serves everyone and fits no one. Split by bounded context.</li>
+      <li><b>Tactical DDD only</b>: using entities and repositories without having defined contexts or a shared language adds little.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.domainlanguage.com/ddd/reference/">Eric Evans · DDD Reference</a><span>Official, free summary of all the patterns in the book</span></li>
+      <li><a href="https://martinfowler.com/bliki/BoundedContext.html">Martin Fowler · BoundedContext</a><span>What a bounded context is, with a visual example</span></li>
+      <li><a href="https://martinfowler.com/bliki/DDD_Aggregate.html">Martin Fowler · DDD Aggregate</a><span>Aggregates, root and consistency boundaries</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphify · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.2rem 0; }
+    .versus .lado { border-radius: 16px; padding: 1rem 1.1rem; border: 1px solid var(--borde); background: var(--panel); }
+    .versus .grep { border-top: 4px solid #f5b342; }
+    .versus .graph { border-top: 4px solid #4fd6ff; }
+    .versus .turnos { display: flex; flex-wrap: wrap; gap: .3rem; margin: .6rem 0; }
+    .versus .turnos span { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: #05122b; }
+    .versus .grep .turnos span { background: #f5b342; }
+    .versus .graph .turnos span { background: #4fd6ff; }
+    .grafo-mini { width: 100%; max-width: 560px; display: block; margin: 1rem auto; }
+    .grafo-mini line { stroke: var(--acento); stroke-opacity: .55; stroke-width: 1.5; }
+    .grafo-mini line.inf { stroke-dasharray: 5 4; stroke: var(--aviso); }
+    .grafo-mini circle { stroke: #fff; stroke-width: 1.2; }
+    .grafo-mini text { fill: var(--texto); font: 11px var(--sans); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: 1rem 0; }
+    .stats div { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: .7rem; text-align: center; }
+    .stats b { display: block; font-size: 1.5rem; background: linear-gradient(90deg, var(--acento), var(--acento-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stats span { font-size: .8rem; color: var(--texto-2); }
+    @media (max-width: 700px) { .versus { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="graphify">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Graphify: <span class="degradado">la mappa del codice</span> per gli agenti</h1>
+    <p class="lead">Un knowledge graph del repository che l'agente consulta invece di cercare file per file. Cos'è,
+      come integrarlo in un progetto e quando conviene (e quando no).</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><b>Graphify</b> è uno strumento <b>open source</b> (Python) che trasforma un repository in un <b>knowledge
+          graph</b>: i nodi sono classi, metodi, file e concetti; gli archi sono import, chiamate e
+        riferimenti.</p>
+      <p>Si genera <b>in locale e senza LLM</b>, si salva in <code>graphify-out/graph.json</code> e l'agente lo consulta
+        ("chi usa X?", "cosa si rompe se cambio X?") in <b>poche chiamate</b>, invece di concatenare tanti
+        <code>grep</code>. Conviene nei repo grandi; in uno piccolo, <code>grep</code> resta la scelta migliore.
+      </p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 260" role="img"
+        aria-label="Il repository passa per graphify extract o update, senza LLM, e si genera un grafo in graph.json; l'agente consulta il grafo con explain, affected, path o query in due o tre chiamate">
+        <defs>
+          <marker id="fl-gr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <rect x="20" y="90" width="130" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" />
+        <text x="85" y="120" text-anchor="middle" font-size="14">Repository</text>
+        <text x="85" y="141" text-anchor="middle" class="t2" font-size="12">codice + doc</text>
+        <path d="M150 125 L188 125" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-gr)" />
+  
+        <rect x="190" y="90" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"
+          stroke-width="2" />
+        <text x="260" y="120" text-anchor="middle" font-size="14" font-weight="700">graphify</text>
+        <text x="260" y="141" text-anchor="middle" class="t2" font-size="12">extract · update</text>
+        <path d="M330 125 L374 125" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-gr)" />
+  
+        <g stroke="var(--acento)" stroke-width="1.5" stroke-opacity=".7">
+          <line x1="440" y1="125" x2="400" y2="80" />
+          <line x1="440" y1="125" x2="482" y2="78" />
+          <line x1="440" y1="125" x2="398" y2="172" />
+          <line x1="440" y1="125" x2="486" y2="170" />
+          <line x1="400" y1="80" x2="482" y2="78" />
+          <line x1="398" y1="172" x2="486" y2="170" />
+        </g>
+        <circle cx="440" cy="125" r="15" fill="var(--acento)" />
+        <circle cx="400" cy="80" r="8" fill="var(--acento-2)" />
+        <circle cx="482" cy="78" r="8" fill="var(--acento-2)" />
+        <circle cx="398" cy="172" r="8" fill="var(--acento-2)" />
+        <circle cx="486" cy="170" r="8" fill="var(--aviso)" />
+        <text x="440" y="208" text-anchor="middle" font-size="12">graph.json</text>
+  
+        <rect x="530" y="95" width="95" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2" />
+        <text x="577" y="121" text-anchor="middle" font-size="14">Agente</text>
+        <text x="577" y="140" text-anchor="middle" class="t2" font-size="11">2-3 query</text>
+        <path d="M528 125 L460 125" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 4" fill="none"
+          marker-end="url(#fl-gr)" />
+  
+        <text x="175" y="200" text-anchor="middle" class="t2" font-size="12">In locale, senza LLM; si versiona</text>
+        <text x="500" y="240" text-anchor="middle" class="t2" font-size="12">explain · affected · path · query</text>
+        <text x="175" y="240" text-anchor="middle" class="t2" font-size="12">Nodi: classi, metodi, file</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minuto">In un minuto</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Graphify</b> è una libreria <b>open source</b> (Python, Apache 2.0, pacchetto <code>graphifyy</code> con due "y") che trasforma un repository in un <b>grafo</b>: nodi (classi, metodi, file, concetti) e archi (import, chiamate, riferimenti).</li>
+        <li>L'agente interroga il grafo ("chi usa X?", "cosa si rompe se cambio X?") e ottiene la risposta in <b>poche chiamate</b>, invece di concatenare tanti <code>grep</code>. Meno turni = meno ACU.</li>
+        <li>Si genera in locale, senza LLM (<code>graphify extract</code> / <code>graphify update</code>), e si versionano
+          <code>graphify-out/graph.json</code> e <code>GRAPH_REPORT.md</code>. L'ideale è che sia il build (un plugin del parent
+          POM o un hook di git) a tenerlo aggiornato da solo.
+        </li>
+        <li>Dai all'agente una <b>regola d'uso</b>: grafo solo nei task grandi e con <b>3-4 query al massimo</b>; per un
+          simbolo preciso, <code>grep</code> resta la scelta migliore.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <h2>Come funziona</h2>
+    <div class="flujo">
+      <div class="paso"><b>1. Estrae</b>fa il parsing del codice (AST) in locale, senza LLM</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>2. Collega</b>import, chiamate, riferimenti, contenimento…</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>3. Raggruppa</b>community di nodi correlati</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>4. Salva</b><code>graph.json</code> + <code>GRAPH_REPORT.md</code></div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>5. Consulta</b>l'agente interroga il grafo</div>
+    </div>
+    <svg class="grafo-mini" viewBox="0 0 560 220" role="img" aria-label="Esempio di grafo: un controller chiama uno usecase che usa una facade e un mapper">
+      <line x1="80" y1="110" x2="220" y2="60"/><line x1="220" y1="60" x2="370" y2="50"/><line x1="220" y1="60" x2="360" y2="150"/>
+      <line x1="370" y1="50" x2="490" y2="110"/><line x1="360" y1="150" x2="490" y2="110"/><line class="inf" x1="80" y1="110" x2="200" y2="180"/>
+      <circle cx="80" cy="110" r="14" fill="#2f5bff"/><text x="40" y="140">Controller</text>
+      <circle cx="220" cy="60" r="18" fill="#1aa3ff"/><text x="190" y="30">Usecase (god node)</text>
+      <circle cx="370" cy="50" r="12" fill="#2f5bff"/><text x="355" y="28">Facade</text>
+      <circle cx="360" cy="150" r="12" fill="#2f5bff"/><text x="340" y="178">Mapper</text>
+      <circle cx="490" cy="110" r="12" fill="#0b3dbf"/><text x="462" y="140">FeignClient</text>
+      <circle cx="200" cy="180" r="10" fill="#f5b342"/><text x="120" y="208">overview.md (INFERRED)</text>
+    </svg>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">Affidabilità</span><h4>EXTRACTED / INFERRED / AMBIGUOUS</h4><p>Esplicita nel codice (import, chiamata) · dedotta con un <code>confidence_score</code> · dubbia, segnalata invece che scartata.</p></div>
+      <div class="caja"><span class="etq">Struttura</span><h4>Community e "god node"</h4><p>Gruppi di nodi molto connessi tra loro e i nodi con più connessioni: le astrazioni centrali dell'architettura.</p></div>
+      <div class="caja"><span class="etq">Freschezza</span><h4>Commit di origine</h4><p>Il report indica da quale commit deriva il grafo. Se non coincide con <code>git rev-parse HEAD</code>, è obsoleto.</p></div>
+    </div>
+  </section>
+
+  <section id="grep-vs-grafo">
+    <h2>Perché fa risparmiare? grep contro grafo</h2>
+    <div class="versus">
+      <div class="lado grep"><span class="etq tenue">Agente tradizionale</span><h3>grep, grep, grep…</h3>
+        <div class="turnos"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+        <p>Cerca il simbolo, apre file, cerca di nuovo chi li usa… Ogni scambio con il modello è un <b>turno</b> e ogni turno consuma ACU.</p></div>
+      <div class="lado graph"><span class="etq tenue">Con Graphify</span><h3>1-3 query al grafo</h3>
+        <div class="turnos"><span>1</span><span>2</span></div>
+        <p>"Cosa dipende da <code>PedidoMapper</code>" restituisce direttamente i nodi e gli archi rilevanti; poi apre solo le
+          righe che servono.</p>
+        </div>
+    </div>
+    <div class="nota hecho">Attenzione: leggere meno token <b>non sempre</b> costa meno. Il prompt caching fa sì che token e ACU
+      non siano proporzionali, e ogni query in più al grafo è un turno in più. Per questo conviene una regola che limiti le
+      query (vedi sotto).</div>
+  </section>
+
+  <section id="integrarlo">
+    <h2>Come integrarlo in un progetto</h2>
+    <div class="rejilla dos">
+      <div class="caja destacada"><span class="etq">Automatico</span>
+        <h4>Far sì che il grafo si aggiorni da solo</h4>
+        <ul>
+          <li><b>Hook di git</b>: <code>graphify hook install</code> ricostruisce il grafo dopo commit, checkout, merge e rebase.
+          </li>
+          <li><b>Watch</b>: <code>graphify watch .</code> lo aggiorna a ogni salvataggio (utile nei refactoring lunghi).</li>
+          <li><b>Nel build</b> (pattern comune nei team Java): un plugin Maven dichiarato nel <i>parent POM</i> lancia
+            <code>graphify update</code> nella fase <code>package</code>, non rompe mai il build e viene saltato in CI (il grafo si
+            genera in locale).
+          </li>
+        </ul></div>
+      <div class="caja"><span class="etq">File</span><h4>Cosa si versiona</h4>
+        <ul>
+          <li><code>graph.json</code>: il grafo (l'unica cosa che serve all'agente).</li>
+          <li><code>GRAPH_REPORT.md</code>: riepilogo leggibile (opzionale per l'agente).</li>
+          <li>Il resto (<code>graph.html</code>, <code>manifest.json</code>, cache) si ignora in <code>.gitignore</code>.</li>
+          <li>Escludi ciò che non serve con <code>.graphifyignore</code> (documentazione generata, credenziali).</li>
+        </ul></div>
+    </div>
+    <pre data-archivo=".gitignore"><code># Graphify generated files
+!/graphify-out/
+/graphify-out/*
+!/graphify-out/graph.json
+!/graphify-out/GRAPH_REPORT.md
+# End of Graphify generated files</code></pre>
+    <pre data-archivo="terminal"><code>pipx install graphifyy          # oppure: uv tool install graphifyy (pacchetto con due "y")
+        graphify extract . --code-only  # la prima volta: solo codice, senza LLM
+        graphify cluster-only . --no-label
+        graphify update .               # in seguito: solo i file modificati</code></pre>
+    <div class="nota aviso">Nelle reti aziendali <code>pypi.org</code> può essere bloccato: installa il pacchetto dal
+      mirror PyPI interno del tuo repository di artefatti.</div>
+  </section>
+
+  <section id="ejemplo-real">
+    <h2>Com'è il report di un microservizio piccolo</h2>
+    <p>Il <code>GRAPH_REPORT.md</code> di un microservizio di pochi file (quasi tutta la logica vive in una libreria)
+      dà più o meno questo:</p>
+    <div class="stats">
+      <div><b>11</b><span>file · ~7.400 parole</span></div>
+      <div><b>104</b><span>nodi</span></div>
+      <div><b>140</b><span>archi</span></div>
+      <div><b>8</b><span>community</span></div>
+      <div><b>91%</b><span>EXTRACTED (9% INFERRED)</span></div>
+      <div><b>0</b><span>token di LLM spesi</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab" data-titulo="God node">
+        <ol>
+          <li><code>HealthControllerTest</code> (10 archi)</li>
+          <li><code>README</code> (10)</li>
+          <li><code>Project Overview</code> (overview.md, 10)</li>
+          <li><code>PedidosApplication</code> (9)</li>
+          <li><code>CatalogoPropertySourceConfig</code> (8)</li>
+        </ol>
+      </div>
+      <div class="tab" data-titulo="Un nodo e un arco (graph.json)">
+        <pre><code>{ "id": "src_main_java_com_ejemplo_pedidos_config_catalogopropertysourceconfig",
+                  "label": "CatalogoPropertySourceConfig",
+  "file_type": "code", "community": 3,
+  "source_file": "src/main/java/com/ejemplo/pedidos/config/CatalogoPropertySourceConfig.java" }
+
+{ "source": "agents_project_structure",
+  "target": "src_main_java_..._catalogopropertysourceconfig",
+  "relation": "references", "confidence": "INFERRED", "confidence_score": 0.95,
+  "source_file": "AGENTS.md", "source_location": "L33" }</code></pre>
+      </div>
+      <div class="tab" data-titulo="Cosa suggerisce il report">
+        <ul>
+          <li><b>Connessioni sorprendenti</b>: <code>overview.md</code> e <code>AGENTS.md</code> fanno riferimento alla classe principale
+            (INFERRED: vanno confermate).</li>
+          <li><b>Lacune di conoscenza</b>: nodi isolati, possibili parti non documentate.</li>
+          <li><b>Domande suggerite</b>: perché un nodo fa da ponte tra community, se una classe con bassa coesione andrebbe
+            divisa…</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nota inferencia">In un repo così piccolo il grafo aggiunge poco: dà il meglio in librerie e monoliti grandi.
+      Inoltre, se si includono documenti, quasi metà dei nodi possono essere di <b>documentazione</b> (README, AGENTS.md…),
+      non di codice.</div>
+  </section>
+
+  <section id="usarlo">
+    <h2>Come sfruttarlo al meglio (passo per passo)</h2>
+    <ol class="pasos">
+      <li><b>Verifica</b> che il repo abbia <code>graphify-out/graph.json</code> e <code>GRAPH_REPORT.md</code>.</li>
+      <li><b>Tienilo aggiornato</b> (hook di git, watch o il build). Includi le modifiche a <code>graph.json</code> nei tuoi
+        commit come qualsiasi file generato versionato. Un grafo vecchio non dà errori, ma l'agente trova meno e
+        torna al grep.</li>
+      <li><b>Dai all'agente una regola d'uso</b> (una skill dedicata, ad es. <code>graphify-usage</code>): quando usare il grafo
+        e quante query al massimo.</li>
+      <li><b>Chiedilo esplicitamente</b> nei task grandi: <i>"Usa il grafo di Graphify prima di esplorare il codice"</i>.</li>
+      <li><b>Apri solo ciò che il grafo indica</b>, in intervalli di righe limitati.</li>
+    </ol>
+    <h3>Comandi (CLI <code>graphify</code>)</h3>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Domanda</th><th>Comando</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Chi usa X? Cos'è X?</td>
+          <td><code>graphify explain "PedidoMapper"</code></td>
+        </tr>
+        <tr>
+          <td>Cosa si rompe se cambio X? (impatto)</td>
+          <td><code>graphify affected "PedidoMapper"</code></td>
+        </tr>
+        <tr>
+          <td>Come arriva A fino a B? (flusso)</td>
+          <td><code>graphify path "PedidoController" "PagosClient"</code></td>
+        </tr>
+        <tr>
+          <td>Ricerca per concetto</td>
+          <td><code>graphify query "calcolo del totale dell'ordine"</code></td>
+        </tr>
+        <tr><td>Aggiornare (solo file modificati)</td><td><code>graphify update .</code></td></tr>
+        <tr><td>Vedere il grafo nel browser</td><td><code>graphify export html</code> &rarr; <code>graphify-out/graph.html</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota consejo">La skill ufficiale di Graphify aiuta a installare e usare lo strumento, ma non a <b>risparmiare</b>.
+      Una regola d'uso efficace dice: orientarsi con una query aggregata, approfondire solo se mancano informazioni, non ripetere la
+      domanda con grep e limitarsi a 3-4 chiamate prima di iniziare il task.</div>
+  </section>
+
+  <section id="cuando">
+    <h2>Quando sì e quando no</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4 class="si">Usa il grafo</h4><ul><li>Analisi d'impatto ("cosa si rompe se cambio questo mapper").</li><li>Flussi di dati su più layer.</li><li>Simboli molto usati (centinaia di risultati di grep).</li><li>Orientarsi in un repo che non conosci.</li></ul></div>
+      <div class="caja"><h4 class="no">Usa grep</h4><ul><li>Un nome di simbolo unico ed esatto.</li><li>Sai già quali file toccare.</li><li>Configurazione: YAML, properties, XML, annotazioni, route dichiarative (il grafo non le modella).</li><li>Codice di dipendenze di terze parti (non è nel grafo).</li></ul></div>
+    </div>
+    <div class="nota hecho">Si possono <b>aggregare</b> grafi di più repo (<code>add</code>), ma vengono solo concatenati: non sanno che un repo ne consuma un altro. Servono per query informative (ad es. via MCP), non per sviluppare.</div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Autovalutazione</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Se il grafo lo genera un plugin Maven del parent POM nella fase <code>package</code>, quando si
+        aggiorna?</p>
+      <ol><li>A ogni pipeline di CI</li><li>A ogni build locale che arriva alla fase <code>package</code> (ad es. <code>mvn clean install</code>)</li><li>Solo se esegui <code>graphify extract</code> a mano</li></ol>
+      <p class="explicacion">Il plugin viene saltato in CI di proposito; il grafo si genera in locale e si versiona.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Devi cambiare il valore di una proprietà in <code>application.yml</code>. Cosa fai?</p>
+      <ol><li>3 chiamate a <code>graphify explain</code></li><li>Rigenerare prima il grafo</li><li>Un grep o leggere direttamente il file: il grafo non modella la configurazione</li></ol>
+      <p class="explicacion">YAML, properties e annotazioni restano fuori dal grafo.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">A cosa serve una regola d'uso come <code>graphify-usage</code>?</p>
+      <ol><li>A far scegliere all'agente tra grafo e grep e a limitare le query, evitando che il grafo costi di più</li><li>A installare Graphify</li><li>A generare il grafo in CI</li></ol>
+      <p class="explicacion">Senza, un agente può consultare il grafo a ogni passo e accumulare turni.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.graphify.com/">docs.graphify.com</a><span>Documentazione ufficiale: quickstart, CLI,
+          aggiornamenti incrementali e hook (consultata il 2026-10-30).</span></li>
+      <li><a href="https://github.com/Graphify-Labs/graphify">GitHub Graphify-Labs/graphify</a><span>Codice sorgente e note
+          di rilascio.</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

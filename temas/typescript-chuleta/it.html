@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riepilogo di TypeScript · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="typescript-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Riepilogo di <span class="degradado">TypeScript</span></h1>
+    <p class="lead">La pagina per quando non ricordi come si faceva una cosa semplice in TypeScript.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><b>TypeScript</b> è JavaScript con i <b>tipi</b>: il compilatore (<code>tsc</code>) segnala gli errori prima dell'esecuzione e poi <b>cancella i tipi</b> per produrre JavaScript normale.</p>
+      <p>Qui trovi le basi con gli esempi più semplici possibili: variabili, testi, array, oggetti, condizioni, cicli, funzioni, classi, errori e moduli.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 660 230" role="img" aria-label="Il compilatore tsc verifica i tipi di persona.ts e genera persona.js, lo stesso codice senza tipi">
+        <rect x="10" y="20" width="250" height="190" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="24" y="44" font-weight="700">persona.ts</text>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="24" y="76">interface Persona {</text>
+          <text x="40" y="94">nombre: string;</text>
+          <text x="40" y="112">edad: number;</text>
+          <text x="24" y="130">}</text>
+          <text x="24" y="158">function saludar(p: Persona) {</text>
+          <text x="40" y="176">return 'Ciao ' + p.nombre;</text>
+          <text x="24" y="194">}</text>
+        </g>
+        <rect x="275" y="80" width="100" height="70" rx="8" fill="var(--acento)" fill-opacity=".2" stroke="var(--acento)"/>
+        <text x="325" y="110" text-anchor="middle" font-weight="700">tsc</text>
+        <text x="325" y="130" text-anchor="middle" class="t2" font-size="12">verifica</text>
+        <line x1="260" y1="115" x2="273" y2="115" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="375" y1="115" x2="388" y2="115" stroke="var(--acento)" stroke-width="2"/>
+        <polygon points="388,109 398,115 388,121" fill="var(--acento)"/>
+        <text x="325" y="180" text-anchor="middle" class="t2" font-size="12">i tipi</text>
+        <text x="325" y="196" text-anchor="middle" class="t2" font-size="12">spariscono</text>
+        <rect x="400" y="20" width="250" height="190" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="414" y="44" font-weight="700">persona.js</text>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="414" y="76" class="t2">// l'interface non esiste</text>
+          <text x="414" y="158">function saludar(p) {</text>
+          <text x="430" y="176">return 'Ciao ' + p.nombre;</text>
+          <text x="414" y="194">}</text>
+        </g>
+      </svg>
+      <p class="tenue">Per questo i tipi ti proteggono solo mentre scrivi il codice: se i dati arrivano dall'esterno (un'API), in esecuzione nessuno li verifica.</p>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Promemoria</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Variabili e tipi</h3>
+<pre><code>let edad: number = 30;
+let nombre: string = 'Ana';
+let activo: boolean = true;
+const PI = 3.14;          // const: non si può riassegnare
+let ciudad = 'Madrid';    // il tipo viene dedotto (string)
+
+typeof edad;              // 'number'
+Number('7');              // 7    (testo → numero)
+String(30);               // '30' (numero → testo)</code></pre>
+        <ul><li>Usa <code>const</code> di default e <code>let</code> se devi cambiare il valore. Mai <code>var</code>.</li><li>Nelle variabili non serve indicare il tipo: TS lo deduce.</li></ul></div>
+
+      <div class="caja"><h3>Operatori</h3>
+<pre><code>5 + 3;         // 8
+7 / 2;         // 3.5
+7 % 2;         // 1
+x++;  x += 5;
+
+a === b   a !== b   a &gt; b   a &lt;= b
+&amp;&amp; (e)   || (o)   ! (non)
+const tipo = edad &gt;= 18 ? 'adulto' : 'minorenne';</code></pre>
+        <ul><li>Confronta sempre con <code>===</code> (tre uguali): <code>==</code> converte i tipi e riserva sorprese.</li></ul></div>
+
+      <div class="caja"><h3>Testi (string)</h3>
+<pre><code>const s = 'Ciao mondo';
+s.length;               // 10
+s.toUpperCase();        // 'CIAO MONDO'
+s.includes('mondo');    // true
+s.slice(0, 4);          // 'Ciao'
+s.split(' ');           // ['Ciao', 'mondo']
+s.replace('Ciao', 'Addio');  // 'Addio mondo'
+'  ciao  '.trim();      // 'ciao'
+
+`${nombre} ha ${edad} anni`;   // 'Ana ha 30 anni'</code></pre>
+        <ul><li>Con i backtick (<code>`…`</code>) puoi inserire variabili con <code>${}</code>.</li></ul></div>
+
+      <div class="caja"><h3>Array</h3>
+<pre><code>const frutas: string[] = ['Mela', 'Banana', 'Arancia'];
+frutas[0];                  // 'Mela'
+frutas.length;              // 3
+frutas.push('Pera');        // aggiunge in fondo
+frutas.pop();               // rimuove l'ultimo
+frutas.includes('Banana');  // true
+frutas.indexOf('Arancia');  // 2
+frutas.join(', ');          // 'Mela, Banana, Arancia'
+const numeros = [1, 2, 3];  // number[]</code></pre></div>
+
+      <div class="caja"><h3>Scorrere e filtrare array</h3>
+<pre><code>const numeros = [1, 2, 3, 4];
+numeros.map(n =&gt; n * 2);          // [2, 4, 6, 8]
+numeros.filter(n =&gt; n % 2 === 0); // [2, 4]
+numeros.find(n =&gt; n &gt; 2);         // 3
+numeros.some(n =&gt; n &gt; 3);         // true
+numeros.reduce((a, b) =&gt; a + b, 0);  // 10 (somma)
+frutas.forEach(f =&gt; console.log(f));</code></pre>
+        <ul><li><code>map</code> e <code>filter</code> non modificano l'array originale: ne restituiscono uno nuovo.</li></ul></div>
+
+      <div class="caja"><h3>Oggetti e interfacce</h3>
+<pre><code>interface Persona {
+  nombre: string;
+  edad: number;
+}
+
+const ana: Persona = { nombre: 'Ana', edad: 30 };
+ana.nombre;              // 'Ana'
+ana.edad = 31;
+
+const { nombre, edad } = ana;   // estrarre campi
+const copia = { ...ana, edad: 40 };  // copia cambiandone uno</code></pre>
+        <ul><li>Una <code>interface</code> descrive la forma di un oggetto: quali campi ha e di che tipo.</li></ul></div>
+
+      <div class="caja"><h3>Opzionali, null e undefined</h3>
+<pre><code>interface Persona {
+  nombre: string;
+  telefono?: string;     // opzionale (può mancare)
+}
+
+let apodo: string | null = null;
+
+ana.telefono?.trim();    // undefined se non c'è il telefono
+apodo ?? 'senza soprannome';    // 'senza soprannome' (valore se è null)</code></pre>
+        <ul><li><code>?.</code> evita l'errore di usare qualcosa che non esiste; <code>??</code> fornisce un valore predefinito.</li></ul></div>
+
+      <div class="caja"><h3>type e unioni</h3>
+<pre><code>type Color = 'rosso' | 'verde' | 'blu';   // solo uno di questi
+let c: Color = 'rosso';
+c = 'rosa';              // errore: non è un Color
+
+type Id = number | string;   // numero o testo
+let id: Id = 1;
+id = 'abc';              // va bene anche questo</code></pre>
+        <ul><li><code>|</code> significa "oppure". <code>type</code> serve a dare un nome a qualsiasi tipo; per gli oggetti puoi usare <code>type</code> o <code>interface</code>.</li></ul></div>
+
+      <div class="caja"><h3>Condizioni</h3>
+<pre><code>if (edad &gt;= 18) {
+  console.log('Adulto');
+} else if (edad &gt;= 13) {
+  console.log('Adolescente');
+} else {
+  console.log('Bambino');
+}
+
+switch (dia) {
+  case 'sabato':
+  case 'domenica':
+    console.log('weekend');
+    break;
+  default:
+    console.log('feriale');
+}</code></pre></div>
+
+      <div class="caja"><h3>Cicli</h3>
+<pre><code>for (let i = 0; i &lt; 3; i++) {
+  console.log(i);          // 0 1 2
+}
+for (const fruta of frutas) {     // valori di un array
+  console.log(fruta);
+}
+for (const clave in ana) {        // chiavi di un oggetto
+  console.log(clave);      // nombre, edad
+}
+while (contador &lt; 3) {
+  contador++;
+}
+break;      // uscire dal ciclo
+continue;   // passare al giro successivo</code></pre></div>
+
+      <div class="caja"><h3>Funzioni</h3>
+<pre><code>function sumar(a: number, b: number): number {
+  return a + b;
+}
+const doble = (n: number) =&gt; n * 2;   // arrow function
+
+function saludar(nombre = 'mondo'): void {   // void = non restituisce nulla
+  console.log(`Ciao ${nombre}`);
+}
+
+sumar(2, 3);     // 5
+doble(4);        // 8
+saludar();       // Ciao mondo</code></pre>
+        <ul><li>Indica sempre il tipo dei parametri; quello di ritorno di solito TS lo deduce.</li></ul></div>
+
+      <div class="caja"><h3>Classi</h3>
+<pre><code>class Persona {
+  constructor(
+    public nombre: string,
+    private edad: number,
+  ) {}
+
+  esMayorDeEdad(): boolean {
+    return this.edad &gt;= 18;
+  }
+}
+
+const ana = new Persona('Ana', 30);
+ana.nombre;              // 'Ana'
+ana.esMayorDeEdad();     // true</code></pre>
+        <ul><li>Mettere <code>public</code>/<code>private</code> nel costruttore crea il campo e lo valorizza in un colpo solo.</li></ul></div>
+
+      <div class="caja"><h3>Ereditarietà e interfacce</h3>
+<pre><code>interface Animal {
+  sonido(): string;
+}
+class Perro implements Animal {
+  sonido() { return 'Bau'; }
+}
+class Gato implements Animal {
+  sonido() { return 'Miao'; }
+}
+
+const a: Animal = new Perro();
+a.sonido();              // 'Bau'
+
+class Cachorro extends Perro { }   // ereditarietà di classe</code></pre></div>
+
+      <div class="caja"><h3>Generics</h3>
+<pre><code>function primero&lt;T&gt;(lista: T[]): T {
+  return lista[0];
+}
+
+primero([1, 2, 3]);          // 1 (T = number)
+primero(['Ana', 'Luis']);    // 'Ana' (T = string)
+
+const numeros: Array&lt;number&gt; = [1, 2, 3];  // uguale a number[]</code></pre>
+        <ul><li><code>&lt;T&gt;</code> è un "tipo jolly": la funzione va bene per qualsiasi tipo e TS sa quale restituisce.</li></ul></div>
+
+      <div class="caja"><h3>Utility type più usati</h3>
+<pre><code>Partial&lt;Persona&gt;            // tutti i campi opzionali
+Pick&lt;Persona, 'nombre'&gt;     // solo { nombre }
+Omit&lt;Persona, 'edad'&gt;       // tutto tranne edad
+Record&lt;string, number&gt;      // oggetto chiave → valore
+
+const edades: Record&lt;string, number&gt; = { Ana: 30, Luis: 25 };
+edades['Ana'];              // 30</code></pre>
+        <ul><li>Creano un nuovo tipo a partire da un altro, senza doverlo copiare a mano.</li></ul></div>
+
+      <div class="caja"><h3>Errori</h3>
+<pre><code>try {
+  JSON.parse('questo non è JSON');
+} catch (error) {
+  console.log('Impossibile leggerlo');
+} finally {
+  console.log('Questo viene eseguito sempre');
+}
+
+throw new Error("L'età non può essere negativa");</code></pre>
+        <ul><li>Evita il tipo <code>any</code> (disattiva i controlli). Se non sai cosa arriva, usa <code>unknown</code> e verificalo prima di usarlo.</li></ul></div>
+
+      <div class="caja"><h3>async / await</h3>
+<pre><code>async function cargarPersona(): Promise&lt;Persona&gt; {
+  const respuesta = await fetch('/api/personas/1');
+  return respuesta.json();
+}
+
+const ana = await cargarPersona();</code></pre>
+        <ul><li>Una <code>Promise</code> è un valore che arriverà più tardi; <code>await</code> aspetta che arrivi. Si usa solo dentro una funzione <code>async</code>.</li></ul></div>
+
+      <div class="caja"><h3>Moduli (import / export)</h3>
+<pre><code>// saludos.ts
+export function saludar(nombre: string) {
+  return `Ciao ${nombre}`;
+}
+export interface Persona { nombre: string; }
+
+// app.ts
+import { saludar, Persona } from './saludos';
+saludar('Ana');          // 'Ciao Ana'</code></pre>
+        <ul><li>Ogni file è un modulo: ciò che non ha <code>export</code> non è visibile dall'esterno.</li></ul></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.typescriptlang.org/docs/handbook/intro.html">TypeScript Handbook</a><span>La guida ufficiale del linguaggio</span></li>
+      <li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html">Utility Types</a><span>Partial, Pick, Omit, Record e gli altri, con esempi</span></li>
+      <li><a href="https://www.typescriptlang.org/cheatsheets/">Cheat sheet ufficiali</a><span>Promemoria visivi su tipi, interfacce, classi e controllo di flusso</span></li>
+      <li><a href="https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array">MDN · Array</a><span>Tutti i metodi degli array (map, filter, find…)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

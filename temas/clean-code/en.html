@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clean code · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="clean-code">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Clean <span class="degradado">code</span></h1>
+    <p class="lead">Code that someone else understands at first glance and can change without fear.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>Code is read far more often than it is written. <b>Clean code</b> is code you understand effortlessly: <b>intention-revealing names</b>, <b>small functions</b> that do <b>one thing</b>, <b>few parameters</b>, <b>no hidden side effects</b> and no duplication.</p>
+      <p>It is not a list of rigid rules but a habit: leave every file a little better than you found it (the <b>boy scout rule</b>).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Before: cryptic names, everything mixed up</span>
+          <pre><code>// calculates
+double calc(List&lt;Linea&gt; l, boolean f, String c) {
+  double t = 0;
+  for (Linea x : l) {
+    t += x.p * x.q;
+  }
+  if (f) {
+    t = t * 0.9;
+  }
+  if (c != null &amp;&amp; c.equals("VERANO")) {
+    t = t - 5;
+  }
+  log.info("total " + t);
+  repo.guardarTotal(t);   // hidden side effect!
+  return t;
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">After: each function says what it does</span>
+          <pre><code>private static final BigDecimal DESCUENTO_FIEL =
+    new BigDecimal("0.90");
+
+BigDecimal calcularTotal(Pedido pedido) {
+  BigDecimal subtotal = sumarLineas(pedido.lineas());
+  BigDecimal conFidelidad = aplicarFidelidad(
+      subtotal, pedido.cliente());
+  return pedido.cupon()
+      .map(c -&gt; c.aplicarA(conFidelidad))
+      .orElse(conFidelidad);
+}
+
+private BigDecimal sumarLineas(List&lt;Linea&gt; lineas) {
+  return lineas.stream()
+      .map(Linea::importe)
+      .reduce(BigDecimal.ZERO, BigDecimal::add);
+}
+
+private BigDecimal aplicarFidelidad(
+    BigDecimal importe, Cliente cliente) {
+  return cliente.esFiel()
+      ? importe.multiply(DESCUENTO_FIEL)
+      : importe;
+}
+// Saving is the caller's responsibility.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="rejilla">
+      <div class="caja"><h3>Names</h3><p><code>diasDesdeUltimoPedido</code>, not <code>d</code>. Booleans as a question: <code>esFiel</code>, <code>tieneStock</code>.</p></div>
+      <div class="caja"><h3>Functions</h3><p>Short, a single level of abstraction and <b>0-3 parameters</b>. If you need more, group them into an object.</p></div>
+      <div class="caja"><h3>No surprises</h3><p>A <code>calcular</code> does not save; a <code>get</code> does not modify. No boolean flags that change what the function does.</p></div>
+      <div class="caja"><h3>DRY with judgment</h3><p>Remove duplicated logic, but don't merge two things that only <b>look alike</b>: if they change for different reasons, keep them apart.</p></div>
+      <div class="caja"><h3>Comments</h3><p>Only for the <b>why</b> (a decision, a constraint). If they explain the what, improve the name.</p></div>
+      <div class="caja"><h3>Boy scout</h3><p>When you touch a file, improve something small: a name, a long method. Don't mix it with big functional changes.</p></div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Most common code smells</h2>
+    <ul>
+      <li><b>Long method / large class</b>: it does too many things. Extract methods or classes.</li>
+      <li><b>Long parameter list</b>: introduce a parameter object.</li>
+      <li><b>Duplicated code</b>: extract the common part.</li>
+      <li><b>Magic numbers and strings</b>: use named constants.</li>
+      <li><b>Primitive obsession</b>: a <code>String email</code> everywhere is asking for an <code>Email</code> type.</li>
+      <li><b>Dead and commented-out code</b>: delete it, that is what version control is for.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884">R. C. Martin · Clean Code (book)</a><span>The classic reference: names, functions, comments, smells</span></li>
+      <li><a href="https://refactoring.guru/es/refactoring/smells">Refactoring.Guru · Code smells</a><span>Catalog of smells with their refactorings (Spanish edition)</span></li>
+      <li><a href="https://martinfowler.com/books/refactoring.html">M. Fowler · Refactoring</a><span>How to improve design in small, safe steps</span></li>
+      <li><a href="https://martinfowler.com/bliki/BeckDesignRules.html">M. Fowler · Beck Design Rules</a><span>The four rules of simple design</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APM: Anwendungen überwachen · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="apm">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>APM: <span class="degradado">Anwendungen</span> überwachen</h1>
+    <p class="lead">Werkzeuge, die in Produktion messen, wie lange deine Services brauchen, wo sie fehlschlagen und von wem sie abhängen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>APM</b> (Application Performance Monitoring) ist ein Werkzeug, das über einen <b>Agenten</b> neben deiner Anwendung automatisch <b>Antwortzeiten</b>, <b>Fehler</b>, <b>Traces</b> jeder Anfrage und die <b>Abhängigkeitskarte</b> zwischen Services, Datenbanken und externen APIs sammelt.</p>
+      <p>Es stellt alles in Dashboards dar und löst <b>Alarme</b> aus, wenn etwas schlechter wird. Bekannte Produkte: <b>Dynatrace</b>, <b>Datadog</b>, <b>New Relic</b> und <b>Elastic APM</b>; oder ein offener Stack mit OpenTelemetry, Prometheus, Grafana und Jaeger.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 280" role="img" aria-label="Jeder Service trägt einen Agenten, der Metriken, Traces und Fehler an die APM-Plattform sendet; diese zeigt Dashboards, die Abhängigkeitskarte und löst Alarme aus">
+        <g stroke-width="2">
+          <rect x="10" y="30" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="10" y="110" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="10" y="190" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <rect x="300" y="60" width="200" height="160" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="590" y="30" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="590" y="110" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="590" y="190" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="14" font-weight="bold" text-anchor="middle">
+          <text x="110" y="57">personas-api</text>
+          <text x="110" y="137">libros-api</text>
+          <text x="110" y="217">Datenbank</text>
+          <text x="400" y="110">APM-Plattform</text>
+          <text x="690" y="57">Dashboards</text>
+          <text x="690" y="137">Abhängigkeitskarte</text>
+          <text x="690" y="217">Alarme</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="110" y="77">+ Agent</text>
+          <text x="110" y="157">+ Agent</text>
+          <text x="110" y="237">Sicht aus den Aufrufen</text>
+          <text x="400" y="135">Metriken · Traces</text>
+          <text x="400" y="153">Fehler · Logs</text>
+          <text x="400" y="185">Dynatrace · Datadog</text>
+          <text x="400" y="202">New Relic · Elastic APM</text>
+          <text x="690" y="77">p95-Latenz · Fehler · Traffic</text>
+          <text x="690" y="157">wer wen aufruft</text>
+          <text x="690" y="237">Hinweis an den Bereitschaftsdienst</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2" fill="none">
+          <path d="M210,60 L300,110"/>
+          <path d="M210,140 L300,140"/>
+          <path d="M210,220 L300,180"/>
+          <path d="M500,110 L590,60"/>
+          <path d="M500,140 L590,140"/>
+          <path d="M500,180 L590,220"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Was gemessen wird</th><th>Beispiel</th><th>Wofür es dir nützt</th></tr></thead>
+        <tbody>
+          <tr><td>Antwortzeiten</td><td>p50, p95, p99 von <code>GET /personas/{id}</code></td><td>Sehen, ob ein Deployment einen Endpoint langsamer gemacht hat. Das <b>p95</b> ist die Zeit, unter der 95 % der Anfragen liegen.</td></tr>
+          <tr><td>Fehler</td><td>% der 5xx-Antworten, Exceptions mit Stack Trace</td><td>Einen Fehler erkennen, bevor ein Nutzer ihn meldet</td></tr>
+          <tr><td>Traffic</td><td>Anfragen pro Minute</td><td>Lastspitzen mit Langsamkeit in Verbindung bringen</td></tr>
+          <tr><td>Traces</td><td>Kaskade einer konkreten Anfrage</td><td>Wissen, welcher Abschnitt langsam ist (siehe <a href="../trazabilidad-distribuida/index.html">verteiltes Tracing</a>)</td></tr>
+          <tr><td>Abhängigkeiten</td><td>Karte der Services, DBs, externen APIs</td><td>Wissen, wen ein Ausfall betrifft</td></tr>
+          <tr><td>Ressourcen</td><td>CPU, Speicher, GC, JVM-Threads</td><td>Memory Leaks oder lange Pausen finden</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Der Agent</h3>
+    <p>Ein <b>Agent</b> ist eine Bibliothek, die sich ohne Codeänderung an die Anwendung hängt (in Java mit <code>-javaagent</code>) und automatisch HTTP, JDBC, Kafka usw. instrumentiert. Manche Produkte injizieren ihn in Kubernetes/OpenShift von selbst. Der offene OpenTelemetry-Agent sendet die Daten an fast jedes APM.</p>
+    <pre data-archivo="Start mit dem OpenTelemetry-Agenten"><code>java -javaagent:opentelemetry-javaagent.jar \
+     -Dotel.service.name=personas-api \
+     -Dotel.exporter.otlp.endpoint=${OTEL_ENDPOINT} \
+     -jar personas-api.jar</code></pre>
+    <h3>Nützliche Alarme</h3>
+    <ul>
+      <li>Auf das ausgerichtet, was der Nutzer merkt: <b>Fehlerrate</b> und <b>p95-Latenz</b>, nicht "CPU bei 70 %".</li>
+      <li>Mit Schwellenwert und Dauer (<i>"Fehler &gt; 2 % für 5 Min"</i>), um Fehlalarme zu vermeiden.</li>
+      <li>Jeder Alarm mit einem Verantwortlichen und einer Anleitung (Link zu einem Runbook: Schritt-für-Schritt-Anleitung zur Lösung).</li>
+    </ul>
+    <p class="tenue">Die Konzepte Logs, Metriken und Traces stehen in <a href="../observabilidad/index.html">Observability</a>; das APM schaut man sich vor allem in Produktion und Pre an (siehe <a href="../entornos/index.html">Umgebungen</a>).</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Nur den Durchschnitt ansehen</b>: versteckt die langsamen Nutzer. Nutze Perzentile.</li>
+      <li><b>Zu viele Alarme</b>: Das Team ignoriert am Ende alle.</li>
+      <li><b>Kein Service-Name und keine Version</b>: Du weißt nicht, welches Deployment es verschlechtert hat.</li>
+      <li><b>Personenbezogene Daten in Traces oder Labels</b> (Namen, Dokumente, Tokens): Das APM speichert und zeigt sie.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.dynatrace.com/docs">Dynatrace Docs</a><span>OneAgent, Services und Alarme</span></li>
+      <li><a href="https://docs.datadoghq.com/tracing/">Datadog APM</a><span>Traces, Service Map und Monitore</span></li>
+      <li><a href="https://docs.newrelic.com/docs/apm/">New Relic APM</a><span>Agenten und Performance-Dashboards</span></li>
+      <li><a href="https://www.elastic.co/docs/solutions/observability/apm">Elastic APM</a><span>APM auf Elasticsearch und Kibana</span></li>
+      <li><a href="https://opentelemetry.io/docs/zero-code/java/agent/">OpenTelemetry Java agent</a><span>Automatische Instrumentierung ohne Codeänderung</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

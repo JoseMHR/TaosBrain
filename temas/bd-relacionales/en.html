@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relational databases · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="bd-relacionales">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Relational <span class="degradado">databases</span></h1>
+    <p class="lead">Storing data in tables that relate to each other through keys.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A relational database stores information in <b>tables</b>: each <b>row</b> is a record (a person) and each <b>column</b> is a piece of data (their name, their age).</p>
+      <p>Each row is identified by a unique <b>primary key (PK)</b>, and one table points to another with a <b>foreign key (FK)</b>. This avoids repeating data, and the database guarantees that relationships stay consistent. You query it with <a href="../sql-chuleta/index.html">SQL</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Table personas with primary key id and table mascotas with foreign key persona_id pointing to personas.id; one-to-many relationship">
+        <!-- personas -->
+        <rect x="20" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="155" y="45" text-anchor="middle" font-weight="700">personas</text>
+        <line x1="20" y1="56" x2="290" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="35" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="95" y="78" class="t2">nombre</text>
+          <text x="200" y="78" class="t2">edad</text>
+          <text x="35" y="108">1</text><text x="95" y="108">Ana</text><text x="200" y="108">30</text>
+          <text x="35" y="133">2</text><text x="95" y="133">Luis</text><text x="200" y="133">25</text>
+          <text x="35" y="158">3</text><text x="95" y="158">Marta</text><text x="200" y="158">41</text>
+        </g>
+        <text x="155" y="180" text-anchor="middle" font-size="12" class="t2">PK: id (unique, never null)</text>
+
+        <!-- mascotas -->
+        <rect x="430" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="565" y="45" text-anchor="middle" font-weight="700">mascotas</text>
+        <line x1="430" y1="56" x2="700" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="445" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="495" y="78" class="t2">nombre</text>
+          <text x="590" y="78" fill="var(--acento-2)" font-weight="700">persona_id</text>
+          <text x="445" y="108">1</text><text x="495" y="108">Toby</text><text x="620" y="108">1</text>
+          <text x="445" y="133">2</text><text x="495" y="133">Misi</text><text x="620" y="133">1</text>
+          <text x="445" y="158">3</text><text x="495" y="158">Rex</text><text x="620" y="158">2</text>
+        </g>
+        <text x="565" y="180" text-anchor="middle" font-size="12" class="t2">FK: persona_id → personas.id</text>
+
+        <!-- arrow -->
+        <defs><marker id="bdr-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento-2)"/></marker></defs>
+        <path d="M430 105 C 370 105, 350 105, 292 105" fill="none" stroke="var(--acento-2)" stroke-width="2" marker-end="url(#bdr-f)"/>
+        <text x="360" y="95" text-anchor="middle" font-size="13" font-weight="700">1 — N</text>
+        <text x="360" y="215" text-anchor="middle" font-size="13" class="t2">A person can have many pets; each pet has exactly one owner.</text>
+        <text x="360" y="237" text-anchor="middle" font-size="13" class="t2">Ana (id 1) has Toby and Misi; Marta has none.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="relaciones" class="ficha-bloque">
+    <h2>Relationship types</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Relationship</th><th>Example</th><th>How to model it</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 — 1</b></td><td>A person and their ID card</td><td>FK with a <code>UNIQUE</code> constraint in one of the two tables.</td></tr>
+          <tr><td><b>1 — N</b></td><td>A person and their pets</td><td>FK on the "many" side: <code>mascotas.persona_id</code>.</td></tr>
+          <tr><td><b>N — M</b></td><td>People and the books they have read</td><td><b>Join table</b> <code>lecturas(persona_id, libro_id)</code> with two FKs.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="esquema.sql"><code>CREATE TABLE personas (
+  id     INT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  edad   INT
+);
+
+CREATE TABLE mascotas (
+  id         INT PRIMARY KEY,
+  nombre     VARCHAR(100) NOT NULL,
+  persona_id INT REFERENCES personas(id)   -- FK
+);
+
+-- The FK prevents "orphan" pets:
+INSERT INTO mascotas VALUES (4, 'Nube', 99);  -- ERROR: person 99 does not exist</code></pre>
+
+    <h3>Normalization made simple</h3>
+    <p>Normalizing means <b>splitting data across tables so it is not repeated</b>. The first three normal forms are almost always enough:</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Form</th><th>Rule</th><th>Bad</th><th>Good</th></tr></thead>
+        <tbody>
+          <tr><td><b>1NF</b></td><td>A single value per cell, no lists.</td><td><code>mascotas = 'Toby, Misi'</code></td><td>One row per pet in its own table.</td></tr>
+          <tr><td><b>2NF</b></td><td>Every column depends on the <b>whole</b> key (matters with composite keys).</td><td>In <code>lecturas(persona_id, libro_id, titulo)</code> the title depends only on the book.</td><td><code>titulo</code> goes to the <code>libros</code> table.</td></tr>
+          <tr><td><b>3NF</b></td><td>No column depends on another column that is not the key.</td><td><code>personas(…, ciudad, pais)</code>: the country depends on the city.</td><td>Table <code>ciudades(id, nombre, pais)</code> and <code>personas.ciudad_id</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota consejo">Sometimes you <b>denormalize</b> on purpose (copying a value to read faster). Only do it when there is a measured performance problem.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Not declaring FKs</b> "because the application already checks it": you will end up with orphan rows.</li>
+      <li><b>Storing lists in a column</b> (<code>'Toby,Misi'</code>): you can't filter or join properly. Use another table.</li>
+      <li><b>Using data that changes as the PK</b> (email, name). Prefer a meaningless id.</li>
+      <li><b>Forgetting indexes on FKs</b>: JOINs on <code>persona_id</code> will be slow. See <a href="../indices-sql/index.html">indexes</a>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL · Constraints</a><span>PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL and CHECK</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/tutorial-fk.html">PostgreSQL · Tutorial: Foreign Keys</a><span>Referential integrity explained with a short example</span></li>
+      <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/tables-and-table-clusters.html">Oracle · Tables and Table Clusters</a><span>Concepts of tables, rows, columns and constraints</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

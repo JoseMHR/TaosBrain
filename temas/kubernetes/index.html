@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubernetes · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="kubernetes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Kubernetes</span></h1>
+    <p class="lead">Pods, deployments, services y config: lo mínimo para entender un despliegue.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>Kubernetes</b> (k8s) orquesta contenedores en un <b>clúster</b> de máquinas (<b>nodos</b>). Tú declaras en YAML el <b>estado deseado</b> ("3 réplicas de pedidos:1.4") y k8s lo mantiene: reparte, reinicia y sustituye lo que falle.</p>
+      <p>Piezas clave: el <b>pod</b> (uno o varios contenedores juntos), el <b>deployment</b> (gestiona réplicas y actualizaciones), el <b>service</b> (IP y DNS estables delante de los pods) y el <b>ingress</b> (entrada HTTP desde fuera).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 300" role="img" aria-label="Una petición entra por el ingress, pasa al service pedidos y se reparte entre tres pods del deployment, que leen un ConfigMap y un Secret">
+        <defs>
+          <marker id="k8-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="120" y="10" width="670" height="280" rx="14" fill="none" stroke="var(--borde)" stroke-dasharray="6 4"/>
+        <text x="135" y="32" class="t2" font-size="12">clúster · namespace tienda</text>
+
+        <g text-anchor="middle">
+          <text x="55" y="145" font-size="13">Usuario</text>
+          <text x="55" y="163" class="t2" font-size="11">tienda.ejemplo.com</text>
+          <rect x="150" y="115" width="120" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="210" y="140" font-weight="bold">Ingress</text>
+          <text x="210" y="158" class="t2" font-size="11">/api/pedidos</text>
+          <rect x="310" y="115" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="375" y="140" font-weight="bold">Service</text>
+          <text x="375" y="158" class="t2" font-size="11">pedidos · ClusterIP</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#k8-fl)">
+          <path d="M95,145 L148,145"/>
+          <path d="M270,145 L308,145"/>
+          <path d="M440,145 L498,75"/>
+          <path d="M440,145 L498,145"/>
+          <path d="M440,145 L498,215"/>
+        </g>
+
+        <rect x="480" y="40" width="190" height="220" rx="12" fill="none" stroke="var(--acento-2)"/>
+        <text x="575" y="58" text-anchor="middle" font-size="12">Deployment pedidos · replicas: 3</text>
+        <g text-anchor="middle" font-size="12">
+          <rect x="500" y="65" width="150" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="575" y="82">pod pedidos-7f9c-a</text>
+          <text x="575" y="97" class="t2" font-size="10">nodo 1 · ready</text>
+          <rect x="500" y="125" width="150" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="575" y="142">pod pedidos-7f9c-b</text>
+          <text x="575" y="157" class="t2" font-size="10">nodo 2 · ready</text>
+          <rect x="500" y="185" width="150" height="40" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="575" y="202">pod pedidos-7f9c-c</text>
+          <text x="575" y="217" class="t2" font-size="10">arrancando · sin tráfico</text>
+        </g>
+        <text x="575" y="248" text-anchor="middle" class="t2" font-size="10">selector app=pedidos</text>
+
+        <g text-anchor="middle" font-size="12">
+          <rect x="690" y="90" width="90" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="735" y="115">ConfigMap</text>
+          <rect x="690" y="160" width="90" height="40" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="735" y="185">Secret</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2" stroke-dasharray="4 3">
+          <path d="M690,110 L670,110"/><path d="M690,180 L670,180"/>
+        </g>
+      </svg>
+      <p class="tenue">El service solo envía tráfico a los pods cuya <b>readiness probe</b> está OK. Si un pod muere, el deployment crea otro.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Deployment + Service">
+        <pre data-archivo="pedidos.yaml"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedidos
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: pedidos }
+  strategy:
+    type: RollingUpdate               # sustituye pods poco a poco, sin cortar el servicio
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: pedidos }
+    spec:
+      containers:
+        - name: pedidos
+          image: registro.ejemplo.com/pedidos:1.4.0
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: pedidos-config }
+            - secretRef: { name: pedidos-secret }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }   # lo reservado para planificar
+            limits:   { memory: 768Mi }             # si lo supera, OOMKilled
+          readinessProbe:                           # ¿puede recibir tráfico?
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+          livenessProbe:                            # ¿sigue vivo? si no, se reinicia
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            initialDelaySeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedidos
+spec:
+  type: ClusterIP           # solo dentro del clúster; LoadBalancer = IP pública
+  selector: { app: pedidos }
+  ports: [{ port: 80, targetPort: 8080 }]</code></pre>
+      </div>
+      <div class="tab" data-titulo="Ingress y config">
+        <pre data-archivo="ingress.yaml"><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tienda
+spec:
+  rules:
+    - host: tienda.ejemplo.com
+      http:
+        paths:
+          - path: /api/pedidos
+            pathType: Prefix
+            backend: { service: { name: pedidos, port: { number: 80 } } }</code></pre>
+        <pre><code>kubectl create configmap pedidos-config --from-literal=SPRING_PROFILES_ACTIVE=prod
+kubectl create secret generic pedidos-secret --from-literal=DB_PASSWORD="${DB_PASSWORD}"</code></pre>
+        <p class="tenue">Un <code>Secret</code> solo va en base64, no cifrado: limita quién puede leerlo (RBAC) y no lo subas a Git en claro.</p>
+      </div>
+      <div class="tab" data-titulo="kubectl esencial">
+        <pre><code>kubectl config get-contexts         # a qué clústeres puedes apuntar
+kubectl config use-context &lt;ctx&gt;
+kubectl get pods -n tienda -o wide
+kubectl get deploy,svc,ingress
+kubectl describe pod &lt;pod&gt;          # eventos: por qué no arranca
+kubectl logs -f &lt;pod&gt; [--previous]  # logs (del contenedor anterior si reinició)
+kubectl exec -it &lt;pod&gt; -- sh
+kubectl apply -f pedidos.yaml       # crear/actualizar declarativo
+kubectl rollout status deploy/pedidos
+kubectl rollout undo deploy/pedidos # volver a la versión anterior
+kubectl scale deploy/pedidos --replicas=5
+kubectl port-forward svc/pedidos 8080:80   # probar en local
+kubectl top pods                    # consumo de CPU/memoria</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Liveness igual que readiness</b> o comprobando la base de datos: si la BD cae, k8s reinicia todos los pods en bucle. Liveness solo debe mirar el propio proceso.</li>
+      <li><b>Sin <code>requests</code>/<code>limits</code></b>: un pod puede acaparar el nodo; con límite de memoria muy bajo verás <code>OOMKilled</code>.</li>
+      <li><b>Labels que no casan</b> entre el <code>selector</code> del service y los pods: el service no tiene endpoints y todo da 503.</li>
+      <li><b><code>CrashLoopBackOff</code></b>: el contenedor arranca y muere. Mira <code>kubectl logs --previous</code> y <code>describe</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://kubernetes.io/es/docs/concepts/">Kubernetes · Conceptos</a><span>Documentación oficial en español: pods, controladores, red, configuración</span></li>
+      <li><a href="https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/">Deployment</a><span>Réplicas, rolling update y rollback</span></li>
+      <li><a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Liveness, Readiness y Startup Probes</a><span>Qué comprueba cada sonda y cuándo usarla</span></li>
+      <li><a href="https://kubernetes.io/docs/reference/kubectl/quick-reference/">kubectl Quick Reference</a><span>Chuleta oficial de comandos</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

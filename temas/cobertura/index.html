@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobertura de tests con JaCoCo · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="cobertura">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Cobertura con <span class="degradado">JaCoCo</span></h1>
+    <p class="lead">Qué parte del código ejecutan tus tests: líneas, ramas y lo que el porcentaje no te cuenta.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>La <b>cobertura</b> mide qué código se ha <b>ejecutado</b> durante los tests. En Java la calcula <b>JaCoCo</b>: un agente que se engancha a la JVM al lanzar los tests y genera un informe (HTML para leer, XML para <a href="../sonarqube/index.html">SonarQube</a>).</p>
+      <p>Las dos cifras que importan: <b>líneas</b> (¿se ejecutó esta línea?) y <b>ramas</b> (¿se probaron el <code>true</code> y el <code>false</code> de cada <code>if</code>?). Es un indicador de <b>lo que no está probado</b>, no una garantía de calidad.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Un método con un if. Con un solo test que pasa edad 30, todas las líneas que se ejecutan aparecen en verde salvo el return false en rojo, y la línea del if en amarillo porque solo se ha probado una de sus dos ramas. Resultado: 2 de 3 líneas (67 %) y 1 de 2 ramas (50 %).">
+        <g font-family="var(--mono)" font-size="13">
+          <rect x="10" y="15" width="440" height="190" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="25" y="45">boolean esAdulta(int edad) {</text>
+          <rect x="18" y="58" width="424" height="26" rx="4" fill="var(--aviso)" opacity=".3"/>
+          <text x="40" y="76">if (edad &gt;= 18) {</text>
+          <rect x="18" y="88" width="424" height="26" rx="4" fill="var(--ok)" opacity=".3"/>
+          <text x="60" y="106">return true;</text>
+          <text x="40" y="136">}</text>
+          <rect x="18" y="145" width="424" height="26" rx="4" fill="var(--peligro)" opacity=".3"/>
+          <text x="40" y="163">return false;</text>
+          <text x="25" y="193">}</text>
+        </g>
+        <g font-size="13">
+          <text x="475" y="40" font-weight="700">Un único test: esAdulta(30)</text>
+          <rect x="475" y="55" width="16" height="16" rx="3" fill="var(--ok)" opacity=".6"/><text x="500" y="68">verde: ejecutada</text>
+          <rect x="475" y="80" width="16" height="16" rx="3" fill="var(--aviso)" opacity=".6"/><text x="500" y="93">amarillo: rama a medias (1 de 2)</text>
+          <rect x="475" y="105" width="16" height="16" rx="3" fill="var(--peligro)" opacity=".6"/><text x="500" y="118">rojo: nunca ejecutada</text>
+          <text x="475" y="155" font-weight="700">Líneas: 2 de 3 → 67 %</text>
+          <text x="475" y="180" font-weight="700">Ramas: 1 de 2 → 50 %</text>
+          <text x="475" y="205" class="t2" font-size="12">Falta un test con edad 17.</text>
+        </g>
+        <text x="10" y="238" font-size="12" class="t2">Así pinta JaCoCo el informe HTML. Las llaves y la firma no cuentan como líneas ejecutables.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+<pre data-archivo="pom.xml (fragmento)"><code>&lt;plugin&gt;
+  &lt;groupId&gt;org.jacoco&lt;/groupId&gt;
+  &lt;artifactId&gt;jacoco-maven-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;excludes&gt;
+      &lt;!-- Código generado por MapStruct y arranque de la app --&gt;
+      &lt;exclude&gt;**/*MapperImpl.class&lt;/exclude&gt;
+      &lt;exclude&gt;**/*Application.class&lt;/exclude&gt;
+    &lt;/excludes&gt;
+  &lt;/configuration&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;&lt;id&gt;agente&lt;/id&gt;&lt;goals&gt;&lt;goal&gt;prepare-agent&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;
+    &lt;execution&gt;&lt;id&gt;informe&lt;/id&gt;&lt;phase&gt;verify&lt;/phase&gt;&lt;goals&gt;&lt;goal&gt;report&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;
+    &lt;execution&gt;
+      &lt;id&gt;minimo&lt;/id&gt;&lt;goals&gt;&lt;goal&gt;check&lt;/goal&gt;&lt;/goals&gt;
+      &lt;configuration&gt;&lt;rules&gt;&lt;rule&gt;
+        &lt;element&gt;BUNDLE&lt;/element&gt;
+        &lt;limits&gt;
+          &lt;limit&gt;&lt;counter&gt;LINE&lt;/counter&gt;&lt;value&gt;COVEREDRATIO&lt;/value&gt;&lt;minimum&gt;0.80&lt;/minimum&gt;&lt;/limit&gt;
+          &lt;limit&gt;&lt;counter&gt;BRANCH&lt;/counter&gt;&lt;value&gt;COVEREDRATIO&lt;/value&gt;&lt;minimum&gt;0.80&lt;/minimum&gt;&lt;/limit&gt;
+        &lt;/limits&gt;
+      &lt;/rule&gt;&lt;/rules&gt;&lt;/configuration&gt;
+    &lt;/execution&gt;
+  &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+<pre><code>mvn clean verify
+# Abre en el navegador:  target/site/jacoco/index.html   (informe HTML)
+# Para Sonar:            target/site/jacoco/jacoco.xml</code></pre>
+    <ul>
+      <li><b>Lombok</b>: añade <code>lombok.addLombokGeneratedAnnotation = true</code> en <code>lombok.config</code>; Lombok marca lo que genera con <code>@Generated</code> y JaCoCo lo ignora (getters, <code>equals</code>, builders…). Ver <a href="../lombok/index.html">Lombok</a>.</li>
+      <li><b>MapStruct</b>: sus clases <code>*MapperImpl</code> se excluyen por patrón (como arriba), porque su anotación <code>@Generated</code> no llega al bytecode. Ver <a href="../mapstruct/index.html">MapStruct</a>.</li>
+      <li>En el informe HTML pincha paquete → clase → método y verás el código coloreado; pasa el ratón por un rombo amarillo para ver cuántas ramas faltan.</li>
+    </ul>
+  </section>
+
+  <section id="cien" class="ficha-bloque">
+    <h2>Por qué 100 % no significa "sin bugs"</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">100 % de cobertura, 0 protección</span>
+<pre><code>@Test
+void cubreTodo() {
+  calculadora.dividir(10, 2);   // se ejecuta…
+  // …pero no hay assertThat: si devuelve 7, el test sigue verde
+}</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Lo que la cobertura no ve</span>
+        <ul>
+          <li>Tests <b>sin aserciones</b> o con aserciones flojas.</li>
+          <li><b>Casos que no existen en el código</b>: dividir entre 0, lista vacía, <code>null</code>.</li>
+          <li>Valores límite: probar 30 y 10 pero no 18.</li>
+          <li>Errores de integración (la API devuelve otra cosa).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nota consejo">Usa la cobertura para <b>encontrar código sin probar</b>, no como objetivo. Un 80 % con buenas aserciones vale más que un 100 % de tests que solo ejecutan. Para medir la calidad de los tests existe el <i>mutation testing</i> (p. ej. PIT): cambia el código a propósito y comprueba que algún test falle.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Mirar solo líneas</b>: un <code>if</code> en una línea puede salir verde con solo una de sus ramas probada. Mira también ramas.</li>
+      <li><b>Informe vacío o 0 %</b>: falta <code>prepare-agent</code>, o Surefire tiene un <code>argLine</code> propio que pisa el del agente (usa <code>@{argLine} …</code>).</li>
+      <li><b>Excluir lógica para llegar al umbral</b>: excluye solo código generado y de arranque.</li>
+      <li><b>Tests escritos "para cubrir"</b> sin pensar qué comportamiento comprueban (ver <a href="../tdd/index.html">TDD</a>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://www.jacoco.org/jacoco/trunk/doc/">JaCoCo · Documentación</a><span>Agente, informes y opciones</span></li>
+      <li><a href="https://www.jacoco.org/jacoco/trunk/doc/counters.html">JaCoCo · Coverage counters</a><span>Qué significa cobertura de instrucciones, líneas y ramas</span></li>
+      <li><a href="https://www.jacoco.org/jacoco/trunk/doc/maven.html">JaCoCo · Maven plugin</a><span>Goals prepare-agent, report y check con reglas</span></li>
+      <li><a href="https://projectlombok.org/features/configuration">Lombok · Configuration system</a><span>lombok.config y addLombokGeneratedAnnotation</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

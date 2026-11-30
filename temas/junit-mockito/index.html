@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JUnit 5, Mockito y AssertJ · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="junit-mockito">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>JUnit 5, Mockito y <span class="degradado">AssertJ</span></h1>
+    <p class="lead">El trío de los tests unitarios en Java: quién ejecuta, quién finge y quién comprueba.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>JUnit 5 (Jupiter)</b> descubre y ejecuta los tests (<code>@Test</code>, ciclo de vida, parametrizados). <b>Mockito</b> sustituye las dependencias de la clase bajo prueba por <b>mocks</b> que controlas y verificas. <b>AssertJ</b> da aserciones <b>fluidas</b> y legibles (<code>assertThat(x).isEqualTo(…)</code>).</p>
+      <p>Cada test sigue <b>AAA</b>: <b>Arrange</b>/given (preparar), <b>Act</b>/when (ejecutar una sola acción), <b>Assert</b>/then (comprobar). Un test, un comportamiento.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="El test crea la clase bajo prueba CrearPedidoUsecase con @InjectMocks; sus dependencias reales, el repositorio de pedidos y el cliente de pagos, se sustituyen por mocks (@Mock) que devuelven lo programado con when/thenReturn; al final el test comprueba con assertThat y verify">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- test -->
+        <rect x="10" y="85" width="150" height="80" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="85" y="112" text-anchor="middle" font-size="13" font-weight="700">CrearPedidoTest</text>
+        <text x="85" y="132" text-anchor="middle" font-size="10" class="t2">when(...).thenReturn</text>
+        <text x="85" y="148" text-anchor="middle" font-size="10" class="t2">assertThat · verify</text>
+        <line x1="160" y1="125" x2="268" y2="125" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <text x="214" y="115" text-anchor="middle" font-size="10" class="t2">crear(pedido)</text>
+        <!-- SUT -->
+        <rect x="270" y="80" width="190" height="90" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)" stroke-width="2"/>
+        <text x="365" y="110" text-anchor="middle" font-size="11" class="t2">@InjectMocks · clase real</text>
+        <text x="365" y="132" text-anchor="middle" font-size="14" font-weight="700">CrearPedidoUsecase</text>
+        <text x="365" y="152" text-anchor="middle" font-size="10" class="t2">lógica que de verdad se prueba</text>
+        <!-- mocks -->
+        <line x1="460" y1="110" x2="548" y2="62" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="460" y1="140" x2="548" y2="188" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <rect x="550" y="25" width="200" height="70" rx="8" fill="var(--acento-2)" fill-opacity=".15" stroke="var(--acento-2)" stroke-dasharray="6 4"/>
+        <text x="650" y="50" text-anchor="middle" font-size="11" class="t2">@Mock</text>
+        <text x="650" y="68" text-anchor="middle" font-size="13" font-weight="700">PedidoRepository</text>
+        <text x="650" y="85" text-anchor="middle" font-size="10" class="t2">sin base de datos</text>
+        <rect x="550" y="155" width="200" height="70" rx="8" fill="var(--acento-2)" fill-opacity=".15" stroke="var(--acento-2)" stroke-dasharray="6 4"/>
+        <text x="650" y="180" text-anchor="middle" font-size="11" class="t2">@Mock</text>
+        <text x="650" y="198" text-anchor="middle" font-size="13" font-weight="700">PagoClient</text>
+        <text x="650" y="215" text-anchor="middle" font-size="10" class="t2">sin llamada HTTP</text>
+        <text x="380" y="240" text-anchor="middle" font-size="11" class="t2">Borde discontinuo = doble de prueba: responde lo que programas y registra cómo lo llamaron.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="CrearPedidoUsecaseTest.java"><code>@ExtendWith(MockitoExtension.class)
+class CrearPedidoUsecaseTest {
+
+  @Mock private PedidoRepository pedidoRepository;
+  @Mock private PagoClient pagoClient;
+  @InjectMocks private CrearPedidoUsecase usecase;
+
+  @Captor private ArgumentCaptor&lt;Pedido&gt; pedidoCaptor;
+
+  @Test
+  void given_pagoAceptado_when_crear_then_guardaPedidoPagado() {
+    // given
+    var pedido = new Pedido("P-1", "cliente-7", new BigDecimal("59.90"));
+    when(pagoClient.cobrar("cliente-7", new BigDecimal("59.90"))).thenReturn(Pago.aceptado());
+
+    // when
+    var resultado = usecase.crear(pedido);
+
+    // then
+    assertThat(resultado.estado()).isEqualTo(EstadoPedido.PAGADO);
+    verify(pedidoRepository).guardar(pedidoCaptor.capture());
+    assertThat(pedidoCaptor.getValue())
+        .extracting(Pedido::id, Pedido::estado)
+        .containsExactly("P-1", EstadoPedido.PAGADO);
+    verifyNoMoreInteractions(pagoClient);
+  }
+
+  @Test
+  void given_pagoRechazado_when_crear_then_lanzaExcepcion() {
+    when(pagoClient.cobrar(anyString(), any())).thenReturn(Pago.rechazado());
+
+    assertThatThrownBy(() -&gt; usecase.crear(Pedido.ejemplo()))
+        .isInstanceOf(PagoRechazadoException.class)
+        .hasMessageContaining("rechazado");
+    verify(pedidoRepository, never()).guardar(any());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, false", "49.99, false", "50.00, true"})
+  void envioGratis_segunImporte(BigDecimal importe, boolean esperado) {
+    assertThat(usecase.tieneEnvioGratis(importe)).isEqualTo(esperado);
+  }
+}</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <tr><th>Necesito…</th><th>Uso</th></tr>
+        <tr><td>Programar una respuesta</td><td><code>when(mock.m(x)).thenReturn(y)</code> · <code>thenThrow(…)</code></td></tr>
+        <tr><td>Métodos <code>void</code></td><td><code>doThrow(e).when(mock).m(x)</code></td></tr>
+        <tr><td>Comprobar una llamada</td><td><code>verify(mock).m(x)</code> · <code>times(2)</code> · <code>never()</code></td></tr>
+        <tr><td>Inspeccionar el argumento</td><td><code>ArgumentCaptor</code> + <code>capture()</code> / <code>getValue()</code></td></tr>
+        <tr><td>Colecciones</td><td><code>assertThat(lista).hasSize(2).containsExactly(a, b)</code></td></tr>
+        <tr><td>Optional</td><td><code>assertThat(opt).isPresent().contains(x)</code> · <code>isEmpty()</code></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Mezclar matchers y valores</b>: <code>when(m.f(any(), "x"))</code> falla; usa <code>eq("x")</code> si algún argumento es matcher.</li>
+      <li><b><code>UnnecessaryStubbingException</code></b>: programaste un <code>when</code> que el test no usa. Bórralo; no lo silencies con <code>lenient()</code> sin motivo.</li>
+      <li><b>Mockear lo que no es tuyo o los objetos de valor</b> (records, DTOs): créalos de verdad; mockea solo colaboradores con comportamiento.</li>
+      <li><b>Varias acciones en el bloque <i>when</i></b>: si el test ejecuta dos operaciones de la clase bajo prueba, son dos tests.</li>
+      <li><b>Usar <code>assertEquals</code> y <code>assertThat</code> de AssertJ a la vez</b>: mantén un solo estilo; en AssertJ el valor real va siempre en <code>assertThat(real)</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://junit.org/junit5/docs/current/user-guide/">JUnit User Guide</a><span>Anotaciones, ciclo de vida, extensiones y tests parametrizados</span></li>
+      <li><a href="https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html">Mockito · Javadoc</a><span>La documentación oficial de Mockito: stubbing, verify, captors y extensión JUnit</span></li>
+      <li><a href="https://assertj.github.io/doc/">AssertJ · Documentación</a><span>Aserciones fluidas para colecciones, excepciones, Optional y objetos</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

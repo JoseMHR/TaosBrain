@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streams e lambdas · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-streams">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Streams e <span class="degradado">lambdas</span></h1>
+    <p class="lead">Transformar coleções descrevendo o que quer, não como percorrê-las.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>stream</b> é uma <b>conduta</b> por onde passam os elementos de uma coleção: uma <b>fonte</b>, várias <b>operações intermédias</b> (<code>filter</code>, <code>map</code>, <code>sorted</code>…) e uma <b>operação terminal</b> (<code>collect</code>, <code>toList</code>, <code>count</code>…) que produz o resultado.</p>
+      <p>As <b>lambdas</b> (<code>p -&gt; p.precio()</code>) e as <b>referências a método</b> (<code>Producto::precio</code>) são as funções que passa a cada passo. É <b>lazy</b>: nada se executa até à operação terminal, e o stream <b>não modifica</b> a coleção original.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Conduta de um stream: fonte com quatro pedidos, filter deixa passar os pagos, map extrai o valor e collect produz uma lista">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- etapas -->
+        <g font-size="14" text-anchor="middle">
+          <rect x="10" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="90" y="30" font-weight="700">pedidos.stream()</text>
+          <rect x="205" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="285" y="30" font-weight="700">filter(pagado)</text>
+          <rect x="400" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="480" y="30" font-weight="700">map(importe)</text>
+          <rect x="595" y="40" width="155" height="120" rx="12" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="672" y="30" font-weight="700">toList()</text>
+        </g>
+        <line x1="172" y1="100" x2="202" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="367" y1="100" x2="397" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="562" y1="100" x2="592" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <!-- fuente: 4 pedidos -->
+        <g font-size="12" text-anchor="middle">
+          <circle cx="50" cy="75" r="20" fill="var(--ok)" opacity=".85"/><text x="50" y="79">30€</text>
+          <circle cx="130" cy="75" r="20" fill="var(--peligro)" opacity=".85"/><text x="130" y="79">12€</text>
+          <circle cx="50" cy="125" r="20" fill="var(--ok)" opacity=".85"/><text x="50" y="129">8€</text>
+          <circle cx="130" cy="125" r="20" fill="var(--peligro)" opacity=".85"/><text x="130" y="129">50€</text>
+          <!-- filter: solo pagados -->
+          <circle cx="285" cy="75" r="20" fill="var(--ok)" opacity=".85"/><text x="285" y="79">30€</text>
+          <circle cx="285" cy="125" r="20" fill="var(--ok)" opacity=".85"/><text x="285" y="129">8€</text>
+          <!-- map: importe -->
+          <rect x="450" y="60" width="60" height="30" rx="6" fill="var(--acento)" opacity=".3"/><text x="480" y="80">30</text>
+          <rect x="450" y="110" width="60" height="30" rx="6" fill="var(--acento)" opacity=".3"/><text x="480" y="130">8</text>
+          <!-- resultado -->
+          <text x="672" y="105" font-size="15" font-weight="700">[30, 8]</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="90" y="185" class="t2">fonte</text>
+          <text x="285" y="185" class="t2">intermédia: descarta</text>
+          <text x="480" y="185" class="t2">intermédia: transforma</text>
+          <text x="672" y="185" class="t2">terminal: executa tudo</text>
+        </g>
+        <g font-size="11"><circle cx="20" cy="203" r="5" fill="var(--ok)"/><text x="30" y="207" class="t2">pago</text>
+          <circle cx="90" cy="203" r="5" fill="var(--peligro)"/><text x="100" y="207" class="t2">pendente</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="InformePedidos.java"><code>List&lt;BigDecimal&gt; importes = pedidos.stream()
+    .filter(Pedido::estaPagado)
+    .map(Pedido::importe)
+    .toList();                                  // Java 16+, lista imutável
+
+BigDecimal total = pedidos.stream()
+    .map(Pedido::importe)
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+Map&lt;String, List&lt;Pedido&gt;&gt; porCliente = pedidos.stream()
+    .collect(Collectors.groupingBy(Pedido::clienteId));
+
+Map&lt;String, Long&gt; cuantosPorEstado = pedidos.stream()
+    .collect(Collectors.groupingBy(Pedido::estado, Collectors.counting()));
+
+Optional&lt;Pedido&gt; masCaro = pedidos.stream()
+    .max(Comparator.comparing(Pedido::importe));
+
+List&lt;String&gt; skus = pedidos.stream()
+    .flatMap(p -&gt; p.lineas().stream())          // achata listas de listas
+    .map(Linea::sku)
+    .distinct()
+    .sorted()
+    .toList();
+
+boolean hayGrandes = pedidos.stream().anyMatch(p -&gt; p.importe().compareTo(MIL) &gt; 0);
+String texto = skus.stream().collect(Collectors.joining(", "));</code></pre>
+    <p class="tenue">Interfaces funcionais básicas: <code>Function&lt;T,R&gt;</code>, <code>Predicate&lt;T&gt;</code>, <code>Consumer&lt;T&gt;</code>, <code>Supplier&lt;T&gt;</code>, <code>BiFunction&lt;T,U,R&gt;</code>. Para números sem boxing: <code>mapToInt(...).sum()</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Efeitos secundários dentro do stream</b>: fazer <code>lista.add(...)</code> num <code>forEach</code> ou num <code>map</code>. Use <code>collect</code>/<code>toList</code>.</li>
+      <li><b>Reutilizar um stream</b>: só se consome uma vez; a segunda dá <code>IllegalStateException</code>.</li>
+      <li><b>Modificar o resultado de <code>toList()</code></b>: é imutável. Se precisar de a alterar, <code>collect(Collectors.toCollection(ArrayList::new))</code>.</li>
+      <li><b><code>Collectors.toMap</code> com chaves repetidas</b>: lança exceção se não passar a função de fusão (<code>(a, b) -&gt; a</code>).</li>
+      <li><b><code>parallelStream()</code> "para ir mais depressa"</b>: raramente compensa em coleções pequenas ou com E/S; meça antes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://dev.java/learn/api/streams/">dev.java · The Stream API</a><span>Tutorial oficial: operações, collectors e boas práticas</span></li>
+      <li><a href="https://dev.java/learn/lambdas/">dev.java · Lambda Expressions</a><span>Lambdas, interfaces funcionais e referências a método</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html">Javadoc · java.util.stream (Java 21)</a><span>Referência de Stream e Collectors, com a semântica lazy explicada</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenAPI · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="openapi">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">OpenAPI</span></h1>
+    <p class="lead">El contrato de una API HTTP escrito en YAML: lo leen las personas y las herramientas.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>OpenAPI</b> (antes Swagger) es una especificación para describir una API REST en un fichero YAML o JSON: qué <b>rutas</b> tiene, qué <b>parámetros</b> y <b>cuerpos</b> acepta, qué <b>respuestas</b> devuelve y con qué <b>esquemas</b>.</p>
+      <p>Ese fichero es el <b>contrato</b> entre quien publica la API y quien la consume. A partir de él se genera documentación navegable (Swagger UI), código cliente y servidor, mocks y pruebas de contrato.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <pre data-archivo="pedidos-api.yaml"><code>openapi: 3.1.0
+info:                          # 1. Metadatos: nombre y versión de la API
+  title: API de Pedidos
+  version: 1.2.0
+paths:                         # 2. Rutas y operaciones
+  /pedidos/{id}:
+    get:
+      operationId: obtenerPedido   # nombre del método generado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Pedido encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '404':
+          description: No existe
+components:                    # 3. Piezas reutilizables
+  schemas:
+    Pedido:
+      type: object
+      required: [id, importe]
+      properties:
+        id:      { type: string, example: 'P-42' }
+        importe: { type: number, example: 59.90 }
+        estado:  { type: string, enum: [PENDIENTE, PAGADO, ENVIADO] }</code></pre>
+
+      <div class="flujo">
+        <div class="paso"><b>Contrato</b><code>pedidos-api.yaml</code></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Código</b>interfaces de servidor y clientes (openapi-generator)</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Documentación</b>Swagger UI / Redoc</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Mocks y tests</b>servidor simulado y pruebas de contrato</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Contract-first</h3><p>Se escribe y se acuerda <b>primero el YAML</b>; luego se genera el código. Ideal cuando hay varios equipos consumidores o el contrato es público.</p></div>
+      <div class="caja"><h3>Code-first</h3><p>Se escribe el controlador y una librería <b>genera el YAML</b> leyendo anotaciones. Más rápido para una API interna; el riesgo es romper el contrato sin darte cuenta.</p></div>
+    </div>
+    <p>Code-first en Spring Boot con <b>springdoc-openapi</b>: añades la dependencia y tienes <code>/v3/api-docs</code> (el JSON) y <code>/swagger-ui.html</code>.</p>
+    <pre data-archivo="PedidoDto.java"><code>@Schema(description = "Pedido de la tienda")
+public record PedidoDto(
+    @Schema(description = "Identificador", example = "P-42",
+        requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank String id,
+    @Schema(description = "Importe total en euros", example = "59.90")
+    BigDecimal importe) {}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Contrato y código que divergen</b>: si es contract-first, genera el código en cada build; si es code-first, revisa el YAML generado en las PR.</li>
+      <li><b>Esquemas sin <code>example</code> ni <code>description</code></b>: la documentación queda inútil para quien consume.</li>
+      <li><b>Romper la compatibilidad</b>: quitar o renombrar campos, o hacer obligatorio uno opcional, rompe a los clientes. Añadir campos opcionales, no.</li>
+      <li><b>Olvidar las respuestas de error</b>: documenta también 4xx/5xx y su esquema (p. ej. <code>ProblemDetail</code>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://spec.openapis.org/oas/latest.html">OpenAPI Specification (última versión)</a><span>La especificación oficial completa</span></li>
+      <li><a href="https://learn.openapis.org/">Learn OpenAPI</a><span>Guía oficial para empezar, con ejemplos paso a paso</span></li>
+      <li><a href="https://springdoc.org/">springdoc-openapi</a><span>Generar el contrato y Swagger UI desde Spring Boot</span></li>
+      <li><a href="https://openapi-generator.tech/">OpenAPI Generator</a><span>Generadores de clientes y servidores para decenas de lenguajes</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

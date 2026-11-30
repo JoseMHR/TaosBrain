@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenFeign · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-openfeign">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Open<span class="degradado">Feign</span></h1>
+    <p class="lead">You write a Java interface and Spring generates the HTTP client that implements it.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Spring Cloud OpenFeign</b> creates <b>declarative HTTP clients</b>: you define an interface with <code>@FeignClient</code> and the <b>same Spring MVC annotations</b> (<code>@GetMapping</code>, <code>@PathVariable</code>…) and, at startup, Spring generates a <b>proxy</b> that builds the request, sends it and converts the JSON response into your objects.</p>
+      <p>No <code>RestTemplate</code> and no boilerplate: you just inject the interface and call its methods.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">What you write</span>
+          <pre data-archivo="InventarioClient.java"><code>@FeignClient(name = "inventario",
+    url = "${clientes.inventario.url}")
+public interface InventarioClient {
+
+  @GetMapping("/stock/{sku}")
+  StockCdo stock(@PathVariable String sku,
+      @RequestParam("almacen") String almacen);
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">What Feign does for you on every call</span>
+          <pre><code>inventarioClient.stock("CAM-01", "MAD")
+
+  ↓ generated proxy
+
+GET https://inventario.example.com
+    /stock/CAM-01?almacen=MAD
+Accept: application/json
+
+  ↓ 200 OK  {"sku":"CAM-01","unidades":12}
+
+StockCdo[sku=CAM-01, unidades=12]
+  (4xx/5xx → ErrorDecoder → exception)</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="TiendaApplication.java"><code>@SpringBootApplication
+@EnableFeignClients   // scans for @FeignClient interfaces in this package and subpackages
+public class TiendaApplication { … }</code></pre>
+    <pre data-archivo="application.yml"><code>clientes:
+  inventario:
+    url: ${INVENTARIO_URL}
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:            # for all clients
+            connect-timeout: 2000
+            read-timeout: 5000
+            logger-level: basic
+          inventario:         # overrides only for this client
+            read-timeout: 10000</code></pre>
+    <pre data-archivo="InventarioErrorDecoder.java"><code>public class InventarioErrorDecoder implements ErrorDecoder {
+
+  private final ErrorDecoder porDefecto = new ErrorDecoder.Default();
+
+  @Override
+  public Exception decode(String metodo, Response respuesta) {
+    return switch (respuesta.status()) {
+      case 404 -&gt; new ProductoNoEncontradoException(metodo);
+      case 503 -&gt; new InventarioNoDisponibleException(metodo);
+      default -&gt; porDefecto.decode(metodo, respuesta);
+    };
+  }
+}
+// Exposed as a @Bean in the client's configuration class (without @Configuration):
+// @FeignClient(name = "inventario", configuration = InventarioFeignConfig.class)</code></pre>
+    <div class="nota consejo"><b>Feign or RestClient/WebClient?</b> Spring Cloud OpenFeign is in maintenance mode. For new projects the Spring team recommends <b>HTTP Interfaces</b> (<code>@HttpExchange</code>) on top of <code>RestClient</code> (blocking) or <code>WebClient</code> (reactive): the same declarative idea, without Spring Cloud. Feign is still fine where it's already in place.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting <code>@EnableFeignClients</code></b> or having the clients outside the scanned package: "No qualifying bean of type …Client".</li>
+      <li><b>Not setting timeouts</b>: a slow service leaves threads blocked and takes yours down. Configure <code>connect-timeout</code> and <code>read-timeout</code>.</li>
+      <li><b>Putting <code>@Configuration</code> on a client's configuration class</b> inside the scanned package: its beans (decoder, interceptors) apply to <i>all</i> clients. Leave it unannotated and reference it only from <code>configuration = …</code>.</li>
+      <li><b><code>@PathVariable</code>/<code>@RequestParam</code> without a name</b> when you don't compile with <code>-parameters</code>: set the name explicitly.</li>
+      <li><b>Treating every error as a generic <code>FeignException</code></b>: translate the relevant status codes in an <code>ErrorDecoder</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-cloud-openfeign/reference/spring-cloud-openfeign.html">Spring Cloud OpenFeign · Reference</a><span>@FeignClient, per-client configuration, timeouts and ErrorDecoder</span></li>
+      <li><a href="https://github.com/OpenFeign/feign">OpenFeign (project)</a><span>The base library: encoders, decoders, retryers and integrations</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/integration/rest-clients.html">Spring Framework · REST Clients</a><span>RestClient, WebClient and HTTP Interfaces (@HttpExchange)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standalone components · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-componentes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Standalone <span class="degradado">components</span></h1>
+    <p class="lead">The basic building block of Angular: template, styles, inputs and outputs.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>component</b> is a TypeScript class with <code>@Component</code> that ties together an HTML <b>template</b>, some <b>styles</b> and a <b>selector</b> (<code>&lt;app-producto&gt;</code>). In modern Angular they are <b>standalone</b> by default: they import what they use directly, without an <code>NgModule</code>.</p>
+      <p>They receive data from the parent with <b><code>input()</code></b>, notify the parent with <b><code>output()</code></b> and use the <b><code>@if</code> / <code>@for</code> / <code>@switch</code></b> control flow in the template.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 600 270" role="img" aria-label="Component tree: the parent passes data to the children through inputs and the children emit events to the parent through outputs">
+        <rect x="200" y="15" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="300" y="40" text-anchor="middle">CatalogoComponent</text>
+        <text x="300" y="58" text-anchor="middle" class="t2" font-size="12">parent: owns the state</text>
+        <rect x="30" y="190" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="130" y="215" text-anchor="middle">ProductoComponent</text>
+        <text x="130" y="233" text-anchor="middle" class="t2" font-size="12">child (one per product)</text>
+        <rect x="370" y="190" width="200" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="470" y="215" text-anchor="middle">CarritoResumen</text>
+        <text x="470" y="233" text-anchor="middle" class="t2" font-size="12">child</text>
+        <!-- inputs: go down -->
+        <line x1="240" y1="72" x2="110" y2="186" stroke="var(--ok)" stroke-width="2.5"/>
+        <polygon points="104,190 108,178 116,186" fill="var(--ok)"/>
+        <line x1="370" y1="72" x2="460" y2="186" stroke="var(--ok)" stroke-width="2.5"/>
+        <polygon points="466,190 452,184 462,177" fill="var(--ok)"/>
+        <text x="20" y="120" fill="var(--ok)">[producto]="p"</text>
+        <text x="20" y="138" class="t2" font-size="12">input(): data flows down</text>
+        <!-- outputs: go up -->
+        <line x1="160" y1="186" x2="270" y2="76" stroke="var(--aviso)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <polygon points="274,72 270,86 262,78" fill="var(--aviso)"/>
+        <text x="215" y="160" fill="var(--aviso)">(agregar)="sumar($event)"</text>
+        <text x="215" y="178" class="t2" font-size="12">output(): events flow up</text>
+        <text x="455" y="120" fill="var(--ok)">[total]="total()"</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="producto.component.ts"><code>import { Component, input, output, computed } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+@Component({
+  selector: 'app-producto',
+  imports: [CurrencyPipe],               // what the template uses
+  templateUrl: './producto.component.html',
+  styleUrl: './producto.component.css',
+})
+export class ProductoComponent {
+  producto = input.required&lt;Producto&gt;();  // data from the parent (signal)
+  destacado = input(false);               // with a default value
+  agregar = output&lt;Producto&gt;();           // event to the parent
+
+  sinStock = computed(() =&gt; this.producto().stock === 0);
+
+  alPulsar() { this.agregar.emit(this.producto()); }
+}</code></pre>
+    <pre data-archivo="producto.component.html"><code>&lt;article [class.destacado]="destacado()"&gt;
+  &lt;h3&gt;{{ producto().nombre }}&lt;/h3&gt;
+  &lt;img [src]="producto().imagen" [alt]="producto().nombre"&gt;
+  &lt;p&gt;{{ producto().precio | currency:'EUR' }}&lt;/p&gt;
+
+  @if (sinStock()) {
+    &lt;span class="aviso"&gt;Out of stock&lt;/span&gt;
+  } @else {
+    &lt;button (click)="alPulsar()"&gt;Add to cart&lt;/button&gt;
+  }
+&lt;/article&gt;</code></pre>
+    <pre data-archivo="catalogo.component.html"><code>@for (p of productos(); track p.id) {
+  &lt;app-producto [producto]="p" (agregar)="carrito.sumar($event)" /&gt;
+} @empty {
+  &lt;p&gt;No products&lt;/p&gt;
+}
+
+@switch (estado()) {
+  @case ('cargando') { &lt;p&gt;Loading…&lt;/p&gt; }
+  @case ('error')    { &lt;p&gt;Failed to load&lt;/p&gt; }
+  @default           { &lt;p&gt;{{ productos().length }} products&lt;/p&gt; }
+}</code></pre>
+    <div class="tabla-scroll"><table>
+      <tr><th>Syntax</th><th>What for</th></tr>
+      <tr><td><code>{{ expr }}</code></td><td>Interpolate text</td></tr>
+      <tr><td><code>[prop]="expr"</code></td><td>Property binding (data → DOM / child)</td></tr>
+      <tr><td><code>(evento)="metodo($event)"</code></td><td>Event binding (DOM / child → class)</td></tr>
+      <tr><td><code>constructor</code> · <code>ngOnInit</code> · <code>ngOnDestroy</code></td><td>Basic lifecycle: create, initialize (inputs already available), clean up. There is also <code>afterNextRender</code> to touch the DOM.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting the parentheses when reading a signal</b>: in the template it is <code>producto().nombre</code>, not <code>producto.nombre</code>.</li>
+      <li><b>Not importing what the template uses</b>: pipes, other components or directives must go in <code>imports</code>.</li>
+      <li><b>Modifying an input from the child</b>: <code>input()</code> is read-only; emit an <code>output</code> and let the parent change the state (or use <code>model()</code> for two-way binding).</li>
+      <li><b><code>@for</code> without a stable <code>track</code></b>: use an id (<code>track p.id</code>), not the whole object, so the DOM is not recreated.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/components">angular.dev · Components</a><span>Anatomy of a component, selectors, imports and styles</span></li>
+      <li><a href="https://angular.dev/guide/components/inputs">angular.dev · Inputs</a><span>input(), input.required, transforms and model()</span></li>
+      <li><a href="https://angular.dev/guide/components/outputs">angular.dev · Outputs</a><span>output() and emitting events to the parent</span></li>
+      <li><a href="https://angular.dev/guide/templates/control-flow">angular.dev · Control flow</a><span>@if, @for with track, and @switch</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

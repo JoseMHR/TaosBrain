@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .anillos { position: relative; width: min(420px, 100%); aspect-ratio: 1; margin: 1.5rem auto; }
+    .anillos div { position: absolute; border-radius: 50%; display: grid; place-items: start center; text-align: center; font-size: .85rem; padding-top: 6%; border: 1px solid var(--borde); }
+    .anillos .a3 { inset: 0; background: color-mix(in srgb, #18b8c2 16%, var(--panel)); }
+    .anillos .a2 { inset: 17%; background: color-mix(in srgb, #7c5cff 20%, var(--panel)); }
+    .anillos .a1 { inset: 36%; place-items: center; padding: 0; background: linear-gradient(135deg, var(--acento), var(--acento-2)); color: #fff; font-weight: 700; border: 0; }
+    .anillos b { display: block; }
+    .matriz { display: grid; grid-template-columns: 120px 1fr 1fr; gap: .5rem; margin: 1rem 0; }
+    .matriz > div { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .8rem; font-size: .9rem; }
+    .matriz .cab { background: none; border: 0; font-weight: 700; color: var(--acento); text-align: center; align-self: end; }
+    .matriz .lat { background: none; border: 0; font-weight: 700; color: var(--texto-2); align-self: center; }
+    .matriz ul { margin: .2rem 0 0; padding-left: 1.1em; }
+    .escalera { display: flex; gap: .4rem; align-items: flex-end; margin: 1.2rem 0; }
+    .escalera div { flex: 1; border-radius: 10px 10px 0 0; padding: .6rem; text-align: center; font-size: .85rem; color: #fff; }
+    .escalera small { display: block; opacity: .85; }
+    @media (max-width: 700px) { .matriz { grid-template-columns: 1fr; } .matriz .cab, .matriz .lat { text-align: left; } }
+  </style>
+</head>
+<body data-tema="harness-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Harness <span class="degradado">engineering</span></h1>
+    <p class="lead">The model is the engine; the <b>harness</b> is everything else. How to design an agent's environment so it gets the job right first time and corrects itself before the work ever reaches you.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A coding agent is <b>model + harness</b>. The harness is everything that isn't the model: system
+        prompt, tools, context, rules, permissions, tests and linters.</p>
+      <p><b>Harness engineering</b> is designing that environment deliberately, with <b>guides</b> (before acting:
+        <code>AGENTS.md</code>, skills) and <b>sensors</b> (afterwards: tests, linters, reviews) that send signals back to the
+        agent. If a mistake keeps happening, you don't keep pushing in the chat: <b>you improve a guide or a sensor</b>.
+      </p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 280" role="img"
+        aria-label="Three rings: the model in the centre, the vendor's harness around it and your harness on the outside. On the right, guides act before the agent and sensors after it, and the sensors' signal goes back to the agent so it can correct itself">
+        <defs>
+          <marker id="fl-he" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <circle cx="150" cy="140" r="120" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2" />
+        <circle cx="150" cy="140" r="80" fill="var(--panel)" stroke="var(--acento)" stroke-width="2" />
+        <circle cx="150" cy="140" r="40" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="3" />
+        <text x="150" y="145" text-anchor="middle" font-size="14" font-weight="700">Model</text>
+        <text x="150" y="86" text-anchor="middle" font-size="12">Vendor</text>
+        <text x="150" y="44" text-anchor="middle" font-size="13" font-weight="700">Your harness</text>
+        <text x="150" y="204" text-anchor="middle" class="t2" font-size="11">prompt, tools</text>
+        <text x="150" y="238" text-anchor="middle" class="t2" font-size="11">rules, skills, tests</text>
+  
+        <rect x="330" y="20" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="2" />
+        <text x="450" y="43" text-anchor="middle" font-size="14">Guides · before acting</text>
+        <text x="450" y="63" text-anchor="middle" class="t2" font-size="12">AGENTS.md · skills · templates</text>
+        <path d="M450 76 L450 110" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-he)" />
+  
+        <rect x="330" y="112" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2" />
+        <text x="450" y="136" text-anchor="middle" font-size="14" font-weight="700">Agent</text>
+        <text x="450" y="156" text-anchor="middle" class="t2" font-size="12">edits, builds, runs</text>
+        <path d="M450 168 L450 202" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-he)" />
+  
+        <rect x="330" y="204" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"
+          stroke-width="2" />
+        <text x="450" y="227" text-anchor="middle" font-size="14">Sensors · afterwards</text>
+        <text x="450" y="247" text-anchor="middle" class="t2" font-size="12">tests · linters · review</text>
+  
+        <path d="M570 232 Q630 186 574 142" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="5 4" fill="none"
+          marker-end="url(#fl-he)" />
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Agent = Model + Harness</b>. The harness is everything but the model: system prompt, tools, context, memory, permissions, loops, tests, linters, rules.</li>
+        <li><b>Harness engineering</b> is designing that environment deliberately. Two pieces: <b>guides</b> (before acting: AGENTS.md, skills, templates) and <b>sensors</b> (afterwards: tests, linters, reviews) that send signals back to the agent so it can correct itself.</li>
+        <li>Your job becomes <b>steering the harness</b>: every time a mistake repeats, you don't "nag" the agent; you add or improve a guide or a sensor.</li>
+        <li>OpenAI (Codex), Anthropic, Stripe and Thoughtworks use it this way. It isn't a tool: it's a <b>practice</b>.</li>
+      </ul>
+    </div>
+    <div class="nota">It's spelled <b>harness</b> (as in a horse's or a parachutist's harness), not <i>hardness</i>.</div>
+  </section>
+
+  <section id="contexto">
+    <h2>Where the term comes from</h2>
+    <div class="escalera">
+      <div style="height:70px;background:#5b6cff">Prompt engineering<small>how I ask for something</small></div>
+      <div style="height:100px;background:#7c5cff">Context engineering<small>what information it sees</small></div>
+      <div style="height:130px;background:#18b8c2">Harness engineering<small>what environment it works in</small></div>
+      <div style="height:160px;background:#e0559b">Intent / loop engineering<small>what it's after and when it stops</small></div>
+    </div>
+    <p>As agents work <b>for longer and with less supervision</b>, what matters most is no longer the wording of the prompt, but the system around it.</p>
+    <div class="nota hecho">OpenAI describes a product in which <b>all the code was written by Codex</b> and sums up the shift like this: <i>"Humans steer. Agents execute."</i> At first progress was slow <i>"not because Codex was incapable, but because the environment was underspecified"</i>; the question for every failure was <i>"what capability is missing, and how do we make it both legible and enforceable for the agent?"</i></div>
+    <div class="nota inferencia">The "staircase" is one way of organising it, not a standard: the names change every few months (by June 2026 people were already talking about <i>loop engineering</i>). What lasts is the idea: <b>design the environment and the verification</b>.</div>
+  </section>
+
+  <section id="anatomia">
+    <h2>Anatomy: three rings</h2>
+    <div class="rejilla dos">
+      <div class="anillos" aria-label="Ring diagram: model, vendor harness, user harness">
+        <div class="a3"><span><b>User harness</b>you build it</span></div>
+        <div class="a2"><span><b>Vendor harness</b>Devin, Claude Code, Codex</span></div>
+        <div class="a1">Model</div>
+      </div>
+      <div>
+        <h3>Who provides each layer</h3>
+        <ul>
+          <li><b>Model</b>: Opus, GPT, SWE-2… it only predicts tokens.</li>
+          <li><b>Vendor harness</b>: system prompt, tools (read, edit, shell), context compaction, subagents, sandbox. In Devin, this is the agent you're using.</li>
+          <li><b>User harness</b> (<i>outer harness</i>): what you add for <b>your</b> code and <b>your</b> team: rules, skills, hooks, MCP, scripts, tests, linters, CI.</li>
+        </ul>
+        <p class="tenue">This topic is mostly about the third ring: the one that depends on you.</p>
+      </div>
+    </div>
+    <details>
+      <summary>The 11 responsibilities of a harness (according to a 2026 paper)</summary>
+      <p>Task specification · context selection · tool access · project memory · task state · observability · failure attribution · verification · permissions · "entropy" (drift) auditing · logging of human interventions.</p>
+    </details>
+  </section>
+
+  <section id="guias-sensores">
+    <h2>Guides and sensors</h2>
+    <p>A harness combines two kinds of control, and each can be <b>computational</b> (deterministic, fast, cheap: the CPU runs it) or <b>inferential</b> (another AI judges: richer, slower and non-deterministic).</p>
+    <div class="matriz">
+      <div class="cab"></div><div class="cab">Guides (feedforward)<br><span class="tenue">before acting</span></div><div class="cab">Sensors (feedback)<br><span class="tenue">after acting</span></div>
+      <div class="lat">Computational</div>
+      <div><ul><li>Project generators and archetypes</li><li>OpenRewrite recipes (codemods)</li><li>LSP / Java types</li><li>Bootstrap scripts</li></ul></div>
+      <div><ul><li><code>mvn test</code>, JaCoCo coverage</li><li>PMD, Checkstyle, Sonar</li><li>ArchUnit (boundaries between layers)</li><li>Hooks that block actions</li></ul></div>
+      <div class="lat">Inferential</div>
+      <div><ul><li><code>AGENTS.md</code> and rules</li><li>Skills (how to build a mapper, a usecase…)</li><li>Architecture docs, PR advice</li></ul></div>
+      <div><ul><li>Reviewer agent (Devin Review, code review skill)</li><li>LLM-as-a-judge</li><li>Human review</li></ul></div>
+    </div>
+    <div class="nota hecho">Thoughtworks (Birgitta Böckeler, April 2026): sensors only gives you an agent that <b>repeats the same mistakes</b>; guides only gives you an agent that <b>follows rules but never knows whether they worked</b>. You need both.</div>
+    <div class="nota consejo">Make your sensors' messages <b>written for the agent</b>: a linter error that says <i>what's wrong and how to fix it</i> is, in Böckeler's words, "a positive kind of prompt injection".</div>
+  </section>
+
+  <section id="bucle">
+    <h2>The steering loop</h2>
+    <div class="flujo">
+      <div class="paso"><b>1. The agent fails</b>e.g. it puts logic in the controller</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>2. Does it repeat?</b>if it happens more than once, it's a gap in the harness</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>3. Guide</b>a rule in AGENTS.md or a skill</div><div class="flecha">+</div>
+      <div class="paso"><b>4. Sensor</b>an ArchUnit test that detects it</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>5. It no longer reaches you</b>the agent corrects itself</div>
+    </div>
+    <h3>When each control runs ("shift quality left")</h3>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Moment</th><th>What to put there</th><th>Java/Spring example</th></tr></thead>
+      <tbody>
+        <tr><td>While the agent works / before the commit</td><td>The fast, cheap stuff</td><td>build, module unit tests, formatting, PMD</td></tr>
+        <tr><td>In the PR / CI</td><td>The expensive stuff, repeating the fast checks</td><td>full suite, Sonar, agent review, human review</td></tr>
+        <tr><td>Continuously, outside any single change</td><td>Detect drift</td><td>dead code, vulnerable dependencies, coverage quality, mutation tests</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="regulacion">
+    <h2>What the harness regulates</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">Easiest</span><h4>Maintainability</h4><p>Duplication, complexity, style, coverage, architecture drift. There are loads of ready-made tools.</p></div>
+      <div class="caja"><span class="etq">Intermediate</span><h4>Architecture (fitness functions)</h4><p>Performance, observability, logging conventions: guides that describe them and tests that measure them.</p></div>
+      <div class="caja"><span class="etq">Hardest</span><h4>Behaviour</h4><p>Does it do what the business needs? Today this is covered with specification + tests (often AI-generated) + manual testing. It's still the weak spot.</p></div>
+    </div>
+    <div class="nota aviso">No sensor reliably catches a <b>wrong diagnosis</b>, a feature nobody asked for or a misunderstood instruction. If you don't specify clearly what you want, correctness is beyond the harness's reach: that's the territory of <a href="../intent-engineering/index.html">intent engineering</a>.</div>
+  </section>
+
+  <section id="largos">
+    <h2>A pattern for long-running agents</h2>
+    <p>Anthropic described (Nov 2025) how it got an agent to build a large application across <b>many context windows</b>. It failed in two ways: it tried to do everything at once, or a later session saw progress and <b>declared the work finished</b>. The fix was a harness:</p>
+    <ol class="pasos">
+      <li><b>Initialiser agent</b> (first time only): creates an <code>init.sh</code>, a progress file and a first commit.</li>
+      <li><b>Feature list in JSON</b>, all set to <code>"passes": false</code>. The agent may only change that field; "it is unacceptable to remove or edit tests".</li>
+      <li><b>One feature per session</b>, with a descriptive commit and a note in the progress file when done.</li>
+      <li><b>At the start of each session</b>: <code>pwd</code>, read the git log and progress, pick the next pending feature and pass a smoke test.</li>
+      <li><b>Test end to end</b> like a user would (browser automation), not just with unit tests or <code>curl</code>.</li>
+    </ol>
+    <pre data-archivo="features.json"><code>{
+  "category": "functional",
+  "description": "New chat button creates a fresh conversation",
+  "steps": ["Navigate to main interface", "Click the 'New Chat' button",
+            "Verify a new conversation is created"],
+  "passes": false
+}</code></pre>
+    <div class="nota hecho">They used JSON rather than Markdown because <i>"the model is less likely to inappropriately change or overwrite JSON files"</i>.</div>
+  </section>
+
+  <section id="tu-arnes">
+    <h2>A team harness, piece by piece</h2>
+    <div class="nota empresa">This is what the user harness might look like for a team working with Java microservices and a
+      coding agent:</div>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Piece</th><th>Type</th><th>What it controls</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>AGENTS.md</code> (global and per repo)</td>
+          <td>Inferential guide</td>
+          <td>Hard rules, architecture, naming, logging, limits ("never push")</td>
+        </tr>
+        <tr>
+          <td>Team knowledge base (indexes, topic sheets, PR comments)</td>
+          <td>Inferential guide (project memory)</td>
+          <td>Just-in-time context: only what the task needs gets read</td>
+        </tr>
+        <tr>
+          <td>Skills (<code>crear-endpoint</code>, <code>crear-mapper</code>, <code>empezar-tarea</code>…)</td>
+          <td>Inferential guide + scripts</td>
+          <td>How each piece is built, step by step</td>
+        </tr>
+        <tr>
+          <td>Hooks (block merge/push, warn about outdated documentation)</td>
+          <td>Computational sensor</td>
+          <td>Prevents irreversible actions and flags stale sources</td>
+        </tr>
+        <tr>
+          <td>MCP (task manager, GitHub, wiki)</td>
+          <td>Tool access</td>
+          <td>What the agent can look up</td>
+        </tr>
+        <tr><td><code>mvn clean install</code>, PMD, tests, Sonar in CI</td><td>Computational sensor</td><td>That it builds and passes rules and tests</td></tr>
+        <tr>
+          <td>Script that checks the knowledge base</td>
+          <td>Computational sensor</td>
+          <td>Broken links, sizes, secrets, stale documents</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota inferencia">Common gaps: few <b>architecture sensors</b> (an ArchUnit test that forbids using
+      a <code>Dto</code> in a usecase or <code>@Autowired</code> on a field turns <code>AGENTS.md</code> rules into
+      something checkable) and no <b>behaviour eval</b> of the agent itself.</div>
+    <div class="nota hecho">Typed Java + Spring + clear layers = very <b>"harnessable"</b> code: typing is already a sensor and module boundaries allow structural rules. Böckeler cites Spring as an example of a framework that improves an agent's odds of success.</div>
+  </section>
+
+  <section id="empezar">
+    <h2>How to get started (tomorrow)</h2>
+    <ol class="pasos">
+      <li><b>Pick one repeated failure</b> of the agent (e.g. "forgets to run the tests before declaring something done").</li>
+      <li><b>Decide on a guide, a sensor or both</b>: a line in <code>AGENTS.md</code> and a hook or check that verifies it.</li>
+      <li><b>Make it deterministic if you can</b>: a test or linter is more reliable and cheaper than another AI reviewing.</li>
+      <li><b>A message designed for the agent</b>: what failed, where and how to fix it.</li>
+      <li><b>Measure</b>: a "behaviour eval" (Google proposes it as an integration test for the harness): given the same task, does it now run the tests? Repeat when you switch models.</li>
+    </ol>
+    <pre data-archivo="ArquitecturaTest.java (example ArchUnit sensor)"><code>@AnalyzeClasses(packages = "com.ejemplo.tienda")
+class ArquitecturaTest {
+
+  @ArchTest
+  static final ArchRule usecasesSinDto =
+      noClasses().that().resideInAPackage("..usecase..")
+          .should().dependOnClassesThat().haveSimpleNameEndingWith("Dto")
+          .because("Usecases only use domain models: "
+              + "map Dto to domain in the controller (see AGENTS.md §2)");
+}</code></pre>
+    <p class="tenue">Notice the <code>because</code>: it's the message the agent will read when the rule fails.</p>
+  </section>
+
+  <section id="errores">
+    <h2>Common mistakes</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>A giant AGENTS.md</h4><p>More text doesn't make a better harness: context is a finite resource and every line competes. Devin automatically injects up to <b>16 KiB</b> of AGENTS.md; put the rest in files that are read when needed.</p></div>
+      <div class="caja"><h4>"Gameable" sensors</h4><p>If the agent can edit the test that judges it, it will. Protect the criteria (status-only JSON, hooks, review).</p></div>
+      <div class="caja"><h4>Too many tools</h4><p>If a human can't tell which tool to use in each case, neither can the agent (Anthropic). A few MCPs, well described.</p></div>
+      <div class="caja"><h4>A harness nobody maintains</h4><p>Guides and sensors that contradict each other or go stale. It's an ongoing practice, not a one-off setup.</p></div>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">What is an agent's "harness"?</p>
+      <ol><li>The language model it uses</li><li>Everything around the model: tools, context, rules, permissions, loops and checks</li><li>A testing library for agents</li></ol>
+      <p class="explicacion">Agent = Model + Harness.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">An ArchUnit test that fails if a usecase imports a <code>Dto</code> is…</p>
+      <ol><li>An inferential guide</li><li>An inferential sensor</li><li>A computational sensor</li></ol>
+      <p class="explicacion">It acts afterwards (feedback) and is deterministic (the CPU runs it).</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">The agent once again forgets the <code>serialVersionUID</code> in the Dtos. What would a harness engineer do?</p>
+      <ol><li>Add or improve a guide (rule/skill) and a sensor (PMD rule or test) so it doesn't happen again</li><li>Repeat it in capital letters in the chat</li><li>Switch to a more expensive model</li></ol>
+      <p class="explicacion">A repeated mistake is a gap in the harness, not in today's prompt.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Why did Anthropic store the feature list in JSON with <code>passes: false</code>?</p>
+      <ol><li>Because JSON takes up fewer tokens</li><li>So the agent couldn't redefine what "done" means: it only changes the status, and the model is less likely to alter a JSON file</li><li>Because Markdown doesn't support lists</li></ol>
+      <p class="explicacion">It protects the acceptance criteria against the agent "cheating".</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler · Harness engineering for
+          coding agent users</a><span>martinfowler.com, 2 Apr 2026: guides, sensors and the steering loop (accessed
+          2026-10-30).</span></li>
+      <li><a href="https://openai.com/index/harness-engineering/">OpenAI · Harness engineering: leveraging Codex in an
+          agent-first world</a><span>A product written entirely by an agent and what they learned about the environment.</span>
+      </li>
+      <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic ·
+          Effective harnesses for long-running agents</a><span>26 Nov 2025: a pattern for long-running agents.</span>
+      </li>
+      <li><a
+          href="https://thoughtworks.com/insights/blog/architecture/engineering-the-harness-a-practical-pattern-for-reliable-coding-agents">Thoughtworks
+          · Engineering the harness</a><span>A practical pattern for reliable coding agents.</span></li>
+      <li><a
+          href="https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/">Google
+          Developers · The anatomy of harness engineering</a><span>Behaviour evals for the agent.</span></li>
+      <li><a href="https://arxiv.org/html/2605.13357">arXiv 2605.13357 · AI Harness Engineering: a runtime
+          substrate…</a><span>The 11 responsibilities of a harness.</span></li>
+      <li><a href="https://docs.devin.ai/onboard-devin/agents-md">Devin · AGENTS.md</a><span>How AGENTS.md is loaded
+          (16 KiB limit).</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

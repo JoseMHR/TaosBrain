@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aide-mémoire SQL · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="sql-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Aide-mémoire <span class="degradado">SQL</span></h1>
+    <p class="lead">Toutes les bases de SQL sur une seule page : interroger, joindre, regrouper, modifier et définir des tables.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p><b>SQL</b> est le langage permettant d'interroger et de modifier des bases de données relationnelles (PostgreSQL, MySQL, Oracle…). Vous dites <b>quelles</b> données vous voulez et la base de données décide comment les chercher.</p>
+      <p>Tous les exemples utilisent deux tables très simples : <code>personas (id, nombre, edad, ciudad)</code> (personnes : nom, âge, ville) et <code>mascotas (id, nombre, persona_id)</code> (animaux de compagnie).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 210" role="img" aria-label="INNER JOIN ne renvoie que les personnes ayant un animal ; LEFT JOIN renvoie toutes les personnes, avec NULL quand il n'y a pas d'animal">
+        <defs>
+          <clipPath id="sql-b" clipPathUnits="userSpaceOnUse"><circle cx="130" cy="80" r="45"/></clipPath>
+        </defs>
+        <!-- INNER -->
+        <g>
+          <circle cx="90" cy="80" r="45" fill="var(--acento)" opacity=".75" clip-path="url(#sql-b)"/>
+          <circle cx="90" cy="80" r="45" fill="none" stroke="var(--borde)" stroke-width="2"/>
+          <circle cx="130" cy="80" r="45" fill="none" stroke="var(--borde)" stroke-width="2"/>
+          <text x="65" y="85" text-anchor="middle" class="t2">A</text><text x="155" y="85" text-anchor="middle" class="t2">B</text>
+          <text x="110" y="155" text-anchor="middle" font-weight="600">INNER JOIN</text>
+          <text x="110" y="175" text-anchor="middle" class="t2" font-size="12">seulement les personnes avec un animal</text>
+          <g font-family="var(--mono)" font-size="12">
+            <text x="200" y="60">Ana · Toby</text>
+            <text x="200" y="80">Ana · Misi</text>
+            <text x="200" y="100">Luis · Rex</text>
+          </g>
+        </g>
+        <!-- LEFT -->
+        <g transform="translate(360,0)">
+          <circle cx="90" cy="80" r="45" fill="var(--acento)" opacity=".75"/>
+          <circle cx="90" cy="80" r="45" fill="none" stroke="var(--borde)" stroke-width="2"/>
+          <circle cx="130" cy="80" r="45" fill="none" stroke="var(--borde)" stroke-width="2"/>
+          <text x="65" y="85" text-anchor="middle">A</text><text x="155" y="85" text-anchor="middle" class="t2">B</text>
+          <text x="110" y="155" text-anchor="middle" font-weight="600">LEFT JOIN</text>
+          <text x="110" y="175" text-anchor="middle" class="t2" font-size="12">toutes les personnes</text>
+          <g font-family="var(--mono)" font-size="12">
+            <text x="200" y="50">Ana · Toby</text>
+            <text x="200" y="70">Ana · Misi</text>
+            <text x="200" y="90">Luis · Rex</text>
+            <text x="200" y="110" fill="var(--aviso)">Marta · NULL</text>
+          </g>
+        </g>
+        <text x="20" y="202" font-size="12" class="t2">A = personas, B = mascotas. Marta n'a pas d'animal : elle n'apparaît qu'avec LEFT JOIN, avec NULL comme animal.</text>
+      </svg>
+      <p class="tenue">Les deux tables sont jointes par <code>m.persona_id = p.id</code> (la colonne <code>persona_id</code> de chaque animal pointe vers l'<code>id</code> de son propriétaire).</p>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Aide-mémoire</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Les tables d'exemple</h3>
+<pre><code>-- personas
+id | nombre | edad | ciudad
+ 1 | Ana    |  30  | Madrid
+ 2 | Luis   |  25  | Sevilla
+ 3 | Marta  |  41  | Madrid
+
+-- mascotas
+id | nombre | persona_id
+ 1 | Toby   | 1
+ 2 | Misi   | 1
+ 3 | Rex    | 2</code></pre>
+        <ul><li><code>persona_id</code> indique à qui appartient chaque animal : Ana en a deux, Luis un et Marta aucun.</li></ul></div>
+
+      <div class="caja"><h3>SELECT de base</h3>
+<pre><code>SELECT nombre, edad FROM personas;
+SELECT * FROM personas;              -- toutes les colonnes
+SELECT nombre AS persona FROM personas;   -- renommer
+SELECT DISTINCT ciudad FROM personas;     -- Madrid, Sevilla</code></pre>
+        <ul><li><code>*</code> convient pour regarder ; dans le code, ne demandez que les colonnes que vous utilisez.</li></ul></div>
+
+      <div class="caja"><h3>Filtrer avec WHERE</h3>
+<pre><code>SELECT nombre FROM personas
+WHERE ciudad = 'Madrid';            -- Ana, Marta
+
+WHERE edad &gt;= 30                    -- Ana, Marta
+WHERE edad &lt;&gt; 25                    -- différent de 25
+WHERE ciudad = 'Madrid' AND edad &gt; 35   -- Marta
+WHERE ciudad = 'Sevilla' OR edad &gt; 35  -- Luis, Marta</code></pre>
+        <ul><li>Les textes s'écrivent entre guillemets <b>simples</b> : <code>'Madrid'</code>.</li></ul></div>
+
+      <div class="caja"><h3>IN, BETWEEN, LIKE et NULL</h3>
+<pre><code>WHERE ciudad IN ('Madrid', 'Sevilla')
+WHERE edad BETWEEN 25 AND 35      -- Ana, Luis (bornes incluses)
+WHERE nombre LIKE 'M%'            -- Marta (commence par M)
+WHERE nombre LIKE '%a'            -- Ana, Marta (finit par a)
+WHERE ciudad IS NULL
+WHERE ciudad IS NOT NULL</code></pre>
+        <ul><li><code>%</code> = n'importe quel texte, <code>_</code> = un seul caractère.</li><li><code>= NULL</code> ne fonctionne jamais : utilisez <code>IS NULL</code>.</li></ul></div>
+
+      <div class="caja"><h3>Trier et limiter</h3>
+<pre><code>SELECT nombre, edad FROM personas
+ORDER BY edad;               -- Luis, Ana, Marta
+ORDER BY edad DESC;          -- Marta, Ana, Luis
+ORDER BY ciudad, nombre;     -- par ville puis par nom
+
+SELECT nombre FROM personas
+ORDER BY edad DESC
+LIMIT 2;                     -- Marta, Ana</code></pre>
+        <ul><li><code>ASC</code> (du plus petit au plus grand) est l'ordre par défaut.</li></ul></div>
+
+      <div class="caja"><h3>Compter, additionner, moyenne</h3>
+<pre><code>SELECT COUNT(*) FROM personas;     -- 3
+SELECT AVG(edad) FROM personas;    -- 32
+SELECT MIN(edad), MAX(edad) FROM personas;   -- 25, 41
+SELECT SUM(edad) FROM personas;    -- 96
+SELECT COUNT(*) FROM personas WHERE ciudad = 'Madrid';  -- 2</code></pre>
+        <ul><li><code>COUNT(colonne)</code> ne compte pas les <code>NULL</code> ; <code>COUNT(*)</code> compte toutes les lignes.</li></ul></div>
+
+      <div class="caja"><h3>GROUP BY et HAVING</h3>
+<pre><code>SELECT ciudad, COUNT(*) AS total
+FROM personas
+GROUP BY ciudad;
+-- Madrid  | 2
+-- Sevilla | 1
+
+SELECT ciudad, COUNT(*) AS total
+FROM personas
+GROUP BY ciudad
+HAVING COUNT(*) &gt; 1;         -- seulement Madrid</code></pre>
+        <ul><li><code>WHERE</code> filtre les lignes <b>avant</b> le regroupement ; <code>HAVING</code> filtre les groupes <b>après</b>.</li><li>Tout ce qui n'est pas <code>COUNT</code>/<code>SUM</code>… dans le SELECT va dans le <code>GROUP BY</code>.</li></ul></div>
+
+      <div class="caja"><h3>JOIN (joindre des tables)</h3>
+<pre><code>SELECT p.nombre, m.nombre AS mascota
+FROM personas p
+JOIN mascotas m ON m.persona_id = p.id;
+-- Ana  | Toby
+-- Ana  | Misi
+-- Luis | Rex</code></pre>
+        <ul><li><code>p</code> et <code>m</code> sont des alias : des noms courts pour ne pas répéter le nom complet de la table.</li><li><code>JOIN</code> tout court est un <code>INNER JOIN</code> : seulement les lignes qui ont une correspondance (Marta n'apparaît pas).</li></ul></div>
+
+      <div class="caja"><h3>LEFT JOIN</h3>
+<pre><code>SELECT p.nombre, m.nombre AS mascota
+FROM personas p
+LEFT JOIN mascotas m ON m.persona_id = p.id;
+-- Ana   | Toby
+-- Ana   | Misi
+-- Luis  | Rex
+-- Marta | NULL
+
+-- personnes sans animal
+SELECT p.nombre
+FROM personas p
+LEFT JOIN mascotas m ON m.persona_id = p.id
+WHERE m.id IS NULL;          -- Marta</code></pre>
+        <ul><li><b>Toutes</b> les lignes de la table de gauche apparaissent, qu'elles aient une correspondance ou non.</li></ul></div>
+
+      <div class="caja"><h3>Sous-requêtes</h3>
+<pre><code>-- personnes plus âgées que la moyenne
+SELECT nombre FROM personas
+WHERE edad &gt; (SELECT AVG(edad) FROM personas);   -- Marta
+
+-- personnes qui ont au moins un animal
+SELECT nombre FROM personas
+WHERE id IN (SELECT persona_id FROM mascotas);    -- Ana, Luis</code></pre>
+        <ul><li>Une sous-requête est un <code>SELECT</code> à l'intérieur d'un autre, entre parenthèses.</li></ul></div>
+
+      <div class="caja"><h3>INSERT (ajouter)</h3>
+<pre><code>INSERT INTO personas (nombre, edad, ciudad)
+VALUES ('Pedro', 35, 'Valencia');
+
+INSERT INTO personas (nombre, edad, ciudad)
+VALUES ('Lucía', 28, 'Bilbao'),
+       ('Javier', 50, 'Madrid');    -- plusieurs à la fois</code></pre>
+        <ul><li>On n'indique pas l'<code>id</code> si la base de données le génère elle-même.</li></ul></div>
+
+      <div class="caja"><h3>UPDATE et DELETE</h3>
+<pre><code>UPDATE personas
+SET edad = 31
+WHERE id = 1;                 -- c'est l'anniversaire d'Ana
+
+UPDATE personas
+SET ciudad = 'Toledo', edad = 26
+WHERE nombre = 'Luis';
+
+DELETE FROM personas WHERE id = 3;   -- supprime Marta</code></pre>
+        <ul><li><b>Jamais</b> d'<code>UPDATE</code> ni de <code>DELETE</code> sans <code>WHERE</code> : cela modifierait ou supprimerait toutes les lignes. Testez-le d'abord sous forme de <code>SELECT</code>.</li></ul></div>
+
+      <div class="caja"><h3>CREATE TABLE et clés</h3>
+<pre><code>CREATE TABLE personas (
+  id      INTEGER PRIMARY KEY,
+  nombre  VARCHAR(50) NOT NULL,
+  edad    INTEGER,
+  ciudad  VARCHAR(50) DEFAULT 'Madrid'
+);
+
+CREATE TABLE mascotas (
+  id          INTEGER PRIMARY KEY,
+  nombre      VARCHAR(50) NOT NULL,
+  persona_id  INTEGER REFERENCES personas(id)
+);</code></pre>
+        <ul><li><b>Clé primaire</b> (<code>PRIMARY KEY</code>) : identifie chaque ligne, ne se répète pas.</li><li><b>Clé étrangère</b> (<code>REFERENCES</code>) : oblige la personne à exister.</li></ul></div>
+
+      <div class="caja"><h3>Types de données</h3>
+<pre><code>INTEGER          -- 30
+VARCHAR(50)      -- 'Ana' (texte de 50 caractères max.)
+TEXT             -- texte long
+NUMERIC(10,2)    -- 9.99 (décimales exactes : argent)
+BOOLEAN          -- TRUE / FALSE
+DATE             -- '2026-01-31'
+TIMESTAMP        -- '2026-01-31 18:30:00'</code></pre>
+        <ul><li>Les dates s'écrivent comme du texte au format <code>'AAAA-MM-JJ'</code>.</li></ul></div>
+
+      <div class="caja"><h3>ALTER, DROP et index</h3>
+<pre><code>ALTER TABLE personas ADD COLUMN email VARCHAR(100);
+ALTER TABLE personas DROP COLUMN email;
+DROP TABLE IF EXISTS mascotas;    -- supprime toute la table
+
+CREATE INDEX idx_personas_ciudad ON personas (ciudad);
+CREATE UNIQUE INDEX idx_personas_email ON personas (email);</code></pre>
+        <ul><li>Un index est comme l'index d'un livre : il accélère les recherches sur cette colonne.</li><li>Placez-les sur les colonnes que vous utilisez le plus dans <code>WHERE</code> et <code>JOIN</code> (p. ex. <code>persona_id</code>).</li></ul></div>
+
+      <div class="caja"><h3>Transactions</h3>
+<pre><code>BEGIN;
+INSERT INTO personas (id, nombre, edad, ciudad)
+VALUES (4, 'Pedro', 35, 'Valencia');
+INSERT INTO mascotas (id, nombre, persona_id)
+VALUES (4, 'Nala', 4);
+COMMIT;        -- enregistre les deux modifications
+-- ROLLBACK;   -- ou annule tout si quelque chose échoue</code></pre>
+        <ul><li>Tout ou rien : soit toutes les modifications sont enregistrées, soit aucune. Plus de détails dans <a href="../transacciones/index.html">Transactions et ACID</a>.</li></ul></div>
+
+      <div class="caja"><h3>Fonctions utiles</h3>
+<pre><code>UPPER(nombre)                -- 'ANA'
+LOWER(nombre)                -- 'ana'
+LENGTH(nombre)               -- 3
+CONCAT(nombre, ' (', ciudad, ')')   -- 'Ana (Madrid)'
+COALESCE(ciudad, 'Sans ville')      -- valeur si NULL
+ROUND(AVG(edad), 1)          -- 32.0
+CURRENT_DATE                 -- date du jour
+
+CASE WHEN edad &gt;= 18 THEN 'adulte'
+     ELSE 'mineur' END</code></pre>
+        <ul><li><code>CASE</code> est le « if » de SQL : il renvoie une valeur ou une autre selon la condition.</li></ul></div>
+
+      <div class="caja"><h3>Bonnes pratiques</h3>
+        <ul>
+          <li><b>Ne demandez que les colonnes que vous utilisez</b> au lieu de <code>SELECT *</code>.</li>
+          <li><b>Ne collez jamais de texte saisi par l'utilisateur</b> dans la requête : utilisez des paramètres (<code>WHERE nombre = ?</code>) pour éviter l'injection SQL.</li>
+          <li><b>Limitez</b> les requêtes sur les grandes tables avec <code>WHERE</code> et <code>LIMIT</code>.</li>
+          <li><code>LIKE '%texte'</code> (joker au début) ne peut pas utiliser l'index : c'est lent sur les grandes tables.</li>
+          <li>Avant un <code>UPDATE</code> ou un <code>DELETE</code>, lancez le même <code>WHERE</code> avec un <code>SELECT</code>.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/tutorial-sql.html">PostgreSQL · The SQL Language (tutorial)</a><span>Introduction officielle : tables, requêtes, JOIN et agrégats</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/queries.html">PostgreSQL · Queries</a><span>SELECT en détail : JOIN, GROUP BY, ORDER BY et LIMIT</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/indexes.html">PostgreSQL · Indexes</a><span>Types d'index, index composites et quand ils sont utilisés</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

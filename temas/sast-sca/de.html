@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sicherheitsanalyse des Codes · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="sast-sca">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Sicherheitsanalyse des <span class="degradado">Codes</span></h1>
+    <p class="lead">Werkzeuge, die Fehler in deinem Code (SAST) und in deinen Abhängigkeiten (SCA) suchen, bevor sie in Produktion gehen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>SAST</b> (statische Analyse) liest <b>deinen Code</b>, ohne ihn auszuführen, und sucht gefährliche Muster: verkettetes SQL, Nutzerdaten, die im Log landen, hartcodierte Secrets.</p>
+      <p><b>SCA</b> (Software Composition Analysis) prüft <b>deine Abhängigkeiten</b> (direkte und transitive) und warnt, wenn eine Version eine <b>CVE</b> hat – also eine öffentliche Schwachstelle mit Kennung (<code>CVE-2021-44228</code> war Log4Shell). Das <b>SBOM</b> ist die Zutatenliste: alle Bibliotheken und Versionen, die deine Anwendung enthält.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 210" role="img" aria-label="Pipeline: in der IDE und pre-commit; bei jedem Pull Request SAST und SCA mit Blockierung; im Build wird das SBOM erzeugt; und planmäßig werden Abhängigkeiten erneut gescannt und Update-PRs geöffnet">
+        <defs>
+          <marker id="ss-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g text-anchor="middle">
+          <rect x="10" y="30" width="150" height="100" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="85" y="56" font-size="13" font-weight="600">1 · IDE / Commit</text>
+          <text x="85" y="78" font-size="11" class="t2">SonarQube-Plugin</text>
+          <text x="85" y="94" font-size="11" class="t2">Semgrep, Gitleaks</text>
+          <text x="85" y="110" font-size="11" class="t2">schneller Hinweis</text>
+          <rect x="190" y="30" width="160" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="270" y="56" font-size="13" font-weight="600">2 · Pull Request</text>
+          <text x="270" y="78" font-size="11" class="t2">SAST: CodeQL, Sonar</text>
+          <text x="270" y="94" font-size="11" class="t2">SCA: Dependency-Check</text>
+          <text x="270" y="110" font-size="11" class="t2">blockiert bei Kritischem</text>
+          <rect x="380" y="30" width="150" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="455" y="56" font-size="13" font-weight="600">3 · Build</text>
+          <text x="455" y="78" font-size="11" class="t2">erzeugt das SBOM</text>
+          <text x="455" y="94" font-size="11" class="t2">(CycloneDX / SPDX)</text>
+          <text x="455" y="110" font-size="11" class="t2">scannt das Image</text>
+          <rect x="560" y="30" width="150" height="100" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="635" y="56" font-size="13" font-weight="600">4 · Produktion</text>
+          <text x="635" y="78" font-size="11" class="t2">täglich kommen neue</text>
+          <text x="635" y="94" font-size="11" class="t2">CVEs heraus: das SBOM</text>
+          <text x="635" y="110" font-size="11" class="t2">wird erneut geprüft</text>
+        </g>
+        <g fill="none" stroke="var(--acento)" stroke-width="1.5">
+          <path d="M160,80 L188,80" marker-end="url(#ss-f)"/>
+          <path d="M350,80 L378,80" marker-end="url(#ss-f)"/>
+          <path d="M530,80 L558,80" marker-end="url(#ss-f)"/>
+          <path d="M635,130 L635,170 L270,170 L270,132" stroke="var(--aviso)" stroke-dasharray="5 3" marker-end="url(#ss-f)"/>
+        </g>
+        <text x="452" y="190" font-size="11" text-anchor="middle" class="t2">planmäßig: Dependabot / Snyk öffnen PRs, um die verwundbare Version anzuheben</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>SAST</th><th>SCA</th></tr></thead>
+        <tbody>
+          <tr><td>Analysiert</td><td>Deinen Quellcode</td><td>Die Bibliotheken, die du nutzt (pom.xml, package.json, requirements.txt)</td></tr>
+          <tr><td>Findet</td><td>Injections, XSS, schwache Kryptografie, Secrets im Code</td><td>Versionen mit bekannten CVEs und problematische Lizenzen</td></tr>
+          <tr><td>Werkzeuge</td><td>CodeQL, SonarQube (Security-Regeln), Semgrep</td><td>Dependabot, OWASP Dependency-Check, Snyk</td></tr>
+          <tr><td>Typische Lösung</td><td>Code ändern (parametrisieren, validieren)</td><td>Die Abhängigkeitsversion anheben</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo=".github/dependabot.yml"><code>version: 2
+updates:
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"     # öffnet PRs, wenn es neue oder verwundbare Versionen gibt</code></pre>
+    <pre data-archivo="terminal"><code># SCA mit OWASP Dependency-Check (schlägt bei CVSS ≥ 7 fehl)
+mvn org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7
+
+# SBOM im CycloneDX-Format
+mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+
+# Herkunft einer verwundbaren transitiven Abhängigkeit ansehen
+mvn dependency:tree -Dincludes=org.yaml:snakeyaml</code></pre>
+    <p class="tenue"><b>CVSS</b> ist der Schweregrad einer CVE, von 0 bis 10. Pipeline-Konfiguration in <a href="../github-actions/index.html">GitHub Actions</a> und <a href="../maven/index.html">Maven</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Warnungen wegen Rauschen ignorieren</b>: Bei Hunderten falsch positiver Meldungen schaut niemand mehr hin. Regeln anpassen, False Positives mit Begründung markieren und nur Kritisches blockieren.</li>
+      <li><b>Die transitiven vergessen</b>: Die verwundbare Bibliothek ist fast nie die, die du eingebunden hast. Hebe sie über <code>dependencyManagement</code> an, wenn der Parent nicht aktualisiert wird.</li>
+      <li><b>Nur bei Projektstart scannen</b>: CVEs tauchen später auf. Ein planmäßiger Scan ist nötig.</li>
+      <li><b>Glauben, "keine Funde" = sicher</b>: SAST sieht weder Logik- noch Autorisierungsfehler. Ergänze Code-Reviews und Tests.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://codeql.github.com/docs/">CodeQL · Dokumentation</a><span>Statische Analyse von GitHub und ihre Security-Abfragen</span></li>
+      <li><a href="https://owasp.org/www-project-dependency-check/">OWASP Dependency-Check</a><span>Kostenloses SCA für Maven, Gradle, npm…</span></li>
+      <li><a href="https://docs.github.com/en/code-security/dependabot">GitHub · Dependabot</a><span>Alerts und automatische PRs für verwundbare Abhängigkeiten</span></li>
+      <li><a href="https://cyclonedx.org/">CycloneDX</a><span>SBOM-Standard von OWASP</span></li>
+    </ul>
+    <p class="tenue">Verwandt: <a href="../owasp-top10/index.html">OWASP Top 10</a> · <a href="../validacion-entradas/index.html">Eingaben validieren</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

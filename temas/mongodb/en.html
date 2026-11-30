@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MongoDB · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mongodb">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">MongoDB</span></h1>
+    <p class="lead">Store JSON objects as they are and query them by any field.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>MongoDB</b> is the most widely used document-oriented <a href="../nosql/index.html">NoSQL</a> database. Instead of rows it stores <b>documents</b> (JSON-like objects, internally in <b>BSON</b>, a binary JSON with extra types such as dates), grouped into <b>collections</b>.</p>
+      <p>Every document has a unique <code>_id</code> (if you don't provide one, an <code>ObjectId</code> is generated). Documents in a collection <b>don't need to have the same fields</b> and can nest lists and objects.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Equivalences: database, collection as table and document as row; a document for Ana with her pets nested inside">
+        <g font-size="13">
+          <text x="20" y="30" font-weight="700">Relational</text>
+          <text x="170" y="30" font-weight="700" fill="var(--acento)">MongoDB</text>
+          <line x1="20" y1="40" x2="290" y2="40" stroke="var(--borde)"/>
+          <text x="20" y="66">database</text><text x="170" y="66">database</text>
+          <text x="20" y="92">table</text><text x="170" y="92" fill="var(--acento)">collection</text>
+          <text x="20" y="118">row</text><text x="170" y="118" fill="var(--acento)">document</text>
+          <text x="20" y="144">column</text><text x="170" y="144" fill="var(--acento)">field</text>
+          <text x="20" y="170">primary key</text><text x="170" y="170" font-family="var(--mono)" fill="var(--acento)">_id</text>
+          <text x="20" y="196">JOIN</text><text x="170" y="196" class="t2">nest or $lookup</text>
+        </g>
+        <rect x="320" y="15" width="385" height="200" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="335" y="38" font-size="12" class="t2">personas collection · one document</text>
+        <g font-family="var(--mono)" font-size="12">
+          <text x="335" y="64">{</text>
+          <text x="350" y="84"><tspan fill="var(--acento)">"_id"</tspan>: ObjectId("6650…a1"),</text>
+          <text x="350" y="104"><tspan fill="var(--acento)">"nombre"</tspan>: "Ana",</text>
+          <text x="350" y="124"><tspan fill="var(--acento)">"edad"</tspan>: 30,</text>
+          <text x="350" y="144"><tspan fill="var(--acento)">"aficiones"</tspan>: ["reading", "swimming"],</text>
+          <text x="350" y="164"><tspan fill="var(--acento)">"mascotas"</tspan>: [ { "nombre": "Toby" },</text>
+          <text x="350" y="184">              { "nombre": "Misi" } ]</text>
+          <text x="335" y="204">}</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="mongosh"><code>use escuela                                  // switches to (or creates) the database
+
+// Insert
+db.personas.insertOne({ nombre: "Ana", edad: 30, aficiones: ["reading"] })
+db.personas.insertMany([{ nombre: "Luis", edad: 25 }, { nombre: "Marta", edad: 41 }])
+
+// Find: the first argument is the FILTER, the second the PROJECTION
+db.personas.find({ nombre: "Ana" })
+db.personas.find({ edad: { $gte: 30 } }, { nombre: 1, _id: 0 })   // Ana, Marta
+db.personas.find({ aficiones: "reading" })   // searches inside the array
+db.personas.find({ "mascotas.nombre": "Toby" })   // nested field
+db.personas.find().sort({ edad: -1 }).limit(10)
+db.personas.countDocuments({ edad: { $lt: 30 } })   // 1
+
+// Update: filter + operator ($set, $inc, $push…)
+db.personas.updateOne({ nombre: "Ana" }, { $set: { edad: 31 } })
+db.personas.updateOne({ nombre: "Ana" }, { $push: { aficiones: "swimming" } })
+db.personas.updateMany({}, { $inc: { edad: 1 } })   // everyone has a birthday
+
+// Delete
+db.personas.deleteOne({ nombre: "Luis" })
+
+// Indexes
+db.personas.createIndex({ nombre: 1 })                     // ascending
+db.personas.createIndex({ email: 1 }, { unique: true })
+db.personas.find({ nombre: "Ana" }).explain("executionStats")   // IXSCAN = uses an index</code></pre>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Operator</th><th>SQL equivalent</th></tr></thead>
+        <tbody>
+          <tr><td><code>$eq</code> / <code>$ne</code></td><td><code>=</code> / <code>&lt;&gt;</code></td></tr>
+          <tr><td><code>$gt</code> <code>$gte</code> <code>$lt</code> <code>$lte</code></td><td><code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td></tr>
+          <tr><td><code>$in: ["Ana", "Luis"]</code></td><td><code>IN ('Ana', 'Luis')</code></td></tr>
+          <tr><td><code>$or: [{…}, {…}]</code></td><td><code>OR</code></td></tr>
+          <tr><td><code>$exists: true</code></td><td><code>IS NOT NULL</code> (roughly)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>With Spring</b>: <a href="https://docs.spring.io/spring-data/mongodb/reference/">Spring Data MongoDB</a> works just like <a href="../spring-data-jpa/index.html">Spring Data JPA</a>: you annotate the class with <code>@Document("personas")</code> and declare <code>interface PersonaRepository extends MongoRepository&lt;Persona, String&gt; { List&lt;Persona&gt; findByNombre(String nombre); }</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting <code>$set</code></b>: <code>updateOne(filtro, { edad: 31 })</code> fails in modern drivers; with <code>replaceOne</code> you would replace the whole document.</li>
+      <li><b>Not creating indexes</b>: without them, every <code>find</code> scans the collection (<code>COLLSCAN</code> in <code>explain</code>). Same rules as in <a href="../indices-sql/index.html">SQL</a>.</li>
+      <li><b>Arrays that grow without limit</b> inside a document (all the comments of a post): a document has a maximum size. Move them to another collection.</li>
+      <li><b>Modelling it like tables</b> and doing "JOINs" by hand: nest what is read together.</li>
+      <li><b>Leaving MongoDB without authentication</b> exposed to the network: enable users and passwords from the start (in variables, <code>${MONGO_URI}</code>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.mongodb.com/docs/manual/">MongoDB Manual</a><span>Complete official documentation</span></li>
+      <li><a href="https://www.mongodb.com/docs/manual/crud/">MongoDB · CRUD Operations</a><span>insert, find, update and delete with examples</span></li>
+      <li><a href="https://www.mongodb.com/docs/manual/indexes/">MongoDB · Indexes</a><span>Index types and how to use them</span></li>
+      <li><a href="https://docs.spring.io/spring-data/mongodb/reference/">Spring Data MongoDB Reference</a><span>Repositories and <code>MongoTemplate</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

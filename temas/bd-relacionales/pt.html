@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bases de dados relacionais · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="bd-relacionales">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Bases de dados <span class="degradado">relacionais</span></h1>
+    <p class="lead">Guardar dados em tabelas que se relacionam entre si através de chaves.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Uma base de dados relacional guarda a informação em <b>tabelas</b>: cada <b>linha</b> é um registo (uma pessoa) e cada <b>coluna</b> um dado (o seu nome, a sua idade).</p>
+      <p>Cada linha identifica-se com uma <b>chave primária (PK)</b> única, e uma tabela aponta para outra com uma <b>chave estrangeira (FK)</b>. Assim evita-se repetir dados e a base de dados garante que as relações são coerentes. Consulta-se com <a href="../sql-chuleta/index.html">SQL</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Tabela pessoas com chave primária id e tabela animais com chave estrangeira pessoa_id que aponta para pessoas.id; relação um para muitos">
+        <!-- personas -->
+        <rect x="20" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="155" y="45" text-anchor="middle" font-weight="700">pessoas</text>
+        <line x1="20" y1="56" x2="290" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="35" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="95" y="78" class="t2">nome</text>
+          <text x="200" y="78" class="t2">idade</text>
+          <text x="35" y="108">1</text><text x="95" y="108">Ana</text><text x="200" y="108">30</text>
+          <text x="35" y="133">2</text><text x="95" y="133">Luis</text><text x="200" y="133">25</text>
+          <text x="35" y="158">3</text><text x="95" y="158">Marta</text><text x="200" y="158">41</text>
+        </g>
+        <text x="155" y="180" text-anchor="middle" font-size="12" class="t2">PK: id (único, nunca nulo)</text>
+
+        <!-- mascotas -->
+        <rect x="430" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="565" y="45" text-anchor="middle" font-weight="700">animais</text>
+        <line x1="430" y1="56" x2="700" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="445" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="495" y="78" class="t2">nome</text>
+          <text x="590" y="78" fill="var(--acento-2)" font-weight="700">pessoa_id</text>
+          <text x="445" y="108">1</text><text x="495" y="108">Toby</text><text x="620" y="108">1</text>
+          <text x="445" y="133">2</text><text x="495" y="133">Misi</text><text x="620" y="133">1</text>
+          <text x="445" y="158">3</text><text x="495" y="158">Rex</text><text x="620" y="158">2</text>
+        </g>
+        <text x="565" y="180" text-anchor="middle" font-size="12" class="t2">FK: pessoa_id → pessoas.id</text>
+
+        <!-- flecha -->
+        <defs><marker id="bdr-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento-2)"/></marker></defs>
+        <path d="M430 105 C 370 105, 350 105, 292 105" fill="none" stroke="var(--acento-2)" stroke-width="2" marker-end="url(#bdr-f)"/>
+        <text x="360" y="95" text-anchor="middle" font-size="13" font-weight="700">1 — N</text>
+        <text x="360" y="215" text-anchor="middle" font-size="13" class="t2">Uma pessoa pode ter muitos animais; cada animal tem um único dono.</text>
+        <text x="360" y="237" text-anchor="middle" font-size="13" class="t2">A Ana (id 1) tem o Toby e a Misi; a Marta não tem nenhum.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="relaciones" class="ficha-bloque">
+    <h2>Tipos de relação</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Relação</th><th>Exemplo</th><th>Como se modela</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 — 1</b></td><td>Pessoa e o seu documento de identidade</td><td>FK com restrição <code>UNIQUE</code> numa das duas tabelas.</td></tr>
+          <tr><td><b>1 — N</b></td><td>Pessoa e os seus animais</td><td>FK no lado "muitos": <code>animais.pessoa_id</code>.</td></tr>
+          <tr><td><b>N — M</b></td><td>Pessoas e livros que leram</td><td><b>Tabela intermédia</b> <code>leituras(pessoa_id, livro_id)</code> com duas FK.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="esquema.sql"><code>CREATE TABLE pessoas (
+  id     INT PRIMARY KEY,
+  nome   VARCHAR(100) NOT NULL,
+  idade  INT
+);
+
+CREATE TABLE animais (
+  id        INT PRIMARY KEY,
+  nome      VARCHAR(100) NOT NULL,
+  pessoa_id INT REFERENCES pessoas(id)   -- FK
+);
+
+-- A FK impede animais "órfãos":
+INSERT INTO animais VALUES (4, 'Nube', 99);  -- ERRO: não existe a pessoa 99</code></pre>
+
+    <h3>Normalização em resumo</h3>
+    <p>Normalizar é <b>distribuir os dados em tabelas para não os repetir</b>. As três primeiras formas normais chegam quase sempre:</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Forma</th><th>Regra</th><th>Mal</th><th>Bem</th></tr></thead>
+        <tbody>
+          <tr><td><b>1FN</b></td><td>Um só valor por célula, sem listas.</td><td><code>animais = 'Toby, Misi'</code></td><td>Uma linha por animal na sua tabela.</td></tr>
+          <tr><td><b>2FN</b></td><td>Cada coluna depende de <b>toda</b> a chave (importa com chaves compostas).</td><td>Em <code>leituras(pessoa_id, livro_id, titulo)</code> o título só depende do livro.</td><td><code>titulo</code> vai para a tabela <code>livros</code>.</td></tr>
+          <tr><td><b>3FN</b></td><td>Nenhuma coluna depende de outra que não seja a chave.</td><td><code>pessoas(…, cidade, pais)</code>: o país depende da cidade.</td><td>Tabela <code>cidades(id, nome, pais)</code> e <code>pessoas.cidade_id</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota consejo">Às vezes <b>desnormaliza-se</b> de propósito (copiar um dado para ler mais depressa). Faça-o só quando houver um problema de desempenho medido.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Não declarar as FK</b> "porque a aplicação já controla isso": acabará com linhas órfãs.</li>
+      <li><b>Guardar listas numa coluna</b> (<code>'Toby,Misi'</code>): não se pode filtrar nem juntar bem. Use outra tabela.</li>
+      <li><b>Usar dados que mudam como PK</b> (email, nome). Melhor um id sem significado.</li>
+      <li><b>Esquecer índices nas FK</b>: os JOIN por <code>pessoa_id</code> ficarão lentos. Ver <a href="../indices-sql/index.html">índices</a>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL · Constraints</a><span>PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL e CHECK</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/tutorial-fk.html">PostgreSQL · Tutorial: Foreign Keys</a><span>Integridade referencial explicada com um exemplo curto</span></li>
+      <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/tables-and-table-clusters.html">Oracle · Tables and Table Clusters</a><span>Conceitos de tabelas, linhas, colunas e restrições</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

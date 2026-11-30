@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subagenten und paralleles Arbeiten · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="subagentes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Subagenten</span> und paralleles Arbeiten</h1>
+    <p class="lead">Eine große Aufgabe auf mehrere Agenten verteilen, jeder mit eigenem Kontext, und nur die Zusammenfassung behalten.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Ein <b>Subagent</b> ist ein Agent, den ein anderer Agent (der <b>Hauptagent</b>) für eine konkrete Teilaufgabe startet: Code erkunden, Tests ausführen, einen Teil schreiben. Er arbeitet mit seinem <b>eigenen Kontextfenster</b>, ohne die Konversation des Hauptagenten, und liefert am Ende <b>nur eine Zusammenfassung</b> zurück.</p>
+      <p>Vorteile: Der Kontext des Hauptagenten füllt sich nicht mit Ballast, und mehrere Teilaufgaben können <b>parallel</b> laufen. Kosten: Jeder Subagent verbraucht eigene Tokens.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 290" role="img" aria-label="Der Hauptagent verteilt drei Teilaufgaben an drei Subagenten mit eigenem Kontext; jeder gibt eine kurze Zusammenfassung an den Hauptagenten zurück">
+        <defs>
+          <marker id="fl-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="220" y="15" width="200" height="58" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="320" y="40" text-anchor="middle">Hauptagent</text>
+        <text x="320" y="59" text-anchor="middle" class="t2" font-size="12">plant und fasst Ergebnisse zusammen</text>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M260 73 L115 135" marker-end="url(#fl-sub)"/>
+          <path d="M320 73 L320 135" marker-end="url(#fl-sub)"/>
+          <path d="M380 73 L525 135" marker-end="url(#fl-sub)"/>
+        </g>
+
+        <rect x="20" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="115" y="162" text-anchor="middle">Subagent A</text>
+        <text x="115" y="181" text-anchor="middle" class="t2" font-size="12">"Wo werden die</text>
+        <text x="115" y="196" text-anchor="middle" class="t2" font-size="12">Aufgaben gespeichert?"</text>
+
+        <rect x="225" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="320" y="162" text-anchor="middle">Subagent B</text>
+        <text x="320" y="181" text-anchor="middle" class="t2" font-size="12">Tests ausführen</text>
+        <text x="320" y="196" text-anchor="middle" class="t2" font-size="12">und Fehler zusammenfassen</text>
+
+        <rect x="430" y="137" width="190" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="525" y="162" text-anchor="middle">Subagent C</text>
+        <text x="525" y="181" text-anchor="middle" class="t2" font-size="12">die Dokumentation</text>
+        <text x="525" y="196" text-anchor="middle" class="t2" font-size="12">durchsehen</text>
+
+        <g fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)">
+          <rect x="55" y="228" width="120" height="30" rx="6"/>
+          <rect x="260" y="228" width="120" height="30" rx="6"/>
+          <rect x="465" y="228" width="120" height="30" rx="6"/>
+        </g>
+        <text x="115" y="248" text-anchor="middle" font-size="12">Zusammenfassung</text>
+        <text x="320" y="248" text-anchor="middle" font-size="12">Zusammenfassung</text>
+        <text x="525" y="248" text-anchor="middle" font-size="12">Zusammenfassung</text>
+        <text x="320" y="282" text-anchor="middle" class="t2" font-size="12">Jeder liest Tausende Zeilen; beim Hauptagenten kommen nur wenige an</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Einsetzen für</th><th>Vermeiden für</th></tr></thead>
+        <tbody>
+          <tr><td>Ein großes Repository erkunden und „wo steht X" zurückbringen.</td><td>Kleine Aufgaben, die der Hauptagent in zwei Schritten selbst erledigt.</td></tr>
+          <tr><td><b>Unabhängige</b> Teilaufgaben parallel (mehrere Module, mehrere Quellen).</td><td>Schritte, die voneinander abhängen (B braucht das Ergebnis von A).</td></tr>
+          <tr><td>„Laute" Arbeit: lange Logs, Testläufe.</td><td>Zwei Subagenten, die gleichzeitig <b>dieselben Dateien</b> bearbeiten.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ein guter Auftrag an einen Subagenten ist <b>in sich abgeschlossen</b>, denn er sieht die Konversation des Hauptagenten nicht:</p>
+    <pre data-archivo="auftrag.txt"><code>Suche in src/, wo die Aufgaben gespeichert werden (Klasse Tarea).
+Liefere: Dateien und Zeilen, und wie beim Speichern aufgerufen wird.
+Ändere nichts. Maximal 15 Zeilen Antwort.</code></pre>
+    <ul>
+      <li><b>Vordergrund</b>: Der Hauptagent wartet auf den Subagenten (du kannst seine Aktionen genehmigen).</li>
+      <li><b>Hintergrund</b>: Läuft parallel; was nicht vorab genehmigt ist, wird automatisch abgelehnt.</li>
+      <li>Wenn mehrere Subagenten Code schreiben, gib ihnen <b>verschiedene Ordner oder Worktrees</b> (siehe <a href="../multiagente/index.html">Multiagenten-Workflows</a>).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Auftrag mit impliziten Referenzen</b> („das von vorhin"): Der Subagent kennt diesen Verlauf nicht.</li>
+      <li><b>Kein Ausgabeformat verlangen</b>: Er liefert einen Essay und füllt den Kontext, den du schützen wolltest.</li>
+      <li><b>Für alles Subagenten starten</b>: Vervielfacht Kosten und Zeit, ohne Qualität zu gewinnen.</li>
+      <li><b>Der Zusammenfassung vertrauen, ohne Wichtiges zu prüfen</b> (Pfade, Zeilennummern).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/cli/subagents">Devin CLI · Subagents</a><span>Profile, Vorder- und Hintergrund, Kosten und Verschachtelung</span></li>
+      <li><a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic · How we built our multi-agent research system</a><span>Orchestrator + parallele Subagenten, mit praktischen Erkenntnissen</span></li>
+      <li><a href="https://code.claude.com/docs/en/sub-agents">Claude Code · Subagents</a><span>Eigene Subagenten mit ihren Werkzeugen definieren</span></li>
+    </ul>
+    <p class="tenue">Verwandt: <a href="../agentes-ia/index.html">was ein Agent ist</a>, <a href="../context-engineering/index.html">Context Engineering</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

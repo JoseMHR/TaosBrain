@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formularios reactivos · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="angular-formularios">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Formularios <span class="degradado">reactivos</span></h1>
+    <p class="lead">FormGroup, FormControl y validaciones definidos en TypeScript.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>En los <b>formularios reactivos</b> el modelo del formulario vive en la clase: un <b><code>FormGroup</code></b> con varios <b><code>FormControl</code></b>, cada uno con su valor, sus <b><code>Validators</code></b> y su estado (<code>valid</code>, <code>invalid</code>, <code>touched</code>, <code>dirty</code>).</p>
+      <p>La plantilla solo se enlaza con <code>[formGroup]</code> y <code>formControlName</code>. Son <b>tipados</b>: <code>form.value.email</code> es <code>string</code>, y se prueban fácilmente sin DOM.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 250" role="img" aria-label="El formulario HTML y el modelo FormGroup se sincronizan en ambos sentidos; cada control tiene estados valid, invalid y touched">
+        <rect x="10" y="20" width="250" height="200" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="24" y="44">Plantilla (DOM)</text>
+        <text x="24" y="76" class="t2" font-size="12">Email</text>
+        <rect x="24" y="82" width="220" height="30" rx="4" fill="none" stroke="var(--peligro)" stroke-width="2"/>
+        <text x="34" y="102" font-size="13">cliente@</text>
+        <text x="24" y="128" fill="var(--peligro)" font-size="12">Email no válido</text>
+        <text x="24" y="152" class="t2" font-size="12">Cantidad</text>
+        <rect x="24" y="158" width="220" height="30" rx="4" fill="none" stroke="var(--ok)" stroke-width="2"/>
+        <text x="34" y="178" font-size="13">2</text>
+        <rect x="380" y="20" width="250" height="200" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="394" y="44">FormGroup (clase)</text>
+        <text x="394" y="76" font-family="monospace" font-size="13">email</text>
+        <rect x="460" y="62" width="60" height="20" rx="10" fill="var(--peligro)" fill-opacity=".25"/>
+        <text x="490" y="76" text-anchor="middle" font-size="11">invalid</text>
+        <rect x="526" y="62" width="64" height="20" rx="10" fill="var(--aviso)" fill-opacity=".25"/>
+        <text x="558" y="76" text-anchor="middle" font-size="11">touched</text>
+        <text x="394" y="98" class="t2" font-size="11">errors: { email: true }</text>
+        <text x="394" y="140" font-family="monospace" font-size="13">cantidad</text>
+        <rect x="470" y="126" width="56" height="20" rx="10" fill="var(--ok)" fill-opacity=".25"/>
+        <text x="498" y="140" text-anchor="middle" font-size="11">valid</text>
+        <line x1="394" y1="168" x2="616" y2="168" stroke="var(--borde)"/>
+        <text x="394" y="192" font-size="13">form.invalid = true</text>
+        <text x="394" y="210" class="t2" font-size="11">basta un control inválido</text>
+        <line x1="265" y1="100" x2="372" y2="100" stroke="var(--acento)" stroke-width="2"/>
+        <polygon points="375,100 365,94 365,106" fill="var(--acento)"/>
+        <line x1="268" y1="130" x2="375" y2="130" stroke="var(--acento-2)" stroke-width="2"/>
+        <polygon points="265,130 275,124 275,136" fill="var(--acento-2)"/>
+        <text x="320" y="92" text-anchor="middle" class="t2" font-size="11">escribe</text>
+        <text x="320" y="148" text-anchor="middle" class="t2" font-size="11">setValue</text>
+        <text x="320" y="242" text-anchor="middle" class="t2" font-size="12">formControlName conecta cada input con su FormControl</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="pedido-form.component.ts"><code>import { Component, inject } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'app-pedido-form',
+  imports: [ReactiveFormsModule],
+  templateUrl: './pedido-form.component.html',
+})
+export class PedidoFormComponent {
+  private fb = inject(FormBuilder).nonNullable;   // reset() vuelve al valor inicial
+
+  form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    cantidad: [1, [Validators.required, Validators.min(1), Validators.max(10)]],
+    direccion: this.fb.group({
+      calle: ['', Validators.required],
+      cp: ['', Validators.pattern(/^\d{5}$/)],
+    }),
+  });
+
+  enviar() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();   // enseña todos los errores
+      return;
+    }
+    const pedido = this.form.getRawValue();  // { email: string; cantidad: number; … }
+    console.log(pedido);
+    this.form.reset();
+  }
+}</code></pre>
+    <pre data-archivo="pedido-form.component.html"><code>&lt;form [formGroup]="form" (ngSubmit)="enviar()"&gt;
+  &lt;label&gt;Email &lt;input formControlName="email" type="email"&gt;&lt;/label&gt;
+  @if (form.controls.email.touched &amp;&amp; form.controls.email.invalid) {
+    @if (form.controls.email.hasError('required')) { &lt;small&gt;Obligatorio&lt;/small&gt; }
+    @if (form.controls.email.hasError('email')) { &lt;small&gt;Email no válido&lt;/small&gt; }
+  }
+
+  &lt;label&gt;Cantidad &lt;input formControlName="cantidad" type="number"&gt;&lt;/label&gt;
+
+  &lt;fieldset formGroupName="direccion"&gt;
+    &lt;input formControlName="calle" placeholder="Calle"&gt;
+    &lt;input formControlName="cp" placeholder="Código postal"&gt;
+  &lt;/fieldset&gt;
+
+  &lt;button type="submit" [disabled]="form.pending"&gt;Comprar&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Olvidar <code>ReactiveFormsModule</code></b> en <code>imports</code>: error "Can't bind to 'formGroup'".</li>
+      <li><b>Mostrar errores desde el primer momento</b>: condiciona con <code>touched</code> (o tras enviar) para no regañar antes de escribir.</li>
+      <li><b>Usar <code>form.value</code> esperando todo</b>: excluye los controles <code>disabled</code>; usa <code>getRawValue()</code> si los necesitas.</li>
+      <li><b>Confiar solo en la validación del cliente</b>: el backend debe validar igual.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://angular.dev/guide/forms/reactive-forms">angular.dev · Reactive forms</a><span>FormControl, FormGroup, FormBuilder y FormArray</span></li>
+      <li><a href="https://angular.dev/guide/forms/typed-forms">angular.dev · Typed forms</a><span>Tipado estricto, nonNullable y getRawValue</span></li>
+      <li><a href="https://angular.dev/guide/forms/form-validation">angular.dev · Form validation</a><span>Validators incluidos, validadores propios y mensajes de error</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

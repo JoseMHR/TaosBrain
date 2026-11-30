@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>requests / httpx · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="python-requests">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>requests / <span class="degradado">httpx</span></h1>
+    <p class="lead">Appeler des API HTTP depuis Python en deux lignes.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>requests</b> est la bibliothèque classique pour faire des requêtes HTTP : <code>requests.get(url)</code> et vous obtenez la réponse avec son <b>code</b>, ses <b>en-têtes</b> et son <b>corps</b> (<code>.json()</code>). Elle est synchrone.</p>
+      <p><b>httpx</b> a presque la même API, mais gère en plus l'<b>async</b> (<code>AsyncClient</code>) et HTTP/2. Utilisez-la si votre code est asynchrone (par exemple dans FastAPI).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 740 280" role="img" aria-label="Un appel requests.get avec params, headers et timeout devient une requête HTTP ; la réponse contient status_code, headers et json">
+        <g font-size="13" font-family="monospace">
+          <!-- petición -->
+          <rect x="10" y="10" width="340" height="190" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="25" y="35" font-weight="bold" font-family="sans-serif" font-size="15">Requête</text>
+          <text x="25" y="62">requests.get(</text>
+          <text x="40" y="84">"https://api.ejemplo.com/pedidos",</text>
+          <text x="40" y="106" fill="var(--acento)">params={"estado": "pagado"},</text>
+          <text x="40" y="128" fill="var(--acento-2)">headers={"Authorization": …},</text>
+          <text x="40" y="150" fill="var(--aviso)">timeout=5,</text>
+          <text x="25" y="172">)</text>
+          <text x="25" y="192" class="t2" font-family="sans-serif" font-size="12">→ GET /pedidos?estado=pagado</text>
+          <!-- flecha -->
+          <line x1="355" y1="80" x2="385" y2="80" stroke="var(--acento)" stroke-width="2"/>
+          <polygon points="385,74 395,80 385,86" fill="var(--acento)"/>
+          <line x1="395" y1="140" x2="365" y2="140" stroke="var(--ok)" stroke-width="2"/>
+          <polygon points="365,134 355,140 365,146" fill="var(--ok)"/>
+          <!-- respuesta -->
+          <rect x="400" y="10" width="330" height="190" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="415" y="35" font-weight="bold" font-family="sans-serif" font-size="15">Réponse (r)</text>
+          <text x="415" y="62" fill="var(--ok)">r.status_code  # 200</text>
+          <text x="415" y="84">r.headers["Content-Type"]</text>
+          <text x="415" y="106">r.json()  # [{"id": 1, …}]</text>
+          <text x="415" y="128">r.text    # corps en str</text>
+          <text x="415" y="150" fill="var(--peligro)">r.raise_for_status()</text>
+          <text x="415" y="172" class="t2" font-family="sans-serif" font-size="12">lève HTTPError si 4xx / 5xx</text>
+          <!-- notas -->
+          <text x="10" y="230" font-family="sans-serif" class="t2"><tspan fill="var(--acento)">params</tspan> → query string · <tspan fill="var(--acento-2)">headers</tspan> → en-têtes · <tspan fill="var(--aviso)">timeout</tspan> → attente max. en secondes</text>
+          <text x="10" y="255" font-family="sans-serif" class="t2">json={…} en POST → sérialise le corps et ajoute Content-Type: application/json</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="requests">
+        <pre data-archivo="clientes.py"><code>import requests
+
+BASE = "https://api.ejemplo.com"
+
+# GET avec paramètres
+r = requests.get(f"{BASE}/productos", params={"categoria": "tazas"}, timeout=5)
+r.raise_for_status()
+productos = r.json()
+
+# POST avec corps JSON
+nuevo = {"cliente": "ana", "lineas": [{"producto": 7, "cantidad": 2}]}
+r = requests.post(f"{BASE}/pedidos", json=nuevo, timeout=5)
+pedido = r.json()
+
+# Session : réutilise les connexions et les en-têtes communs
+with requests.Session() as s:
+    s.headers["Authorization"] = f"Bearer {token}"   # token lu depuis une variable d'environnement
+    for id in (1, 2, 3):
+        s.get(f"{BASE}/pedidos/{id}", timeout=5).raise_for_status()</code></pre>
+      </div>
+      <div class="tab" data-titulo="httpx (async)">
+        <pre data-archivo="clientes_async.py"><code>import asyncio
+import httpx
+
+async def cargar_pedidos(ids: list[int]) -&gt; list[dict]:
+    async with httpx.AsyncClient(base_url="https://api.ejemplo.com", timeout=5) as c:
+        respuestas = await asyncio.gather(*(c.get(f"/pedidos/{i}") for i in ids))
+    for r in respuestas:
+        r.raise_for_status()
+    return [r.json() for r in respuestas]
+
+asyncio.run(cargar_pedidos([1, 2, 3]))
+
+# En synchrone aussi : httpx.get(url, params=…, timeout=5)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Pas de <code>timeout</code></b> : avec requests, l'attente est infinie par défaut. Mettez-en toujours un (httpx a 5 s par défaut).</li>
+      <li><b>Ne pas vérifier le statut</b> : un 404 ou un 500 ne lève pas d'exception tout seul ; appelez <code>raise_for_status()</code>.</li>
+      <li><b>Utiliser <code>data=</code> au lieu de <code>json=</code></b> : <code>data</code> envoie un formulaire, pas du JSON.</li>
+      <li><b>Utiliser requests dans du code async</b> : cela bloque l'event loop ; utilisez <code>httpx.AsyncClient</code>.</li>
+      <li><b>Créer un client par requête</b> dans une boucle : réutilisez <code>Session</code> / <code>Client</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://requests.readthedocs.io/en/latest/user/quickstart/">requests · Quickstart</a><span>GET, POST, params, JSON, en-têtes et erreurs</span></li>
+      <li><a href="https://requests.readthedocs.io/en/latest/user/advanced/">requests · Advanced Usage</a><span>Sessions, timeouts et nouvelles tentatives</span></li>
+      <li><a href="https://www.python-httpx.org/">httpx</a><span>Documentation officielle et différences avec requests</span></li>
+      <li><a href="https://www.python-httpx.org/async/">httpx · Async Support</a><span>Utilisation d'<code>AsyncClient</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pytest · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="pytest">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">pytest</span></h1>
+    <p class="lead">Tests que son funciones normales con un <code>assert</code>.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>pytest es el framework de tests más usado en Python. Un test es una <b>función <code>test_*</code></b> con un <b><code>assert</code></b> normal; pytest los <b>descubre solo</b> en ficheros <code>test_*.py</code> y, si fallan, muestra los valores comparados.</p>
+      <p>Los datos de preparación se comparten con <b>fixtures</b> (inyectadas por nombre de parámetro), los casos repetidos con <b><code>@pytest.mark.parametrize</code></b> y las dependencias externas se sustituyen con <b><code>monkeypatch</code></b> o mocks.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 220" role="img" aria-label="pytest ejecuta la fixture carrito, inyecta su valor en el test por nombre de parámetro, el test hace assert y se informa PASSED o FAILED; tras el yield se limpia">
+        <g font-size="13">
+          <!-- fixture -->
+          <rect x="10" y="30" width="230" height="140" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="25" y="55" font-weight="bold" font-size="15">Fixture</text>
+          <text x="25" y="80" font-family="monospace">@pytest.fixture</text>
+          <text x="25" y="100" font-family="monospace">def carrito():</text>
+          <text x="40" y="120" font-family="monospace">c = Carrito()</text>
+          <text x="40" y="140" font-family="monospace" fill="var(--acento-2)">yield c</text>
+          <text x="40" y="160" font-family="monospace" class="t2">c.vaciar()  # limpieza</text>
+          <!-- flecha -->
+          <line x1="240" y1="100" x2="272" y2="100" stroke="var(--acento-2)" stroke-width="2"/>
+          <polygon points="272,94 282,100 272,106" fill="var(--acento-2)"/>
+          <text x="261" y="88" text-anchor="middle" class="t2" font-size="11">inyecta</text>
+          <!-- test -->
+          <rect x="285" y="30" width="250" height="140" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="300" y="55" font-weight="bold" font-size="15">Test</text>
+          <text x="300" y="80" font-family="monospace">def test_total(<tspan fill="var(--acento-2)">carrito</tspan>):</text>
+          <text x="315" y="100" font-family="monospace">carrito.add("taza", 10)</text>
+          <text x="315" y="120" font-family="monospace">carrito.add("libro", 25)</text>
+          <text x="315" y="140" font-family="monospace" fill="var(--acento)">assert carrito.total == 35</text>
+          <!-- flecha -->
+          <line x1="535" y1="100" x2="567" y2="100" stroke="var(--acento)" stroke-width="2"/>
+          <polygon points="567,94 577,100 567,106" fill="var(--acento)"/>
+          <!-- resultado -->
+          <rect x="580" y="30" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="665" y="66" text-anchor="middle" font-weight="bold" fill="var(--ok)">PASSED ✔</text>
+          <rect x="580" y="110" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2"/>
+          <text x="665" y="135" text-anchor="middle" font-weight="bold" fill="var(--peligro)">FAILED ✘</text>
+          <text x="665" y="155" text-anchor="middle" font-family="monospace" font-size="11" class="t2">assert 30 == 35</text>
+          <text x="380" y="205" text-anchor="middle" class="t2">La fixture se busca por el nombre del parámetro; lo que hay tras <tspan font-family="monospace">yield</tspan> se ejecuta al acabar el test, pase o falle.</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="tests/test_pedidos.py"><code>import pytest
+from tienda.pedidos import Pedido, StockInsuficiente, calcular_envio
+import tienda.pedidos as pedidos
+
+@pytest.fixture
+def pedido():
+    return Pedido(cliente="ana", lineas=[("taza", 2, 10.0)])
+
+def test_total(pedido):
+    assert pedido.total == 20.0
+
+@pytest.mark.parametrize("importe, esperado", [
+    (10, 5),
+    (60, 3),
+    (150, 0),
+])
+def test_envio(importe, esperado):
+    assert calcular_envio(importe) == esperado
+
+def test_sin_stock_lanza_error(pedido):
+    with pytest.raises(StockInsuficiente, match="quedan 0"):
+        pedido.reservar(stock=0)
+
+def test_precio_desde_api(monkeypatch):
+    monkeypatch.setattr(pedidos, "consultar_precio", lambda id: 9.99)  # sustituye la llamada real
+    monkeypatch.setenv("TIENDA_IVA", "0.21")
+    assert pedidos.precio_con_iva(7) == pytest.approx(12.09, abs=0.01)
+
+def test_avisa_al_cliente(mocker):   # requiere el plugin pytest-mock
+    enviar = mocker.patch("tienda.pedidos.enviar_email")
+    pedidos.confirmar(1)
+    enviar.assert_called_once()</code></pre>
+    <pre data-archivo="terminal"><code>pytest                        # descubre y ejecuta todo
+pytest -v                     # nombre de cada test
+pytest -x                     # para en el primer fallo
+pytest -k "envio and not lento"   # filtra por nombre
+pytest tests/test_pedidos.py::test_total   # un test concreto
+pytest --lf                   # solo los que fallaron la última vez
+pytest -s                     # muestra los print
+pytest --cov=tienda           # cobertura (plugin pytest-cov)</code></pre>
+    <p class="tenue">Las fixtures compartidas por varios ficheros van en <code>conftest.py</code>; pytest las encuentra sin importarlas. Para mocks sin plugins: <code>unittest.mock</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Nombres que no se descubren</b>: el fichero debe ser <code>test_*.py</code> (o <code>*_test.py</code>) y la función empezar por <code>test</code>.</li>
+      <li><b>Parchear en el sitio equivocado</b>: se parchea donde se <b>usa</b> el nombre (<code>tienda.pedidos.enviar_email</code>), no donde se define.</li>
+      <li><b>Comparar floats con <code>==</code></b>: usa <code>pytest.approx</code>.</li>
+      <li><b>Tests que dependen del orden</b> o de estado global: cada test debe preparar lo suyo con fixtures.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.pytest.org/en/stable/getting-started.html">pytest · Get Started</a><span>Instalar, primer test, asserts y excepciones</span></li>
+      <li><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest · Fixtures</a><span>Ámbitos, yield, conftest.py y autouse</span></li>
+      <li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">pytest · Parametrize</a><span>Ejecutar un test con varios juegos de datos</span></li>
+      <li><a href="https://docs.pytest.org/en/stable/how-to/monkeypatch.html">pytest · Monkeypatch</a><span>Sustituir funciones, atributos y variables de entorno</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

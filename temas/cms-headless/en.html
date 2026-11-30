@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Headless CMS · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="cms-headless">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Headless <span class="degradado">CMS</span></h1>
+    <p class="lead">Text and images managed outside the code and served via API to the web, the app or the backend.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>CMS</b> (<i>Content Management System</i>) is a tool where non-technical people edit content: titles, banners, legal texts, images. <b>Headless</b> means it <b>does not render pages</b>: it only stores the content and <b>serves it via API</b> (JSON over REST or GraphQL).</p>
+      <p>That way the same content reaches the web, the mobile app and the services, and changing a text <b>does not require a deployment</b>. Public examples: <b>Adobe Experience Manager</b>, <b>Contentful</b>, <b>Strapi</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="An editor publishes content in the headless CMS, organized in placements such as banner-inicio and aviso-legal, in Spanish and English; a backend requests it via API with the placement id and the language, caches it and delivers it to the web and the mobile app">
+        <defs>
+          <marker id="cm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="15" y="105" width="110" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="70" y="128" text-anchor="middle" font-size="12" font-weight="600">Editor</text>
+        <text x="70" y="144" text-anchor="middle" font-size="10" class="t2">no code changes</text>
+
+        <rect x="170" y="30" width="220" height="210" rx="12" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="280" y="56" text-anchor="middle" font-size="14" font-weight="700">Headless CMS</text>
+        <text x="280" y="73" text-anchor="middle" font-size="10" class="t2">content placements</text>
+        <g fill="var(--panel-2)" stroke="var(--borde)">
+          <rect x="190" y="85" width="180" height="60" rx="6"/>
+          <rect x="190" y="160" width="180" height="60" rx="6"/>
+        </g>
+        <text x="280" y="104" text-anchor="middle" font-size="11" font-weight="600">banner-inicio</text>
+        <text x="280" y="120" text-anchor="middle" font-size="10" class="t2">es: "¡Bienvenida, Ana!"</text>
+        <text x="280" y="135" text-anchor="middle" font-size="10" class="t2">en: "Welcome, Ana!"</text>
+        <text x="280" y="179" text-anchor="middle" font-size="11" font-weight="600">aviso-legal</text>
+        <text x="280" y="195" text-anchor="middle" font-size="10" class="t2">text + image</text>
+        <text x="280" y="210" text-anchor="middle" font-size="10" class="t2">published version</text>
+
+        <rect x="445" y="95" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="1.5"/>
+        <text x="515" y="120" text-anchor="middle" font-size="12" font-weight="600">Backend / BFF</text>
+        <text x="515" y="137" text-anchor="middle" font-size="10" class="t2">cache with TTL</text>
+        <text x="515" y="152" text-anchor="middle" font-size="10" class="t2">(Redis or CDN)</text>
+
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#cm-fl)" fill="none">
+          <line x1="125" y1="130" x2="166" y2="130"/>
+          <line x1="441" y1="130" x2="394" y2="130"/>
+          <line x1="585" y1="115" x2="636" y2="78"/>
+          <line x1="585" y1="145" x2="636" y2="182"/>
+        </g>
+        <text x="418" y="120" text-anchor="middle" font-size="9" class="t2">GET</text>
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="1.5">
+          <rect x="640" y="50" width="105" height="44" rx="8"/>
+          <rect x="640" y="166" width="105" height="44" rx="8"/>
+        </g>
+        <text x="692" y="77" text-anchor="middle" font-size="12" font-weight="600">Web</text>
+        <text x="692" y="193" text-anchor="middle" font-size="12" font-weight="600">Mobile app</text>
+        <text x="460" y="258" text-anchor="middle" font-size="11" class="t2">Changing the banner = publishing in the CMS; no deployment.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="peticion.http"><code>GET https://cms.ejemplo.com/api/contenidos/banner-inicio?locale=es-ES
+Authorization: Bearer ${CMS_TOKEN}
+
+{
+  "id": "banner-inicio",
+  "locale": "es-ES",
+  "titulo": "¡Bienvenida, {nombre}!",
+  "imagen": "https://cms.ejemplo.com/assets/libros.jpg",
+  "publicado": "2026-11-30T10:00:00Z"
+}</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Concept</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><b>Content model</b></td><td>The "shape" of each content type (banner = title + image + link). It is defined in the CMS, like a schema</td></tr>
+          <tr><td><b>Space / placement</b></td><td>A specific slot on a screen with a stable id (<code>banner-inicio</code>) that the code requests and the editor fills in</td></tr>
+          <tr><td><b>Multi-language</b></td><td>Each piece of content has one variant per locale (<code>es-ES</code>, <code>en-GB</code>) and a fallback language (see <a href="../i18n/index.html">i18n</a>)</td></tr>
+          <tr><td><b>Draft / published</b></td><td>The editor prepares and previews; the production API only serves what is published</td></tr>
+          <tr><td><b>Cache</b></td><td>Content changes rarely: cache it with a TTL (<a href="../redis-cache/index.html">Redis</a>, CDN) so you do not call the CMS on every request</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Adobe Experience Manager</b> serves headless content with <i>Content Fragments</i> over GraphQL; <b>Contentful</b> is a SaaS headless CMS with <i>spaces</i> and a REST/GraphQL API; <b>Strapi</b> is open source and self-hostable.</li>
+      <li>If the CMS goes down, keep a <b>default content</b> or the last cached value (see <a href="../resiliencia/index.html">resilience</a>).</li>
+      <li>Typically a <a href="../bff/index.html">BFF</a> requests the content and merges it with the screen's business data.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Business texts in the code</b>: every comma change is a deployment.</li>
+      <li><b>Putting logic in the CMS</b> (prices, rules): the CMS is for content, not for decisions.</li>
+      <li><b>No cache</b>: the CMS becomes a bottleneck and a single point of failure.</li>
+      <li><b>Renaming a placement id</b>: it breaks the contract with the code that requests it, just like renaming a field in an API.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/headless/introduction">Adobe Experience Manager · Headless</a><span>Content Fragments, models and GraphQL API</span></li>
+      <li><a href="https://www.contentful.com/developers/docs/">Contentful · Developer docs</a><span>Spaces, content types, locales and Content Delivery API</span></li>
+      <li><a href="https://docs.strapi.io/">Strapi · Documentation</a><span>Open source headless CMS: content types, i18n and REST API</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

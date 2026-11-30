@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autenticação e autorização · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="autenticacion-autorizacion">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Autenticação e <span class="degradado">autorização</span></h1>
+    <p class="lead">Primeiro verifica-se quem é; depois, o que lhe deixam fazer.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p><b>Autenticação (authN)</b>: provar <b>quem é</b> (palavra-passe, token, certificado). <b>Autorização (authZ)</b>: decidir <b>o que pode fazer</b> uma vez que se sabe quem é.</p>
+      <p>Analogia: num hotel, mostrar o documento de identidade na receção é autenticar-se; o seu cartão abrir o quarto 30 mas não o 31 é autorização. Vai sempre <b>primeiro authN e depois authZ</b>; se falhar a primeira, a API responde <b>401</b>; se falhar a segunda, <b>403</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Um pedido passa primeiro pela autenticação, que pode devolver 401, e depois pela autorização, que pode devolver 403, antes de chegar ao endpoint">
+        <defs>
+          <marker id="aa-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="10" y="50" width="130" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="75" y="76">Pedido</text>
+          <text x="75" y="96" class="t2" font-size="11" font-weight="400">Ana · DELETE /tareas/7</text>
+          <rect x="190" y="40" width="160" height="80" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="270" y="68">1 · Autenticação</text>
+          <text x="270" y="88" class="t2" font-size="11" font-weight="400">Quem é?</text>
+          <text x="270" y="104" class="t2" font-size="11" font-weight="400">token válido, não expirado</text>
+          <rect x="400" y="40" width="160" height="80" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="480" y="68">2 · Autorização</text>
+          <text x="480" y="88" class="t2" font-size="11" font-weight="400">Pode fazer isto?</text>
+          <text x="480" y="104" class="t2" font-size="11" font-weight="400">permissão TAREA_BORRAR</text>
+          <rect x="610" y="50" width="100" height="60" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="660" y="76">Endpoint</text>
+          <text x="660" y="96" class="t2" font-size="11" font-weight="400">200 / 204</text>
+          <rect x="200" y="170" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="270" y="190">401 Unauthorized</text>
+          <text x="270" y="206" class="t2" font-size="10" font-weight="400">não sei quem é</text>
+          <rect x="410" y="170" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <text x="480" y="190">403 Forbidden</text>
+          <text x="480" y="206" class="t2" font-size="10" font-weight="400">sei quem é, mas não</text>
+        </g>
+        <g stroke="var(--acento)" fill="none" stroke-width="1.5">
+          <path d="M140,80 L188,80" marker-end="url(#aa-f)"/>
+          <path d="M350,80 L398,80" marker-end="url(#aa-f)"/>
+          <path d="M560,80 L608,80" marker-end="url(#aa-f)"/>
+          <path d="M270,120 L270,168" marker-end="url(#aa-f)" stroke="var(--peligro)"/>
+          <path d="M480,120 L480,168" marker-end="url(#aa-f)" stroke="var(--aviso)"/>
+        </g>
+        <g font-size="11" class="t2">
+          <text x="278" y="148" class="t2">falha</text>
+          <text x="488" y="148" class="t2">falha</text>
+          <text x="364" y="72" class="t2">ok</text>
+          <text x="574" y="72" class="t2">ok</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Sessão (servidor)</th><th>Token (p. ex. JWT)</th></tr></thead>
+        <tbody>
+          <tr><td>Onde vive o estado</td><td>No servidor; o navegador só guarda uma cookie com um id</td><td>No próprio token, assinado; o servidor não guarda nada</td></tr>
+          <tr><td>Como viaja</td><td><code>Cookie: JSESSIONID=…</code></td><td><code>Authorization: Bearer &lt;seu-token&gt;</code></td></tr>
+          <tr><td>Terminar sessão</td><td>Fácil: apaga-se no servidor</td><td>Difícil: vale até expirar (por isso duram pouco)</td></tr>
+          <tr><td>Típico em</td><td>Webs clássicas renderizadas no servidor</td><td>APIs REST, SPAs, móveis, microsserviços</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rejilla dos">
+      <div class="caja"><h3>RBAC · por papéis</h3><p>Ao utilizador são atribuídos <b>roles</b> (<code>ADMIN</code>, <code>LECTOR</code>) e cada role traz permissões. Simples e o mais comum.</p></div>
+      <div class="caja"><h3>ABAC · por atributos</h3><p>A decisão olha para <b>atributos</b>: do utilizador, do recurso e do contexto. "A Ana pode editar as <i>suas</i> tarefas, em horário laboral".</p></div>
+    </div>
+    <p><b>Permissões por operação</b>: em vez de perguntar "é admin?", cada endpoint exige um <b>código de operação</b> concreto (<code>TAREA_LEER</code>, <code>TAREA_BORRAR</code>). Os roles apenas agrupam esses códigos, e assim pode dar-se ou tirar-se uma operação sem tocar no código.</p>
+    <pre data-archivo="TareaController.java"><code>@RestController
+@RequestMapping("/tareas")
+public class TareaController {
+
+  @GetMapping("/{id}")
+  @PreAuthorize("hasAuthority('TAREA_LEER')")
+  public Tarea leer(@PathVariable long id) { … }
+
+  @DeleteMapping("/{id}")
+  @PreAuthorize("hasAuthority('TAREA_BORRAR')")
+  public void borrar(@PathVariable long id) { … }
+}
+// Ativar com @EnableMethodSecurity numa classe @Configuration</code></pre>
+    <p class="tenue">Mais detalhe em <a href="../oauth2-jwt/index.html">OAuth2 e JWT</a> e em <a href="../spring-security/index.html">Spring Security</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Confundir 401 e 403</b>: 401 = falta a credencial ou não é válida; 403 = credencial boa mas sem permissão.</li>
+      <li><b>Autorizar só no front</b>: esconder um botão não protege nada; a verificação fica sempre no servidor.</li>
+      <li><b>Verificar o role mas não o dono</b>: a Ana com <code>TAREA_LEER</code> não devia ler a tarefa de outra pessoa mudando o id no URL (IDOR, acesso a objetos alheios).</li>
+      <li><b>Permissões demasiado grandes</b>: um único "ADMIN" para tudo. Melhor uma permissão por operação e privilégio mínimo.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP · Authentication Cheat Sheet</a><span>Boas práticas para autenticar utilizadores</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP · Authorization Cheat Sheet</a><span>Privilégio mínimo, negar por defeito, RBAC e ABAC</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110#name-401-unauthorized">RFC 9110 · 401 e 403</a><span>Definição oficial dos códigos HTTP</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html">Spring Security · Method Security</a><span><code>@PreAuthorize</code> e autorização por método</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

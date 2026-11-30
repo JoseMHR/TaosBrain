@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Records · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-records">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java <span class="degradado">Records</span></h1>
+    <p class="lead">Des classes de données immuables déclarées en une seule ligne.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Un <b>record</b> (Java 16+) est une classe conçue uniquement pour <b>transporter des données</b>. Vous déclarez ses composants et le compilateur génère le <b>constructeur</b>, les <b>accesseurs</b> (<code>nom()</code>, sans <code>get</code>), <code>equals</code>, <code>hashCode</code> et <code>toString</code>.</p>
+      <p>Ses champs sont <b>final</b> : pas de setters. Idéal pour les DTO, les réponses d'API, les clés de map et les résultats de requêtes.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Avant : classe classique (~40 lignes)</span>
+          <pre><code>public final class Punto {
+  private final int x;
+  private final int y;
+  public Punto(int x, int y) { … }
+  public int getX() { … }
+  public int getY() { … }
+  @Override public boolean equals(Object o) { … }
+  @Override public int hashCode() { … }
+  @Override public String toString() { … }
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Maintenant : record (1 ligne)</span>
+          <pre><code>public record Punto(int x, int y) {}
+
+var p = new Punto(3, 4);
+p.x();          // 3
+p.equals(new Punto(3, 4)); // true
+p.toString();   // Punto[x=3, y=4]</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="Pedido.java"><code>public record Pedido(String id, BigDecimal importe, List&lt;String&gt; lineas) {
+
+  // Constructeur compact : valider et normaliser
+  public Pedido {
+    Objects.requireNonNull(id, "id obligatoire");
+    if (importe.signum() &lt; 0) throw new IllegalArgumentException("montant négatif");
+    lineas = List.copyOf(lineas);   // copie immuable
+  }
+
+  // On peut ajouter des méthodes et des factories statiques
+  public static Pedido vacio(String id) { return new Pedido(id, BigDecimal.ZERO, List.of()); }
+  public boolean esGratis() { return importe.signum() == 0; }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Croire qu'il est immuable « en profondeur »</b> : si un composant est une <code>List</code> mutable, elle peut être modifiée de l'extérieur. Copiez-la avec <code>List.copyOf</code>.</li>
+      <li><b>L'utiliser comme entité JPA</b> : JPA a besoin d'un constructeur sans argument et de champs modifiables ; les records ne peuvent pas être des <code>@Entity</code> (mais conviennent aux projections).</li>
+      <li><b>Chercher <code>getX()</code></b> : les accesseurs portent le même nom que le composant, <code>x()</code>.</li>
+      <li><b>Vouloir hériter</b> : un record est <code>final</code> et ne peut pas étendre une autre classe (il peut implémenter des interfaces).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://openjdk.org/jeps/395">JEP 395: Records</a><span>La spécification : motivation, règles et restrictions</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/language/records.html">Oracle · Record Classes (Java 21)</a><span>Guide officiel avec des exemples de constructeurs compacts</span></li>
+      <li><a href="https://dev.java/learn/records/">dev.java · Using Records</a><span>Tutoriel officiel pas à pas</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

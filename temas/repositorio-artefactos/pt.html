@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repositórios de artefactos · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="repositorio-artefactos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Repositórios de <span class="degradado">artefactos</span></h1>
+    <p class="lead">O armazém onde se publicam e de onde se descarregam JARs, pacotes e imagens.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>artefacto</b> é o resultado de compilar: um JAR, um pacote npm, uma imagem Docker. Um <b>repositório de artefactos</b> guarda-os <b>versionados</b> para que o CI os publique uma vez e todos (outros projetos, deployments) os descarreguem dali.</p>
+      <p>Produtos habituais: <b>JFrog Artifactory</b>, <b>Sonatype Nexus</b>, <b>GitHub Packages</b>. Para imagens, <b>registos</b> como Docker Hub, GitHub Container Registry, Amazon ECR ou o registo do OpenShift. Além disso servem de <b>proxy/cache</b> do Maven Central e do npm.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 260" role="img" aria-label="O CI publica artefactos no repositório, que tem repositórios de releases, snapshots e um proxy do Maven Central; os desenvolvedores e os deployments descarregam dele">
+        <g stroke-width="2">
+          <rect x="10" y="40" width="150" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="10" y="160" width="150" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <rect x="240" y="20" width="320" height="220" rx="12" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="260" y="60" width="280" height="45" rx="8" fill="none" stroke="var(--ok)"/>
+          <rect x="260" y="115" width="280" height="45" rx="8" fill="none" stroke="var(--aviso)"/>
+          <rect x="260" y="170" width="280" height="45" rx="8" fill="none" stroke="var(--borde)"/>
+          <rect x="640" y="40" width="150" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <rect x="640" y="160" width="150" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="14" font-weight="bold" text-anchor="middle">
+          <text x="85" y="75">CI (build)</text>
+          <text x="85" y="195">Maven Central</text>
+          <text x="400" y="45">Repositório de artefactos</text>
+          <text x="715" y="75">A sua equipa</text>
+          <text x="715" y="195">Deploy</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="400" y="80" font-weight="bold">releases</text>
+          <text x="400" y="97" class="t2">1.4.0 · imutável</text>
+          <text x="400" y="135" font-weight="bold">snapshots</text>
+          <text x="400" y="152" class="t2">1.5.0-SNAPSHOT · é sobrescrito</text>
+          <text x="400" y="190" font-weight="bold">proxy / cache</text>
+          <text x="400" y="207" class="t2">cópia de bibliotecas públicas</text>
+          <text x="715" y="93" class="t2">mvn install</text>
+          <text x="715" y="213" class="t2">só releases</text>
+        </g>
+        <g stroke-width="2" fill="none">
+          <path d="M160,70 L255,82" stroke="var(--acento)"/>
+          <path d="M160,70 L255,137" stroke="var(--acento)"/>
+          <path d="M160,190 L255,192" stroke="var(--borde)"/>
+          <path d="M545,85 L640,70" stroke="var(--borde)"/>
+          <path d="M545,90 L640,185" stroke="var(--ok)"/>
+        </g>
+        <text x="200" y="62" font-size="11" class="t2" text-anchor="middle">deploy</text>
+        <text x="600" y="62" font-size="11" class="t2" text-anchor="middle">download</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Snapshots</th><th>Releases</th></tr></thead>
+        <tbody>
+          <tr><td>Versão</td><td><code>1.5.0-SNAPSHOT</code></td><td><code>1.5.0</code></td></tr>
+          <tr><td>Pode voltar a publicar-se?</td><td class="si">Sim, cada build a substitui</td><td class="no">Não, é imutável</td></tr>
+          <tr><td>Uso</td><td>Integrar trabalho em curso entre projetos</td><td>O que faz deploy em QA, pre e produção</td></tr>
+          <tr><td>Limpeza</td><td>As antigas apagam-se automaticamente</td><td>Guardam-se</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>O Maven decide para que repositório publicar pela versão, usando o <code>distributionManagement</code> do <code>pom.xml</code> (ver <a href="../maven/index.html">Maven</a>). As <b>credenciais nunca vão no repositório</b>: vivem no <code>~/.m2/settings.xml</code> de cada máquina ou, no CI, em variáveis secretas.</p>
+    <pre data-archivo="pom.xml"><code>&lt;distributionManagement&gt;
+  &lt;repository&gt;
+    &lt;id&gt;artefactos-releases&lt;/id&gt;
+    &lt;url&gt;https://artefactos.ejemplo.com/maven-releases&lt;/url&gt;
+  &lt;/repository&gt;
+  &lt;snapshotRepository&gt;
+    &lt;id&gt;artefactos-snapshots&lt;/id&gt;
+    &lt;url&gt;https://artefactos.ejemplo.com/maven-snapshots&lt;/url&gt;
+  &lt;/snapshotRepository&gt;
+&lt;/distributionManagement&gt;</code></pre>
+    <pre data-archivo="~/.m2/settings.xml (fora do repositório)"><code>&lt;settings&gt;
+  &lt;servers&gt;
+    &lt;server&gt;
+      &lt;id&gt;artefactos-releases&lt;/id&gt;          &lt;!-- mesmo id que no pom --&gt;
+      &lt;username&gt;${env.ARTEFACTOS_USER}&lt;/username&gt;
+      &lt;password&gt;${env.ARTEFACTOS_TOKEN}&lt;/password&gt;
+    &lt;/server&gt;
+  &lt;/servers&gt;
+  &lt;mirrors&gt;
+    &lt;mirror&gt;                                 &lt;!-- tudo passa pelo proxy --&gt;
+      &lt;id&gt;artefactos-releases&lt;/id&gt;
+      &lt;mirrorOf&gt;*&lt;/mirrorOf&gt;
+      &lt;url&gt;https://artefactos.ejemplo.com/maven-todo&lt;/url&gt;
+    &lt;/mirror&gt;
+  &lt;/mirrors&gt;
+&lt;/settings&gt;</code></pre>
+    <pre data-archivo="Imagem Docker"><code>docker login registro.ejemplo.com -u "$REG_USER" --password-stdin &lt;&lt;&lt; "$REG_TOKEN"
+docker build -t registro.ejemplo.com/personas-api:1.5.0 .
+docker push registro.ejemplo.com/personas-api:1.5.0</code></pre>
+    <p class="tenue">Mais sobre imagens em <a href="../docker/index.html">Docker</a>; a publicação costuma ser feita pelo CI (<a href="../github-actions/index.html">GitHub Actions</a>) após o merge.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Enviar o <code>settings.xml</code> com palavras-passe para o repositório</b>: use variáveis de ambiente ou a cifragem do Maven, e tokens em vez da sua palavra-passe.</li>
+      <li><b>O <code>id</code> do server não coincide</b> com o do <code>pom.xml</code>: erro 401 ao publicar.</li>
+      <li><b>Depender de um SNAPSHOT numa release</b>: o build não é reproduzível.</li>
+      <li><b>Usar a etiqueta <code>latest</code></b> em deployments de imagens: não se sabe que versão corre. Use a versão exata.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://maven.apache.org/settings.html">Maven · Settings Reference</a><span>servers, mirrors e perfis no settings.xml</span></li>
+      <li><a href="https://maven.apache.org/guides/mini/guide-encryption.html">Maven · Password Encryption</a><span>Cifrar palavras-passe no settings.xml</span></li>
+      <li><a href="https://jfrog.com/help/r/jfrog-artifactory-documentation">JFrog Artifactory</a><span>Documentação oficial: repositórios locais, remotos e virtuais</span></li>
+      <li><a href="https://help.sonatype.com/en/sonatype-nexus-repository.html">Sonatype Nexus Repository</a><span>Documentação oficial do Nexus</span></li>
+      <li><a href="https://docs.github.com/en/packages">GitHub Packages</a><span>Publicar pacotes e imagens no GitHub</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

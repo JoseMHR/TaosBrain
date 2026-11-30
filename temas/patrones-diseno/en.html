@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Essential design patterns · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="patrones-diseno">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Essential <span class="degradado">design patterns</span></h1>
+    <p class="lead">Named solutions to recurring problems: the seven you'll see every week.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>design pattern</b> is a proven solution to a recurring problem, with a <b>name</b> the whole team understands ("use a strategy here"). The classics come from the <b>Gang of Four</b> book (1994) and are grouped into <b>creational</b>, <b>structural</b> and <b>behavioural</b>.</p>
+      <p>You don't need to memorise all 23: with these seven you'll recognise almost everything in Java and Spring.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Pattern</th><th>Problem it solves</th><th>Everyday example</th><th>In Java / Spring</th></tr></thead>
+          <tbody>
+            <tr><td><b>Strategy</b> <span class="etq tenue">behav.</span></td><td>Pick an algorithm at runtime without <code>if</code>/<code>switch</code></td><td>Compute standard, express or pickup shipping</td><td><code>Comparator</code>, injecting <code>List&lt;Estrategia&gt;</code></td></tr>
+            <tr><td><b>Factory</b> <span class="etq tenue">creat.</span></td><td>Create objects without the caller knowing the concrete class</td><td>Create the payment method based on its type</td><td><code>List.of()</code>, <code>BeanFactory</code>, <code>@Bean</code> methods</td></tr>
+            <tr><td><b>Builder</b> <span class="etq tenue">creat.</span></td><td>Build objects with many optional fields in a readable way</td><td>Assemble an order step by step</td><td><code>StringBuilder</code>, <code>HttpRequest.newBuilder()</code>, Lombok <code>@Builder</code></td></tr>
+            <tr><td><b>Adapter</b> <span class="etq tenue">struct.</span></td><td>Make an incompatible interface fit the one you expect</td><td>Wrap the API of an external shipping provider</td><td><code>InputStreamReader</code>, Spring MVC's <code>HandlerAdapter</code></td></tr>
+            <tr><td><b>Decorator</b> <span class="etq tenue">struct.</span></td><td>Add behaviour to an object without changing its class</td><td>Add caching or logging to a catalogue service</td><td><code>BufferedInputStream</code>, <code>@Transactional</code>/<code>@Cacheable</code> proxies</td></tr>
+            <tr><td><b>Observer</b> <span class="etq tenue">behav.</span></td><td>Notify several interested parties when something happens, without coupling them</td><td>When an order is confirmed: email, stock and points</td><td><code>ApplicationEventPublisher</code> + <code>@EventListener</code></td></tr>
+            <tr><td><b>Template method</b> <span class="etq tenue">behav.</span></td><td>Fix the steps of an algorithm and let subclasses fill in some of them</td><td>Import files: read → validate → save</td><td><code>JdbcTemplate</code>, <code>AbstractList</code>, <code>OncePerRequestFilter</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <p>The most useful one with Spring: <b>strategy</b> with every implementation injected.</p>
+    <pre data-archivo="CalculadoraEnvio.java"><code>public interface MetodoEnvio {
+  TipoEnvio tipo();
+
+  BigDecimal coste(Pedido pedido);
+}
+
+@Component
+class EnvioExpres implements MetodoEnvio {
+  public TipoEnvio tipo() { return TipoEnvio.EXPRES; }
+
+  public BigDecimal coste(Pedido pedido) { return new BigDecimal("9.95"); }
+}
+
+@Service
+class CalculadoraEnvio {
+  private final Map&lt;TipoEnvio, MetodoEnvio&gt; metodos;
+
+  CalculadoraEnvio(List&lt;MetodoEnvio&gt; metodos) {   // Spring injects all of them
+    this.metodos = metodos.stream()
+        .collect(Collectors.toMap(MetodoEnvio::tipo, m -&gt; m));
+  }
+
+  BigDecimal calcular(Pedido pedido) {
+    return metodos.get(pedido.tipoEnvio()).coste(pedido);
+  }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>A pattern looking for a problem</b>: if a simple <code>if</code> is enough, don't add a strategy.</li>
+      <li><b>Factories of factories</b>: layers of indirection nobody understands. A static factory is usually enough.</li>
+      <li><b>Confusing decorator with inheritance</b>: a decorator wraps an object and is combined at runtime.</li>
+      <li><b>Observer with critical side effects</b>: if the listener fails, is the email lost? Decide whether it's synchronous, asynchronous or transactional.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://refactoring.guru/es/design-patterns">Refactoring.Guru · Design patterns</a><span>Each pattern with a diagram, an analogy and code (in Spanish)</span></li>
+      <li><a href="https://refactoring.guru/design-patterns/catalog">Refactoring.Guru · Catalog</a><span>The 22 classic patterns grouped by type</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/introduction.html">Spring Framework · IoC container</a><span>How Spring creates and injects beans (factory, proxies)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

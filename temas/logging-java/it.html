@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in Java: SLF4J e Logback · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="logging-java">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Log in Java: <span class="degradado">SLF4J</span> e Logback</h1>
+    <p class="lead">Scrivere log utili: il livello giusto, con contesto, senza dati personali e senza rumore.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p><b>SLF4J</b> è la <b>facciata</b>: l'API con cui scrivi (<code>log.info(…)</code>). <b>Logback</b> è l'<b>implementazione</b> che decide formato e destinazione (console, file, JSON). Spring Boot li include entrambi già configurati.</p>
+      <p>Un buon log ha il <b>livello</b> adeguato, usa i <b>placeholder <code>{}</code></b>, include <b>contesto</b> (id, operazione) e un <b>correlation id</b> tramite <b>MDC</b> per seguire una richiesta tra i servizi. E non contiene <b>mai</b> dati personali né token. È la base dell'<a href="../observabilidad/index.html">osservabilità</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Il tuo codice chiama l'API SLF4J; Logback applica il livello minimo, aggiunge l'MDC con il correlation id e scrive su console o in JSON. Livelli dal più grave al meno grave: ERROR, WARN, INFO, DEBUG, TRACE">
+        <defs>
+          <marker id="lg-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="150" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="95" y="46" text-anchor="middle" font-weight="600">Il tuo codice</text>
+        <text x="95" y="67" text-anchor="middle" class="t2" font-size="12">log.info("…{}", id)</text>
+        <rect x="210" y="20" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="280" y="46" text-anchor="middle" font-weight="600">SLF4J</text>
+        <text x="280" y="67" text-anchor="middle" class="t2" font-size="12">facciata (API)</text>
+        <rect x="390" y="20" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="460" y="46" text-anchor="middle" font-weight="600">Logback</text>
+        <text x="460" y="67" text-anchor="middle" class="t2" font-size="12">livello + MDC + formato</text>
+        <rect x="570" y="20" width="130" height="64" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="635" y="46" text-anchor="middle" font-weight="600">Output</text>
+        <text x="635" y="67" text-anchor="middle" class="t2" font-size="12">console / JSON</text>
+        <path d="M172,52 L208,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+        <path d="M352,52 L388,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+        <path d="M532,52 L568,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+
+        <rect x="20" y="110" width="680" height="30" rx="6" fill="none" stroke="var(--peligro)"/>
+        <text x="35" y="130" font-weight="600" fill="var(--peligro)">ERROR</text>
+        <text x="120" y="130" font-size="12">qualcosa è fallito e qualcuno deve intervenire (genera alert)</text>
+        <rect x="20" y="144" width="680" height="30" rx="6" fill="none" stroke="var(--aviso)"/>
+        <text x="35" y="164" font-weight="600" fill="var(--aviso)">WARN</text>
+        <text x="120" y="164" font-size="12">qualcosa di strano ma recuperato (retry, valore di default)</text>
+        <rect x="20" y="178" width="680" height="30" rx="6" fill="none" stroke="var(--ok)"/>
+        <text x="35" y="198" font-weight="600" fill="var(--ok)">INFO</text>
+        <text x="120" y="198" font-size="12">eventi importanti (avvio, task creato) · livello normale in produzione</text>
+        <rect x="20" y="212" width="680" height="30" rx="6" fill="none" stroke="var(--borde)"/>
+        <text x="35" y="232" font-weight="600">DEBUG</text>
+        <text x="120" y="232" class="t2" font-size="12">dettaglio per lo sviluppo (TRACE: ancora più fine) · spento in produzione</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="rejilla dos">
+      <div>
+        <span class="etq tenue">Male</span>
+        <pre><code>log.info("Errore: " + e.getMessage());   // livello sbagliato, senza stack trace
+log.debug("Lista: " + tareas.toString()); // concatena anche se DEBUG è spento
+log.info("Login di " + email + " token " + token); // dati personali e segreto!
+for (Tarea t : tareas) {
+  log.info("Elaborazione {}", t.id());    // 10.000 righe
+}
+e.printStackTrace();                      // fuori dal sistema di log</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Bene</span>
+        <pre><code>log.error("Impossibile salvare il task. tareaId={}", id, e); // e alla fine
+log.debug("Task in sospeso: {}", tareas.size());
+log.info("Login riuscito. usuarioId={}", usuarioId);
+log.info("Elaborati {} task in {} ms", tareas.size(), ms); // una sola volta
+log.warn("Catalogo lento, uso la cache. libroId={}", id);</code></pre>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab" data-titulo="Logger">
+        <pre data-archivo="TareaService.java"><code>@Slf4j   // Lombok: crea private static final Logger log = LoggerFactory.getLogger(…)
+@Service
+public class TareaService {
+
+  public Tarea crear(String titulo) {
+    Tarea t = repo.save(new Tarea(titulo));
+    log.info("Task creato. tareaId={}", t.id());
+    return t;
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="MDC / correlation id">
+        <pre data-archivo="CorrelationIdFilter.java"><code>@Component
+public class CorrelationIdFilter extends OncePerRequestFilter {
+
+  private static final String CABECERA = "X-Correlation-Id";
+  private static final String CLAVE_MDC = "correlationId";
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+      FilterChain chain) throws ServletException, IOException {
+    String id = Optional.ofNullable(req.getHeader(CABECERA))
+        .filter(v -&gt; v.matches("[a-zA-Z0-9-]{1,64}"))   // niente a capo
+        .orElse(UUID.randomUUID().toString());
+    MDC.put(CLAVE_MDC, id);            // da qui in poi compare in ogni riga di log
+    res.setHeader(CABECERA, id);
+    try {
+      chain.doFilter(req, res);
+    } finally {
+      MDC.remove(CLAVE_MDC);           // il thread viene riutilizzato: pulire sempre
+    }
+  }
+}</code></pre>
+        <pre data-archivo="MdcTaskDecorator.java"><code>// Copia l'MDC nei thread di un pool (@Async), che non lo ereditano da soli
+public class MdcTaskDecorator implements TaskDecorator {
+  @Override
+  public Runnable decorate(Runnable tarea) {
+    Map&lt;String, String&gt; contexto = MDC.getCopyOfContextMap();
+    return () -&gt; {
+      if (contexto != null) MDC.setContextMap(contexto);
+      try { tarea.run(); } finally { MDC.clear(); }
+    };
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Configurazione">
+        <pre data-archivo="application.yml"><code>logging:
+  level:
+    root: INFO
+    com.ejemplo.tareas: DEBUG          # più dettaglio solo nel tuo package (in locale)
+  pattern:
+    console: "%d %-5level [%X{correlationId}] %logger{36} - %msg%n"
+  structured:
+    format:
+      console: ecs                     # JSON per la piattaforma di log (sostituisce il pattern)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Dati personali e segreti</b>: email, documenti d'identità, telefoni, password, token, numeri di carta. I log vengono copiati in molti posti e li leggono molte persone. Logga gli <b>id</b>, non i dati (vedi <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP</a>).</li>
+      <li><b>Perdere lo stack trace</b>: <code>log.error("Errore: {}", e.getMessage())</code> non stampa lo stack trace. Passa l'eccezione come <b>ultimo argomento</b>: <code>log.error("Errore. id={}", id, e)</code>.</li>
+      <li><b>Log dentro i cicli</b>: migliaia di righe uguali che nascondono ciò che conta e costano soldi. Riassumi alla fine (quanti, quanto tempo) o logga solo gli errori.</li>
+      <li><b>Livello sbagliato</b>: un errore con <code>info</code> non fa scattare gli alert; un <code>error</code> per qualcosa di previsto (un 404 dell'utente) genera falsi allarmi. <code>ERROR</code> = qualcuno deve intervenire.</li>
+      <li><b>Concatenare con <code>+</code></b>: il testo viene costruito anche se il livello è spento. Usa <code>{}</code>.</li>
+      <li><b>Loggare la stessa cosa in ogni livello</b> prima di rilanciare: lo stesso errore compare tre volte. Logga dove viene gestito.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.slf4j.org/manual.html">SLF4J · User manual</a><span>API, placeholder e come passare le eccezioni</span></li>
+      <li><a href="https://logback.qos.ch/manual/mdc.html">Logback · Mapped Diagnostic Context</a><span>MDC, thread e pattern con <code>%X{…}</code></span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/logging.html">Spring Boot · Logging</a><span>Livelli per package, pattern e log strutturati</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP · Logging Cheat Sheet</a><span>Cosa registrare e cosa no, injection nei log</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

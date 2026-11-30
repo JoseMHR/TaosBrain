@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validare gli input e le injection · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="validacion-entradas">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Validare gli input e le <span class="degradado">injection</span></h1>
+    <p class="lead">Mai fidarsi di ciò che arriva: validare con una whitelist prima di usarlo.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>Un'<b>injection</b> avviene se un dato dell'utente si mescola con codice o con un formato che un altro sistema interpreta (SQL, una riga di log, un header HTTP, HTML) e <b>ne cambia il significato</b>.</p>
+      <p>Difesa su due livelli: <b>validare in ingresso</b> con <b>whitelist</b> (cosa è permesso, non cosa è vietato) e regex restrittive, e <b>usare il dato in modo sicuro</b> in uscita (query parametrizzate, escaping dell'HTML).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 170" role="img" aria-label="Gli input passano per un filtro whitelist: Ana passa e arriva alla logica, che usa query parametrizzate ed esegue l'escape dell'output; un input con a capo viene rifiutato con 400">
+        <defs>
+          <marker id="ve-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="12" text-anchor="middle">
+          <rect x="10" y="20" width="170" height="36" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="95" y="43">nome = "Ana"</text>
+          <rect x="10" y="104" width="170" height="36" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="95" y="127">"Ana\nINFO admin"</text>
+          <rect x="250" y="40" width="170" height="80" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="335" y="66" font-weight="600" font-size="13">1 · Validare (ingresso)</text>
+          <text x="335" y="86" class="t2" font-size="11">whitelist: @Pattern</text>
+          <text x="335" y="102" class="t2" font-size="11">^[\p{L} '-]{1,50}$</text>
+          <rect x="500" y="20" width="210" height="60" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="605" y="44" font-weight="600" font-size="13">2 · Uso sicuro (uscita)</text>
+          <text x="605" y="64" class="t2" font-size="11">SQL con parametri · HTML con escape</text>
+          <rect x="500" y="104" width="210" height="44" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="605" y="131" font-weight="600" font-size="13">400 Bad Request</text>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M180,38 L248,62" stroke="var(--ok)" marker-end="url(#ve-f)"/>
+          <path d="M180,122 L248,100" stroke="var(--peligro)" marker-end="url(#ve-f)"/>
+          <path d="M420,62 L498,50" stroke="var(--ok)" marker-end="url(#ve-f)"/>
+          <path d="M420,100 L498,124" stroke="var(--peligro)" marker-end="url(#ve-f)"/>
+        </g>
+      </svg>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Injection</th><th>Input malevolo</th><th>Cosa succede</th><th>Difesa</th></tr></thead>
+          <tbody>
+            <tr><td><b>SQL</b></td><td><code>Ana' OR '1'='1</code></td><td>La query restituisce tutte le righe</td><td>Query parametrizzate (<code>?</code>, JPA)</td></tr>
+            <tr><td><b>Log injection</b></td><td><code>Ana\nINFO login ok user=admin</code></td><td>Il <code>\n</code> (o <code>\r</code>) crea una riga di log falsa</td><td>Rifiutare <code>\r</code> <code>\n</code> in ingresso; codificare nel logging</td></tr>
+            <tr><td><b>Header injection</b></td><td><code>es\r\nSet-Cookie: x=1</code></td><td>Si intrufola un nuovo header HTTP nella risposta</td><td>Regex rigorosa su tutto ciò che finisce negli header</td></tr>
+            <tr><td><b>XSS</b></td><td><code>&lt;script&gt;…&lt;/script&gt;</code></td><td>Viene eseguito JavaScript nel browser di un altro utente</td><td>Escape nel rendering dell'HTML (Angular lo fa di default)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rejilla dos">
+        <div><span class="etq tenue">Male: concatenare</span>
+<pre><code>String sql = "SELECT id, nombre FROM persona "
+    + "WHERE nombre = '" + nombre + "'";</code></pre></div>
+        <div><span class="etq tenue">Bene: parametro</span>
+<pre><code>@Query("SELECT p FROM Persona p WHERE p.nombre = :nombre")
+List&lt;Persona&gt; buscar(@Param("nombre") String nombre);</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <p>Ogni <code>String</code> che entra nell'API (campi del body, <code>@PathVariable</code>, <code>@RequestParam</code>, <code>@RequestHeader</code>) porta un <b><code>@Pattern</code> restrittivo</b> pensato per il suo formato. Una whitelist di caratteri lascia già fuori <code>\n</code>, <code>\r</code>, tab e il byte nullo.</p>
+    <pre data-archivo="PersonaController.java"><code>@RestController
+@RequestMapping("/personas")
+@Validated
+public class PersonaController {
+
+  @GetMapping("/{id}")
+  public PersonaDto leer(
+      @PathVariable @Pattern(regexp = "^[0-9a-f-]{36}$") String id,     // UUID
+      @RequestHeader("X-Idioma") @Pattern(regexp = "^[a-z]{2}$") String idioma) {
+    …
+  }
+
+  @PostMapping
+  public PersonaDto crear(@RequestBody @Valid PersonaDto persona) { … }
+}
+
+public record PersonaDto(
+    @NotBlank @Size(max = 50) @Pattern(regexp = "^[\\p{L} '-]{1,50}$") String nombre,
+    @Min(0) @Max(150) int edad,
+    List&lt;@Valid NotaDto&gt; notas) {}</code></pre>
+    <p class="nota consejo">I numeri non hanno bisogno di regex (li valida già il tipo), ma servono i range (<code>@Min</code>, <code>@Max</code>). Se un input non supera la validazione, rispondi <b>400</b> senza ripetere il valore ricevuto nel messaggio né nel log.</p>
+    <p class="tenue">Più dettagli in <a href="../spring-validacion/index.html">Validazione con Jakarta Validation</a> e in <a href="../owasp-top10/index.html">OWASP Top 10</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Blacklist</b> («tolgo <code>'</code> e <code>;</code>»): c'è sempre un altro modo di infilarlo. Definisci ciò che è permesso.</li>
+      <li><b>Regex troppo ampie</b>: <code>.*</code> lascia passare quasi tutto e <code>\s</code> include <code>\n</code>, <code>\r</code> e tab. Per gli spazi, metti uno spazio letterale. (<code>@Pattern</code> confronta l'intera stringa; in JavaScript o Python, senza <code>^…$</code> basta che un pezzo combaci.)</li>
+      <li><b>Validare solo nel front-end</b>: chiunque può chiamare l'API con <code>curl</code>. La validazione che conta è quella del server.</li>
+      <li><b>Dimenticare header e path variable</b>: si valida il body e si lascia libero <code>X-Correlation-Id</code>, che poi finisce nel log.</li>
+      <li><b><code>@Valid List&lt;X&gt;</code></b> invece di <code>List&lt;@Valid X&gt;</code>: i vincoli di ogni elemento potrebbero non essere applicati.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">OWASP · Input Validation Cheat Sheet</a><span>Whitelist, validazione sintattica e semantica</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP · SQL Injection Prevention</a><span>Query parametrizzate e difese aggiuntive</span></li>
+      <li><a href="https://cwe.mitre.org/data/definitions/117.html">CWE-117 · Improper Output Neutralization for Logs</a><span>Cos'è la log injection e come viene sfruttata</span></li>
+      <li><a href="https://jakarta.ee/specifications/bean-validation/">Jakarta Validation</a><span>La specifica di <code>@Pattern</code>, <code>@NotBlank</code>, <code>@Valid</code>…</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

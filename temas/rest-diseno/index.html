@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diseño de APIs REST · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .familias { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-top: 1rem; }
+    .familias .caja { margin: 0; }
+    .familias .caja h3 { margin: 0 0 .4rem; font-size: 1rem; }
+    .familias .caja ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; }
+    .familias .f2 h3 { color: var(--ok); }
+    .familias .f4 h3 { color: var(--aviso); }
+    .familias .f5 h3 { color: var(--peligro); }
+  </style>
+</head>
+<body data-tema="rest-diseno">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Diseño de APIs <span class="degradado">REST</span></h1>
+    <p class="lead">Recursos con nombre, verbos HTTP con su significado y códigos de estado que cuentan qué ha pasado.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Una API REST expone <b>recursos</b> (sustantivos en plural: <code>/pedidos</code>, <code>/pedidos/42/lineas</code>) y usa los <b>verbos HTTP</b> para operar sobre ellos, en vez de inventar URLs como <code>/crearPedido</code>.</p>
+      <p>La respuesta lleva un <b>código de estado</b> que resume el resultado y, si falla, un cuerpo de error estándar (<b><code>application/problem+json</code></b>, RFC 9457). Se completa con <b>versionado</b>, <b>paginación</b> y <b>filtros</b> por query string.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Verbo</th><th>Uso</th><th>Idempotente</th><th>Seguro</th><th>Cuerpo</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td>Leer <code>/pedidos/42</code></td><td class="si">Sí</td><td class="si">Sí</td><td class="no">No</td></tr>
+            <tr><td><code>POST</code></td><td>Crear en <code>/pedidos</code></td><td class="no">No</td><td class="no">No</td><td class="si">Sí</td></tr>
+            <tr><td><code>PUT</code></td><td>Reemplazar entero</td><td class="si">Sí</td><td class="no">No</td><td class="si">Sí</td></tr>
+            <tr><td><code>PATCH</code></td><td>Modificar parte</td><td class="parcial">Depende</td><td class="no">No</td><td class="si">Sí</td></tr>
+            <tr><td><code>DELETE</code></td><td>Borrar</td><td class="si">Sí</td><td class="no">No</td><td class="parcial">Raro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tenue"><b>Seguro</b> = no cambia nada en el servidor. <b>Idempotente</b> = repetir la petición deja el mismo estado que hacerla una vez (clave para poder reintentar).</p>
+
+      <div class="familias">
+        <div class="caja f2"><h3>2xx · Éxito</h3><ul>
+          <li><b>200</b> OK, con cuerpo</li>
+          <li><b>201</b> Created + cabecera <code>Location</code></li>
+          <li><b>204</b> No Content</li></ul></div>
+        <div class="caja f4"><h3>4xx · Culpa del cliente</h3><ul>
+          <li><b>400</b> petición mal formada</li>
+          <li><b>401</b> sin autenticar</li>
+          <li><b>403</b> autenticado, sin permiso</li>
+          <li><b>404</b> no existe</li>
+          <li><b>409</b> conflicto de estado</li>
+          <li><b>412</b> precondición (<code>If-Match</code>) fallida</li>
+          <li><b>422</b> bien formada, pero inválida por negocio</li></ul></div>
+        <div class="caja f5"><h3>5xx · Culpa del servidor</h3><ul>
+          <li><b>500</b> error inesperado</li>
+          <li class="tenue">502/503/504: dependencia caída o lenta</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="peticiones.http"><code># Listar con filtros, orden y paginación
+GET /v1/pedidos?estado=PAGADO&amp;sort=-fecha&amp;page=0&amp;size=20
+
+# Crear: 201 + Location
+POST /v1/pedidos            →  201 Created
+                                Location: /v1/pedidos/42
+
+# Error estándar (RFC 9457)
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://api.ejemplo.com/errores/stock-insuficiente",
+  "title": "Stock insuficiente",
+  "status": 422,
+  "detail": "Solo quedan 2 unidades del producto P-17",
+  "instance": "/v1/pedidos/42"
+}</code></pre>
+    <ul>
+      <li><b>Versionado</b>: lo más común es en la ruta (<code>/v1/</code>); alternativa, por cabecera o media type. Cambios compatibles (añadir campos) no necesitan versión nueva.</li>
+      <li><b>Paginación</b>: por página (<code>page</code>/<code>size</code>) o por cursor (<code>?after=…</code>, mejor para listas grandes o que cambian).</li>
+      <li>En Spring, <code>ProblemDetail</code> y <code>ErrorResponse</code> generan el formato RFC 9457.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Verbos en la URL</b> (<code>POST /pedidos/42/borrar</code>): usa <code>DELETE /pedidos/42</code>. Para acciones de verdad, un subrecurso: <code>POST /pedidos/42/cancelacion</code>.</li>
+      <li><b>Devolver 200 con <code>"error": true</code></b> en el cuerpo: el código de estado debe decir la verdad.</li>
+      <li><b>Confundir 401 y 403</b>: 401 es "no sé quién eres"; 403 es "sé quién eres y no puedes".</li>
+      <li><b>Reintentar un <code>POST</code> sin más</b>: puede crear el pedido dos veces. Usa una clave de idempotencia (<code>Idempotency-Key</code>).</li>
+      <li><b>Listados sin límite</b>: pon siempre un tamaño de página máximo.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP Semantics</a><span>Definición oficial de métodos, seguridad, idempotencia y códigos de estado</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457 · Problem Details for HTTP APIs</a><span>El formato estándar <code>application/problem+json</code> para errores</span></li>
+      <li><a href="https://developer.mozilla.org/es/docs/Web/HTTP/Status">MDN · Códigos de estado HTTP</a><span>Cada código explicado con ejemplos, en español</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résilience : timeouts, retries et circuit breaker · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="resiliencia">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Résilience : timeouts, retries et <span class="degradado">circuit breaker</span></h1>
+    <p class="lead">Éviter qu'un service lent ou en panne fasse tomber tous ceux qui en dépendent.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Un ensemble de patterns pour appeler d'autres services <b>en partant du principe qu'ils vont échouer</b> : <b>timeout</b> (ne pas attendre indéfiniment), <b>retry</b> avec backoff et jitter (uniquement sur les opérations idempotentes), <b>circuit breaker</b> (arrêter d'appeler un service en panne), <b>bulkhead</b> (isoler les ressources) et <b>fallback</b> (réponse de repli).</p>
+      <p>En Java/Spring, la bibliothèque habituelle est <b>Resilience4j</b>, qui les propose sous forme d'annotations et de configuration.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 740 380" role="img" aria-label="Machine à états du circuit breaker : de Fermé il passe à Ouvert quand le taux d'échec dépasse le seuil ; d'Ouvert il passe à Semi-ouvert après le temps d'attente ; de Semi-ouvert il revient à Fermé si les appels de test réussissent, ou à Ouvert si l'un d'eux échoue">
+        <defs>
+          <marker id="cb-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--tenue)"/>
+          </marker>
+        </defs>
+        <!-- États -->
+        <circle cx="140" cy="120" r="64" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2.5"/>
+        <text x="140" y="116" text-anchor="middle" font-size="16" font-weight="700">Fermé</text>
+        <text x="140" y="136" text-anchor="middle" font-size="11" class="t2">les appels passent</text>
+        <text x="140" y="150" text-anchor="middle" font-size="11" class="t2">et les échecs comptent</text>
+
+        <circle cx="600" cy="120" r="64" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2.5"/>
+        <text x="600" y="116" text-anchor="middle" font-size="16" font-weight="700">Ouvert</text>
+        <text x="600" y="136" text-anchor="middle" font-size="11" class="t2">échoue aussitôt</text>
+        <text x="600" y="150" text-anchor="middle" font-size="11" class="t2">→ fallback</text>
+
+        <circle cx="370" cy="290" r="64" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2.5"/>
+        <text x="370" y="286" text-anchor="middle" font-size="16" font-weight="700">Semi-ouvert</text>
+        <text x="370" y="306" text-anchor="middle" font-size="11" class="t2">laisse passer</text>
+        <text x="370" y="320" text-anchor="middle" font-size="11" class="t2">quelques appels test</text>
+
+        <!-- Transitions -->
+        <g fill="none" stroke="var(--tenue)" stroke-width="1.8" marker-end="url(#cb-fl)">
+          <path d="M196 90 Q370 10 544 90"/>
+          <path d="M650 160 Q660 300 438 300"/>
+          <path d="M420 250 L548 160"/>
+          <path d="M306 280 Q190 270 150 188"/>
+        </g>
+        <text x="370" y="40" text-anchor="middle" font-size="12">taux d'échec ≥ seuil (ex. 50 %)</text>
+        <text x="560" y="335" font-size="12">après l'attente (ex. 30 s)</text>
+        <text x="476" y="190" text-anchor="end" font-size="12">un test échoue</text>
+        <text x="150" y="300" text-anchor="middle" font-size="12">les tests réussissent</text>
+      </svg>
+
+      <div class="flujo">
+        <div class="paso"><b>Timeout</b>coupe l'attente (ex. 2 s)</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Retry</b>200 ms, 400 ms, 800 ms… + jitter aléatoire</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Circuit breaker</b>si les échecs s'accumulent, arrête d'appeler</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Fallback</b>cache, valeur par défaut ou erreur claire</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="StockClient.java"><code>@Component
+@RequiredArgsConstructor
+public class StockClient {
+
+  private final RestClient restClient;
+
+  @CircuitBreaker(name = "stock", fallbackMethod = "stockDesconocido")
+  @Retry(name = "stock")
+  public Stock consultar(String productoId) {
+    return restClient.get().uri("/stock/{id}", productoId).retrieve().body(Stock.class);
+  }
+
+  // Même signature + l'exception : utilisé en cas d'échec ou quand le circuit est ouvert
+  private Stock stockDesconocido(String productoId, Throwable causa) {
+    return Stock.desconocido(productoId);
+  }
+}</code></pre>
+    <pre data-archivo="application.yml"><code>resilience4j:
+  circuitbreaker:
+    instances:
+      stock:
+        sliding-window-size: 20                   # 20 derniers appels
+        failure-rate-threshold: 50                # % d'échecs pour ouvrir
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    instances:
+      stock:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true          # 200, 400, 800 ms…
+        enable-randomized-wait: true              # jitter : évite les retries synchronisés
+  bulkhead:
+    instances:
+      stock:
+        max-concurrent-calls: 20                  # pas plus de 20 threads en attente de stock</code></pre>
+    <p class="tenue">Les timeouts de connexion et de lecture se configurent dans le client HTTP lui-même (<code>RestClient</code>, Feign…) ; pour les appels asynchrones, il existe <code>@TimeLimiter</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Pas de timeout</b> : un service lent épuise les threads de son appelant et la panne se propage en cascade.</li>
+      <li><b>Rejouer ce qui n'est pas idempotent</b> : rejouer un <code>POST /pagos</code> peut débiter deux fois. Ne rejouez que les lectures, ou utilisez une clé d'idempotence.</li>
+      <li><b>Rejouer les erreurs 4xx</b> : un 400 ou un 404 ne se corrige pas en répétant. Rejouez les timeouts, les 503 et les erreurs réseau.</li>
+      <li><b>Des retries à chaque couche</b> : 3 × 3 × 3 = 27 appels vers un service déjà en difficulté.</li>
+      <li><b>Un fallback qui masque tout</b> : renvoyer des données vides sans log ni métrique rend la panne invisible.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/bliki/CircuitBreaker.html">Martin Fowler · CircuitBreaker</a><span>Explication classique du pattern et de ses états</span></li>
+      <li><a href="https://resilience4j.readme.io/docs/circuitbreaker">Resilience4j · CircuitBreaker</a><span>Configuration des fenêtres, des seuils et des états</span></li>
+      <li><a href="https://resilience4j.readme.io/docs/retry">Resilience4j · Retry</a><span>Retries, backoff exponentiel et aléatoire</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

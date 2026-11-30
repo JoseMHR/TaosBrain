@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service users and client credentials · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="tokens-servicio">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Service users and <span class="degradado">client credentials</span></h1>
+    <p class="lead">How one application identifies itself to another when there is no person in front of it.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>service user (or account)</b> is an identity that belongs to an <b>application</b>, not to a person: a nightly job, a microservice calling another one. In OAuth2 it authenticates with the <b>client credentials</b> flow: the app sends its <code>client_id</code> and its <b>client secret</b> to the authorization server and gets back a <b>short-lived access token</b>.</p>
+      <p>It calls the other API with that token. When the token expires, it simply <b>asks for a new one</b> (no refresh token, no login).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="The task service requests a token from the authorization server with client id and secret, caches it until it expires and uses it as a Bearer token to call the notes API">
+        <defs>
+          <marker id="ts-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="20" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="105" y="30">Task service</text>
+          <text x="105" y="46" class="t2" font-size="11" font-weight="400">client (no user)</text>
+          <rect x="275" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/><text x="360" y="30">Authorization server</text>
+          <text x="360" y="46" class="t2" font-size="11" font-weight="400">issues tokens</text>
+          <rect x="530" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/><text x="615" y="30">Notes API</text>
+          <text x="615" y="46" class="t2" font-size="11" font-weight="400">resource server</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="105" y1="54" x2="105" y2="240"/><line x1="360" y1="54" x2="360" y2="240"/><line x1="615" y1="54" x2="615" y2="240"/>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M105,90 L358,90" stroke="var(--acento)" marker-end="url(#ts-f)"/>
+          <path d="M360,130 L107,130" stroke="var(--acento-2)" marker-end="url(#ts-f)"/>
+          <path d="M105,195 L613,195" stroke="var(--ok)" marker-end="url(#ts-f)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="232" y="76">1 · POST /token</text>
+          <text x="232" y="106" class="t2" font-size="10">grant_type=client_credentials + id + secret</text>
+          <text x="232" y="124">2 · access_token (expires_in: 300)</text>
+          <rect x="30" y="145" width="150" height="26" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="105" y="162" font-size="11">cached until it expires</text>
+          <text x="360" y="189">3 · GET /notas · Authorization: Bearer …</text>
+          <text x="360" y="222" class="t2" font-size="11">4 · the API validates signature, expiry and scopes; responds 200</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="application.yml"><code>spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          notas-api:
+            provider: idp
+            client-id: tareas-servicio
+            client-secret: ${NOTAS_CLIENT_SECRET}   # injected at startup
+            authorization-grant-type: client_credentials
+            scope: notas.leer
+        provider:
+          idp:
+            token-uri: https://idp.ejemplo.com/oauth2/token</code></pre>
+    <p>Spring Security (<code>OAuth2AuthorizedClientManager</code>) requests the token, <b>caches</b> it and <b>renews it automatically</b> when it is about to expire. You only add the header in the HTTP client.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Propagate the user's token</th><th>Application token</th></tr></thead>
+        <tbody>
+          <tr><td>Who shows up</td><td>Ana (the person who made the original request)</td><td>The task service</td></tr>
+          <tr><td>Permissions</td><td>Ana's: the target API can filter "only her notes"</td><td>The app's: usually broad</td></tr>
+          <tr><td>When</td><td>Requests that come from a user and must respect their permissions</td><td>Batch jobs, scheduled tasks, calls with no user</td></tr>
+          <tr><td>Variant</td><td colspan="2"><b>Token exchange</b> (RFC 8693): swap Ana's token for a new one for the target API that carries both identities</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota aviso">The <b>client secret</b> is a password: never in the repository or in logs. It lives in a secrets store and is injected as an environment variable. See <a href="../gestion-secretos/index.html">Secrets management</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Requesting a token for every call</b>: it overloads the authorization server. Cache it until shortly before <code>expires_in</code>.</li>
+      <li><b>Long-lived tokens</b>: if one leaks, it is valid for days. Better minutes and renew.</li>
+      <li><b>Using the app token for everything</b>: you lose who really performed the operation and bypass their permissions.</li>
+      <li><b>One service account shared by many apps</b>: impossible to know who called or to rotate the secret without breaking everyone. One per application, with the minimum scopes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6749#section-4.4">RFC 6749 §4.4 · Client Credentials Grant</a><span>The official definition of the flow</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693 · OAuth 2.0 Token Exchange</a><span>Swap one token for another while keeping the user's identity</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/client/index.html">Spring Security · OAuth2 Client</a><span>Configure client credentials and automatic renewal</span></li>
+    </ul>
+    <p class="tenue">Related: <a href="../oauth2-jwt/index.html">OAuth2 and JWT</a> · <a href="../spring-openfeign/index.html">OpenFeign</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

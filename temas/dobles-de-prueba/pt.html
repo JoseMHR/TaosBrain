@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mocks, stubs e fakes · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="dobles-de-prueba">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Mocks, stubs e <span class="degradado">fakes</span></h1>
+    <p class="lead">Os cinco tipos de "test doubles" que substituem uma dependência real num teste, e quando usar cada um.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>test double</b> (como o duplo de um filme) ocupa o lugar de uma dependência real (base de dados, API, envio de e-mails) para que o teste seja <b>rápido, isolado e previsível</b>.</p>
+      <p>Há cinco tipos: <b>dummy</b> (enchimento), <b>stub</b> (respostas fixas), <b>spy</b> (regista o que se passa), <b>mock</b> (verifica que foi chamado como se esperava) e <b>fake</b> (implementação simplificada que funciona). No dia a dia chama-se "mock" a tudo, mas distingui-los ajuda a escrever melhores testes.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Os cinco test doubles ordenados de menos a mais comportamento: dummy, passa-se mas não se usa; stub, devolve respostas fixas; spy, objeto real ou stub que ainda regista chamadas; mock, verifica-se que chamadas recebeu; fake, implementação real mas simplificada como um repositório em memória com um HashMap. Por baixo, se o teste verifica o estado do resultado ou as interações.">
+        <defs><marker id="df" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--borde)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="30" width="136" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="78" y="58" font-weight="700" font-size="15">Dummy</text>
+          <text x="78" y="82" font-size="11">passa-se mas</text><text x="78" y="97" font-size="11">não se usa</text>
+          <text x="78" y="125" font-size="10" class="t2" font-family="var(--mono)">mock(X.class)</text>
+
+          <rect x="161" y="30" width="136" height="110" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="229" y="58" font-weight="700" font-size="15">Stub</text>
+          <text x="229" y="82" font-size="11">devolve</text><text x="229" y="97" font-size="11">respostas fixas</text>
+          <text x="229" y="125" font-size="10" class="t2" font-family="var(--mono)">when().thenReturn</text>
+
+          <rect x="312" y="30" width="136" height="110" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="380" y="58" font-weight="700" font-size="15">Spy</text>
+          <text x="380" y="82" font-size="11">objeto real que</text><text x="380" y="97" font-size="11">regista chamadas</text>
+          <text x="380" y="125" font-size="10" class="t2" font-family="var(--mono)">spy(objetoReal)</text>
+
+          <rect x="463" y="30" width="136" height="110" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="531" y="58" font-weight="700" font-size="15">Mock</text>
+          <text x="531" y="82" font-size="11">verifica-se quais</text><text x="531" y="97" font-size="11">chamadas recebeu</text>
+          <text x="531" y="125" font-size="10" class="t2" font-family="var(--mono)">verify(mock)</text>
+
+          <rect x="614" y="30" width="136" height="110" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="682" y="58" font-weight="700" font-size="15">Fake</text>
+          <text x="682" y="82" font-size="11">funciona a sério</text><text x="682" y="97" font-size="11">mas simplificado</text>
+          <text x="682" y="125" font-size="10" class="t2" font-family="var(--mono)">HashMap em memória</text>
+
+          <line x1="20" y1="170" x2="740" y2="170" stroke="var(--borde)" stroke-width="2" marker-end="url(#df)"/>
+          <text x="380" y="192" font-size="12" class="t2">de menos a mais comportamento próprio</text>
+          <text x="229" y="225" font-size="12">stub e fake → verifica-se o ESTADO (o resultado)</text>
+          <text x="560" y="225" font-size="12">mock e spy → verificam-se INTERAÇÕES</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="tipos" class="ficha-bloque">
+    <h2>Cada um com Mockito</h2>
+    <p>Exemplo: um <code>PrestamoService</code> que empresta livros usando um <code>LibroRepository</code> (onde se guardam), um <code>Notificador</code> (envia um aviso) e uma <code>Auditoria</code> (registo que neste teste não interessa). Sintaxe completa em <a href="../junit-mockito/index.html">JUnit 5, Mockito e AssertJ</a>.</p>
+    <div class="tabs">
+      <div class="tab" data-titulo="Dummy">
+<pre><code>// É preciso para construir o serviço, mas este teste não o usa
+Auditoria auditoria = mock(Auditoria.class);   // ou null se o código o permitir
+var servicio = new PrestamoService(repo, notificador, auditoria);</code></pre>
+        <p><b>Quando</b>: um parâmetro obrigatório que não intervém no que está a testar.</p>
+      </div>
+      <div class="tab" data-titulo="Stub">
+<pre><code>when(repo.buscar(1L)).thenReturn(Optional.of(new Libro(1L, "El Quijote", true)));
+when(repo.buscar(99L)).thenReturn(Optional.empty());
+
+var resultado = servicio.prestar(1L);
+
+assertThat(resultado.prestado()).isTrue();   // verifico o resultado, não as chamadas</code></pre>
+        <p><b>Quando</b>: precisa que uma dependência <b>devolva algo</b> (uma consulta). É o test double mais habitual.</p>
+      </div>
+      <div class="tab" data-titulo="Mock">
+<pre><code>servicio.prestar(1L);
+
+verify(notificador).avisar("El Quijote prestado");   // foi chamado com isto?
+verify(notificador, never()).avisarError(any());
+verifyNoMoreInteractions(notificador);</code></pre>
+        <p><b>Quando</b>: o efeito que interessa é uma <b>chamada de saída</b> sem valor de retorno (enviar, publicar, guardar). Verifique só o relevante.</p>
+      </div>
+      <div class="tab" data-titulo="Spy">
+<pre><code>List&lt;String&gt; frutas = spy(new ArrayList&lt;&gt;());
+
+frutas.add("Maçã");                   // executa o método real
+assertThat(frutas).hasSize(1);        // 1
+verify(frutas).add("Maçã");           // e ainda regista a chamada
+
+doReturn(100).when(frutas).size();    // pode-se sobrescrever um método concreto</code></pre>
+        <p><b>Quando</b>: pouco. Para código legado que não pode separar. No Mockito um <code>spy</code> é um objeto real embrulhado; use <code>doReturn().when()</code> para não executar o método real ao programá-lo.</p>
+      </div>
+      <div class="tab" data-titulo="Fake">
+<pre><code>class LibroRepositoryEnMemoria implements LibroRepository {
+  private final Map&lt;Long, Libro&gt; libros = new HashMap&lt;&gt;();
+
+  @Override public void guardar(Libro libro) { libros.put(libro.id(), libro); }
+  @Override public Optional&lt;Libro&gt; buscar(Long id) { return Optional.ofNullable(libros.get(id)); }
+}
+
+var repo = new LibroRepositoryEnMemoria();
+repo.guardar(new Libro(1L, "El Quijote", false));
+new PrestamoService(repo, notificador, auditoria).prestar(1L);
+assertThat(repo.buscar(1L)).get().extracting(Libro::prestado).isEqualTo(true);</code></pre>
+        <p><b>Quando</b>: muitas operações sobre a mesma dependência (guardar e depois ler) onde programar stubs seria confuso. Sem Mockito.</p>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Preciso de…</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td>Preencher um parâmetro que não se usa</td><td>Dummy</td></tr>
+          <tr><td>Que uma consulta devolva um dado concreto</td><td>Stub</td></tr>
+          <tr><td>Verificar que se enviou / guardou / publicou algo</td><td>Mock (<code>verify</code>)</td></tr>
+          <tr><td>Muitas leituras e escritas coerentes entre si</td><td>Fake</td></tr>
+          <tr><td>Uma dependência HTTP a sério (cliente, serialização)</td><td><a href="../wiremock/index.html">WireMock</a> (um fake ao nível da rede)</td></tr>
+          <tr><td>Uma base de dados real em testes de integração</td><td><a href="../testcontainers/index.html">Testcontainers</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Fazer mock de tudo</b>, incluindo objetos de dados ou a própria classe em teste: o teste acaba por testar o Mockito. Não faça mock de records nem DTOs: crie-os.</li>
+      <li><b>Verificar cada chamada</b> (também as consultas que já têm stub): o teste parte-se ao refatorar sem que mude o comportamento.</li>
+      <li><b>Stubs que não se usam</b>: o Mockito estrito (<code>MockitoExtension</code>) lança <code>UnnecessaryStubbingException</code>. Apague-os, são ruído.</li>
+      <li><b>Mocks que não se parecem com o real</b>: um stub que devolve algo impossível dá testes verdes e produção vermelha.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/bliki/TestDouble.html">Martin Fowler · Test Double</a><span>Definição dos cinco tipos (de Gerard Meszaros)</span></li>
+      <li><a href="https://martinfowler.com/articles/mocksArentStubs.html">Martin Fowler · Mocks Aren't Stubs</a><span>Verificar estado versus verificar comportamento</span></li>
+      <li><a href="https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html">Mockito · Javadoc principal</a><span>mock, when, verify, spy, doReturn e modo estrito</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

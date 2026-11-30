@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modelos por capa y mappers · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="modelos-por-capa">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Modelos por capa y <span class="degradado">mappers</span></h1>
+    <p class="lead">DTO, dominio y modelos de integración: cada capa con su objeto y un mapper en cada borde.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>En una aplicación por capas, <b>cada capa tiene su propio modelo</b> de los mismos datos: el <b>DTO</b> (<i>Data Transfer Object</i>) en el controlador es el contrato HTTP; el <b>modelo de dominio</b> en el caso de uso representa el negocio; el <b>modelo de integración</b> (cliente de una API externa) o la <b>entidad</b> (base de datos) viven en el adaptador.</p>
+      <p>Entre capa y capa hay un <b>mapper</b> (con <a href="../mapstruct/index.html">MapStruct</a>, generado en compilación). Así, cambiar la API pública, la tabla o el proveedor externo <b>no obliga a tocar el negocio</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Flujo de una petición: el controlador recibe PersonaRequestDto, un mapper lo convierte en Persona de dominio, el caso de uso trabaja solo con Persona, otro mapper la convierte en PersonaEntity o PersonaApiModel en el adaptador, que habla con la base de datos o la API externa">
+        <defs>
+          <marker id="mc-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <!-- Capas -->
+        <g fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="10" y="40" width="190" height="150" rx="10"/>
+          <rect x="285" y="40" width="190" height="150" rx="10"/>
+          <rect x="560" y="40" width="190" height="150" rx="10"/>
+        </g>
+        <text x="105" y="65" text-anchor="middle" font-size="14" font-weight="700">Controlador</text>
+        <text x="380" y="65" text-anchor="middle" font-size="14" font-weight="700">Caso de uso</text>
+        <text x="655" y="65" text-anchor="middle" font-size="14" font-weight="700">Adaptador</text>
+        <!-- Modelos -->
+        <g fill="var(--panel)" stroke-width="1.5">
+          <rect x="30" y="85" width="150" height="80" rx="8" stroke="var(--acento-2)"/>
+          <rect x="305" y="85" width="150" height="80" rx="8" stroke="var(--ok)"/>
+          <rect x="580" y="85" width="150" height="80" rx="8" stroke="var(--aviso)"/>
+        </g>
+        <text x="105" y="108" text-anchor="middle" font-size="12" font-weight="600">PersonaRequestDto</text>
+        <text x="105" y="128" text-anchor="middle" font-size="11" class="t2">nombre: "Ana"</text>
+        <text x="105" y="145" text-anchor="middle" font-size="11" class="t2">edad: 30</text>
+        <text x="105" y="160" text-anchor="middle" font-size="10" class="t2">@Schema, @NotBlank</text>
+        <text x="380" y="108" text-anchor="middle" font-size="12" font-weight="600">Persona</text>
+        <text x="380" y="128" text-anchor="middle" font-size="11" class="t2">nombre, edad</text>
+        <text x="380" y="145" text-anchor="middle" font-size="11" class="t2">esMayorDeEdad()</text>
+        <text x="380" y="160" text-anchor="middle" font-size="10" class="t2">sin anotaciones técnicas</text>
+        <text x="655" y="108" text-anchor="middle" font-size="12" font-weight="600">PersonaEntity</text>
+        <text x="655" y="124" text-anchor="middle" font-size="11" class="t2">o PersonaApiModel</text>
+        <text x="655" y="145" text-anchor="middle" font-size="11" class="t2">nom_completo, anios</text>
+        <text x="655" y="160" text-anchor="middle" font-size="10" class="t2">@Entity / @JsonProperty</text>
+        <!-- Mappers -->
+        <g stroke="var(--acento)" stroke-width="2" marker-end="url(#mc-fl)" marker-start="url(#mc-fl)">
+          <line x1="204" y1="125" x2="281" y2="125"/>
+          <line x1="479" y1="125" x2="556" y2="125"/>
+        </g>
+        <text x="242" y="115" text-anchor="middle" font-size="11" font-weight="700">mapper</text>
+        <text x="517" y="115" text-anchor="middle" font-size="11" font-weight="700">mapper</text>
+        <!-- Exterior -->
+        <text x="105" y="215" text-anchor="middle" font-size="11" class="t2">↑ JSON del cliente (contrato público)</text>
+        <text x="380" y="215" text-anchor="middle" font-size="11" class="t2">solo modelos de dominio</text>
+        <text x="655" y="215" text-anchor="middle" font-size="11" class="t2">↓ tabla o API externa</text>
+        <text x="380" y="255" text-anchor="middle" font-size="12">Los mappers viven <tspan font-weight="700">en los bordes</tspan>; el caso de uso nunca ve un DTO ni una entidad.</text>
+        <text x="380" y="277" text-anchor="middle" font-size="11" class="t2">Si la API externa renombra un campo, solo cambian PersonaApiModel y su mapper.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Modelos">
+        <pre data-archivo="modelos.java"><code>// Controlador: contrato HTTP (validación y documentación OpenAPI)
+public record PersonaRequestDto(
+    @Schema(description = "Nombre", example = "Ana") @NotBlank String nombre,
+    @Schema(description = "Edad", example = "30") @NotNull Integer edad) {}
+
+// Dominio: lo que el negocio entiende, sin anotaciones técnicas
+public record Persona(String nombre, int edad) {
+  public boolean esMayorDeEdad() { return edad &gt;= 18; }
+}
+
+// Adaptador: lo que espera la API externa (sus nombres, no los nuestros)
+public record PersonaApiModel(
+    @JsonProperty("nom_completo") String nomCompleto,
+    @JsonProperty("anios") int anios) {}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Mappers">
+        <pre data-archivo="mappers.java"><code>@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+public interface PersonaDtoMapper {
+  Persona toDomain(PersonaRequestDto dto);          // mismos nombres: no hace falta @Mapping
+  PersonaResponseDto toDto(Persona persona);
+}
+
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+public interface PersonaApiMapper {
+  @Mapping(target = "nomCompleto", source = "nombre")
+  @Mapping(target = "anios", source = "edad")
+  PersonaApiModel toApi(Persona persona);
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Flujo">
+        <pre data-archivo="PersonaController.java"><code>@PostMapping("/personas")
+public ResponseEntity&lt;PersonaResponseDto&gt; crear(@Valid @RequestBody PersonaRequestDto body) {
+  Persona creada = usecase.ejecutar(mapper.toDomain(body));   // Dto → Dominio
+  return ResponseEntity.ok(mapper.toDto(creada));             // Dominio → Dto
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Capa</th><th>Entra → sale</th><th>Modelos permitidos</th><th>Mapper</th></tr></thead>
+        <tbody>
+          <tr><td>Controlador</td><td>DTO → dominio</td><td>DTO + dominio</td><td>DTO ↔ dominio</td></tr>
+          <tr><td>Caso de uso</td><td>dominio → dominio</td><td class="si">solo dominio</td><td>—</td></tr>
+          <tr><td>Adaptador / fachada</td><td>dominio → integración</td><td>dominio + entidad / modelo de la API externa</td><td>dominio ↔ integración</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>¿Por qué no un único objeto <code>Persona</code> para todo?</b> Porque cada capa cambia por motivos distintos: el JSON público no debe romperse si cambia la tabla; la tabla no debe heredar anotaciones de OpenAPI; y el negocio no debe depender de cómo llama a los campos un proveedor externo. Es la regla de dependencia de la <a href="../arquitectura-hexagonal/index.html">arquitectura hexagonal</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Devolver la entidad JPA en la respuesta</b>: expones columnas internas y cualquier cambio de BD rompe a los clientes.</li>
+      <li><b>El caso de uso recibe el DTO</b>: el contrato HTTP se cuela en el negocio y no puedes reutilizarlo desde una cola.</li>
+      <li><b>Mapear a mano en mitad del caso de uso</b>: los mappers van en los bordes, no repartidos por la lógica.</li>
+      <li><b>Copiar todos los campos de la API externa</b>: el modelo de integración solo necesita los que usas.</li>
+      <li><b>Expresiones largas dentro de <code>@Mapping</code></b>: mejor un método con nombre (<code>@Named</code> + <code>qualifiedByName</code>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://mapstruct.org/documentation/stable/reference/html/">MapStruct · Reference Guide</a><span>Mappers, @Mapping, métodos con nombre y componentModel</span></li>
+      <li><a href="https://martinfowler.com/eaaCatalog/dataTransferObject.html">Martin Fowler · Data Transfer Object</a><span>El patrón DTO y para qué sirve</span></li>
+      <li><a href="https://martinfowler.com/bliki/LocalDTO.html">Martin Fowler · LocalDTO</a><span>Cuándo un DTO interno sí y cuándo no compensa</span></li>
+      <li><a href="https://alistair.cockburn.us/hexagonal-architecture/">Alistair Cockburn · Hexagonal Architecture</a><span>Por qué la tecnología se queda en los bordes</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArchUnit · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="archunit">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Arch<span class="degradado">Unit</span></h1>
+    <p class="lead">Architecture written as tests: if someone skips a layer, the build fails.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>ArchUnit</b> is a Java library that analyzes the <b>bytecode</b> of your classes and checks <b>architecture rules</b> inside a regular JUnit test: which package may depend on which, how classes are named, which annotations go where, and that there are no cycles.</p>
+      <p>This way the team's rules stop living in a document and are <b>verified on every build</b>, with a message that explains <b>why</b> the rule exists.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Three layers: controller, usecase and domain. Allowed arrows go from controller to usecase and from usecase to domain. A direct arrow from the controller to the infrastructure repository is crossed out in red because the ArchUnit rule forbids it">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+          <marker id="flp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <rect x="20" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="100" y="70" text-anchor="middle" font-size="14" font-weight="700">controller</text>
+        <text x="100" y="90" text-anchor="middle" font-size="10" class="t2">..controller..</text>
+        <rect x="300" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="380" y="70" text-anchor="middle" font-size="14" font-weight="700">usecase</text>
+        <text x="380" y="90" text-anchor="middle" font-size="10" class="t2">..usecase..</text>
+        <rect x="580" y="40" width="160" height="70" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="660" y="70" text-anchor="middle" font-size="14" font-weight="700">domain</text>
+        <text x="660" y="90" text-anchor="middle" font-size="10" class="t2">no Spring dependencies</text>
+        <line x1="180" y1="75" x2="296" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <line x1="460" y1="75" x2="576" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <text x="238" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">allowed</text>
+        <text x="518" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">allowed</text>
+        <!-- infrastructure -->
+        <rect x="300" y="150" width="160" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="380" y="176" text-anchor="middle" font-size="14" font-weight="700">repository</text>
+        <text x="380" y="195" text-anchor="middle" font-size="10" class="t2">..infraestructura..</text>
+        <!-- forbidden arrow -->
+        <line x1="120" y1="110" x2="296" y2="178" stroke="var(--peligro)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#flp)"/>
+        <line x1="190" y1="126" x2="226" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <line x1="226" y1="126" x2="190" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <text x="150" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="var(--peligro)">forbidden</text>
+        <text x="150" y="216" text-anchor="middle" font-size="10" class="t2">skipping the usecase</text>
+        <text x="610" y="175" font-size="11" class="t2">The test fails and lists</text>
+        <text x="610" y="191" font-size="11" class="t2">each violation with</text>
+        <text x="610" y="207" font-size="11" class="t2">class and line.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="ArquitecturaTest.java"><code>package com.ejemplo.tienda;
+
+@AnalyzeClasses(packages = "com.ejemplo.tienda", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArquitecturaTest {
+
+  @ArchTest
+  static final ArchRule capas = layeredArchitecture()
+      .consideringOnlyDependenciesInLayers()
+      .layer("Controller").definedBy("..controller..")
+      .layer("Usecase").definedBy("..usecase..")
+      .layer("Dominio").definedBy("..dominio..")
+      .layer("Infraestructura").definedBy("..infraestructura..")
+      .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
+      .whereLayer("Usecase").mayOnlyBeAccessedByLayers("Controller")
+      .whereLayer("Infraestructura").mayOnlyBeAccessedByLayers("Usecase")
+      .because("the controller only orchestrates: logic and data access go through the usecase");
+
+  @ArchTest
+  static final ArchRule dominioPuro = noClasses()
+      .that().resideInAPackage("..dominio..")
+      .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..")
+      .because("the domain must not depend on frameworks");
+
+  @ArchTest
+  static final ArchRule nombresUsecase = classes()
+      .that().resideInAPackage("..usecase..").and().areTopLevelClasses()
+      .should().haveSimpleNameEndingWith("Usecase");
+
+  @ArchTest
+  static final ArchRule sinCiclos = slices()
+      .matching("com.ejemplo.tienda.(*)..")
+      .should().beFreeOfCycles();
+}</code></pre>
+    <div class="nota consejo">In a legacy project with many violations, use <code>FreezingArchRule.freeze(regla)</code>: it stores the current violations and only fails the build on <b>new</b> ones.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Badly written package patterns</b>: <code>"controller"</code> matches nothing; use <code>"..controller.."</code> (the two dots = any subpackage).</li>
+      <li><b>Analyzing the tests too</b>: tests often skip layers on purpose; exclude them with <code>ImportOption.DoNotIncludeTests</code>.</li>
+      <li><b>Rules without <code>because(...)</code></b>: whoever breaks the rule does not know why it exists and "fixes" it by disabling it.</li>
+      <li><b>Rules that check nothing</b>: if <code>that()</code> finds no classes, it fails by default (<code>failOnEmptyShould</code>); do not disable it without reviewing the pattern.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.archunit.org/getting-started">ArchUnit · Getting Started</a><span>Maven/Gradle dependency and a first test with JUnit 5</span></li>
+      <li><a href="https://www.archunit.org/userguide/html/000_Index.html">ArchUnit · User Guide</a><span>Rules API, layered architecture, slices, freezing and configuration</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JQL summary · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="jql">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>JQL: a summary of <span class="degradado">the basics</span></h1>
+    <p class="lead">The most used Jira searches, ready to copy and adapt.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>JQL</b> (Jira Query Language) is the advanced search language of <a href="../jira/index.html">Jira</a>. It looks like an <a href="../sql-chuleta/index.html">SQL</a> <code>WHERE</code>: <b>field operator value</b>, joined with <code>AND</code>/<code>OR</code> and sorted with <code>ORDER BY</code>.</p>
+      <p>You type it in <i>Filters → Advanced search</i>. The examples use the <code>ABC</code> project; whatever follows <code>--</code> is an explanation and is <b>not</b> part of the query (JQL does not support comments).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 190" role="img" aria-label="Anatomy of a JQL query: project = ABC AND status = 'In Progress' ORDER BY created DESC, pointing out field, operator, value, keyword and ordering">
+        <g font-family="var(--mono)" font-size="15" text-anchor="middle">
+          <rect x="20" y="60" width="80" height="36" rx="7" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/><text x="60" y="83">project</text>
+          <rect x="106" y="60" width="28" height="36" rx="7" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/><text x="120" y="83">=</text>
+          <rect x="140" y="60" width="50" height="36" rx="7" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/><text x="165" y="83">ABC</text>
+          <rect x="196" y="60" width="48" height="36" rx="7" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/><text x="220" y="83">AND</text>
+          <rect x="250" y="60" width="70" height="36" rx="7" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/><text x="285" y="83">status</text>
+          <rect x="326" y="60" width="28" height="36" rx="7" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/><text x="340" y="83">=</text>
+          <rect x="360" y="60" width="104" height="36" rx="7" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/><text x="412" y="83" font-size="12">"In Progress"</text>
+          <rect x="470" y="60" width="230" height="36" rx="7" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/><text x="585" y="83">ORDER BY created DESC</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="60" y="44" fill="var(--acento)" font-weight="700">field</text>
+          <text x="120" y="124" fill="var(--aviso)" font-weight="700">operator</text>
+          <text x="165" y="44" fill="var(--ok)" font-weight="700">value</text>
+          <text x="220" y="124" fill="var(--acento-2)" font-weight="700">AND / OR / NOT</text>
+          <text x="412" y="124" fill="var(--ok)" font-weight="700">with spaces → quotes</text>
+          <text x="585" y="44" font-weight="700">ordering (always last)</text>
+        </g>
+        <text x="20" y="170" font-size="12" class="t2">Keywords in uppercase by convention (not required). Use parentheses when mixing AND and OR.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Cheat sheet</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Project, type and status</h3>
+<pre><code>project = ABC
+project in (ABC, XYZ)
+issuetype = Bug
+issuetype in (Story, Task)
+status = "In Progress"
+status not in (Done, Cancelled)
+statusCategory != Done   -- not finished</code></pre>
+        <ul><li><code>statusCategory</code> groups statuses into <i>To Do / In Progress / Done</i>: it works even if each project names its statuses differently.</li></ul></div>
+
+      <div class="caja"><h3>People</h3>
+<pre><code>assignee = currentUser()     -- assigned to me
+assignee is EMPTY            -- unassigned
+reporter = currentUser()     -- I opened it
+assignee in membersOf("devs")
+watcher = currentUser()      -- the ones I watch</code></pre>
+        <ul><li><code>currentUser()</code> makes the same filter work for anyone who uses it.</li></ul></div>
+
+      <div class="caja"><h3>Sprints</h3>
+<pre><code>sprint in openSprints()      -- active sprint
+sprint in closedSprints()
+sprint in futureSprints()
+sprint = "ABC Sprint 12"
+sprint is EMPTY              -- in the backlog</code></pre></div>
+
+      <div class="caja"><h3>Versions</h3>
+<pre><code>fixVersion = "1.4.0"
+fixVersion in unreleasedVersions()
+fixVersion in releasedVersions()
+fixVersion = latestReleasedVersion(ABC)
+fixVersion is EMPTY          -- no version assigned</code></pre></div>
+
+      <div class="caja"><h3>Labels, components, priority</h3>
+<pre><code>labels = performance
+labels in (tech-debt, performance)
+labels is EMPTY
+component = API
+priority in (High, Highest)</code></pre></div>
+
+      <div class="caja"><h3>Text</h3>
+<pre><code>text ~ "login"               -- in summary, description and comments
+summary ~ "error"            -- title only
+summary ~ "\"error 500\""    -- exact phrase
+description !~ "deprecated"</code></pre>
+        <ul><li><code>~</code> means "contains" (word search, not exact substring).</li></ul></div>
+
+      <div class="caja"><h3>Relative dates</h3>
+<pre><code>created &gt;= -7d               -- last 7 days
+updated &gt;= -2h
+resolved &gt;= startOfWeek()
+created &gt;= startOfMonth(-1)   -- since last month
+due &lt;= endOfWeek()           -- due this week
+due &lt; now() AND statusCategory != Done   -- overdue</code></pre>
+        <ul><li>Units: <code>m</code> minutes, <code>h</code>, <code>d</code>, <code>w</code> weeks.</li></ul></div>
+
+      <div class="caja"><h3>Absolute dates</h3>
+<pre><code>created &gt;= "2026-11-01"
+created &gt;= "2026-11-01" AND created &lt; "2026-12-01"
+updated &gt;= "2026/11/30 09:00"</code></pre></div>
+
+      <div class="caja"><h3>Operators</h3>
+<pre><code>=  !=  &gt;  &gt;=  &lt;  &lt;=
+IN (a, b)      NOT IN (a, b)
+IS EMPTY       IS NOT EMPTY
+~  (contains)  !~ (does not contain)
+WAS  /  WAS NOT  /  CHANGED   -- history</code></pre>
+        <ul><li><code>EMPTY</code> and <code>NULL</code> are equivalent.</li></ul></div>
+
+      <div class="caja"><h3>AND, OR, NOT and parentheses</h3>
+<pre><code>project = ABC AND (issuetype = Bug OR priority = Highest)
+project = ABC AND NOT labels = performance</code></pre>
+        <ul><li>Without parentheses, <code>AND</code> is evaluated before <code>OR</code>: always add them when you mix both.</li></ul></div>
+
+      <div class="caja"><h3>History</h3>
+<pre><code>status WAS "In Review"
+status CHANGED TO Done DURING (startOfWeek(), now())
+assignee WAS currentUser()
+status CHANGED FROM "In Progress" TO "To Do"</code></pre></div>
+
+      <div class="caja"><h3>Hierarchy and links</h3>
+<pre><code>parent = ABC-10              -- children of epic ABC-10
+issuekey in (ABC-1, ABC-2)
+key = ABC-123
+issue in linkedIssues(ABC-123)
+issue in watchedIssues()</code></pre></div>
+
+      <div class="caja"><h3>ORDER BY</h3>
+<pre><code>... ORDER BY priority DESC
+... ORDER BY created DESC
+... ORDER BY Rank ASC        -- board/backlog order
+... ORDER BY priority DESC, updated DESC</code></pre></div>
+
+      <div class="caja"><h3>Handy ready-made filters</h3>
+<pre><code>-- My unfinished sprint tasks
+project = ABC AND sprint in openSprints()
+  AND assignee = currentUser() AND statusCategory != Done
+
+-- Open bugs for the next version
+project = ABC AND issuetype = Bug
+  AND fixVersion in unreleasedVersions() AND resolution = Unresolved
+
+-- What has moved today
+project = ABC AND updated &gt;= startOfDay() ORDER BY updated DESC</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Forgetting quotes</b> on values with spaces: <code>status = In Progress</code> fails; <code>status = "In Progress"</code> works.</li>
+      <li><b>Status names in another language</b>: if your Jira is set to another language, the status may be called "Hecho" rather than "Done". Autocomplete shows you the real name.</li>
+      <li><b>Searching for substrings with <code>~</code></b>: it searches words, so <code>"log"</code> will not always find "login". Use the wildcard <code>"log*"</code>.</li>
+      <li><b>Putting <code>ORDER BY</code> in the middle</b>: it always goes at the end.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://support.atlassian.com/jira-software-cloud/docs/what-is-advanced-search-in-jira-cloud/">Advanced search in Jira Cloud</a><span>Official introduction to JQL and field reference</span></li>
+      <li><a href="https://support.atlassian.com/jira-software-cloud/docs/jql-operators/">JQL operators</a><span>Every operator with examples</span></li>
+      <li><a href="https://support.atlassian.com/jira-software-cloud/docs/jql-functions/">JQL functions</a><span>currentUser(), openSprints(), startOfWeek() and the rest</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

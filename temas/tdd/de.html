@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TDD: zuerst der Test · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="tdd">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>TDD: zuerst <span class="degradado">der Test</span></h1>
+    <p class="lead">Schreib einen Test, der fehlschlägt, mach das Minimum, damit er grün wird, und räum dann auf. Wiederhole das in Minutenzyklen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>TDD</b> (Test-Driven Development, testgetriebene Entwicklung) heißt, den <b>Test vor dem Code</b> zu schreiben, in sehr kurzen Zyklen: <b>rot</b> (ein neuer Test, der fehlschlägt), <b>grün</b> (der minimale Code, damit er besteht) und <b>Refactor</b> (den Code verbessern, mit den Tests als Sicherheitsnetz).</p>
+      <p>Vorteile: Jede Zeile entsteht mit ihrem Test, das Design bleibt einfacher, und du weißt, dass der Test den Fehler <b>wirklich erkennt</b>, weil du ihn rot gesehen hast.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 260" role="img" aria-label="Der TDD-Zyklus in drei sich wiederholenden Schritten: rot, einen Test schreiben, der fehlschlägt; grün, den minimalen Code schreiben, damit er besteht; Refactor, den Code aufräumen, ohne das Verhalten zu ändern und mit allen Tests auf grün; und zurück zu rot mit dem nächsten Fall.">
+        <defs><marker id="tf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--borde)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <circle cx="160" cy="120" r="80" fill="var(--peligro)" opacity=".18" stroke="var(--peligro)" stroke-width="3"/>
+          <text x="160" y="110" font-weight="700" font-size="17">1 · Rot</text>
+          <text x="160" y="132" font-size="12">neuer Test,</text>
+          <text x="160" y="148" font-size="12">der fehlschlägt</text>
+          <circle cx="380" cy="120" r="80" fill="var(--ok)" opacity=".18" stroke="var(--ok)" stroke-width="3"/>
+          <text x="380" y="110" font-weight="700" font-size="17">2 · Grün</text>
+          <text x="380" y="132" font-size="12">minimaler Code,</text>
+          <text x="380" y="148" font-size="12">damit er besteht</text>
+          <circle cx="600" cy="120" r="80" fill="var(--acento)" opacity=".18" stroke="var(--acento)" stroke-width="3"/>
+          <text x="600" y="110" font-weight="700" font-size="17">3 · Refactor</text>
+          <text x="600" y="132" font-size="12">aufräumen, ohne das</text>
+          <text x="600" y="148" font-size="12">Verhalten zu ändern</text>
+          <line x1="242" y1="120" x2="296" y2="120" stroke="var(--borde)" stroke-width="3" marker-end="url(#tf)"/>
+          <line x1="462" y1="120" x2="516" y2="120" stroke="var(--borde)" stroke-width="3" marker-end="url(#tf)"/>
+          <path d="M600,202 C600,250 160,250 160,204" fill="none" stroke="var(--borde)" stroke-width="3" marker-end="url(#tf)"/>
+          <text x="380" y="224" font-size="12" class="t2">nächster Fall</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis: <code>esAdulta()</code> Schritt für Schritt</h2>
+    <ol class="pasos">
+      <li><b>Rot</b>: Der Test kompiliert nicht oder schlägt fehl (die Methode existiert noch nicht). Genau das wollen wir sehen.
+<pre data-archivo="PersonaTest.java"><code>@Test
+void given_edad30_when_esAdulta_then_devuelveTrue() {
+  var ana = new Persona("Ana", 30);
+
+  assertThat(ana.esAdulta()).isTrue();
+}</code></pre></li>
+      <li><b>Grün</b>: das Minimum, auch wenn es wie Schummeln aussieht.
+<pre><code>public boolean esAdulta() {
+  return true;
+}</code></pre></li>
+      <li><b>Wieder rot</b>: Ein Fall, den der „Trick" nicht löst, zwingt dich, die echte Logik zu schreiben (man nennt es <i>Triangulieren</i>).
+<pre><code>@Test
+void given_edad17_when_esAdulta_then_devuelveFalse() {
+  var luis = new Persona("Luis", 17);
+
+  assertThat(luis.esAdulta()).isFalse();
+}</code></pre></li>
+      <li><b>Grün</b>:
+<pre><code>public boolean esAdulta() {
+  return edad &gt;= 18;
+}</code></pre></li>
+      <li><b>Refactor</b>: die magische Zahl entfernen. Beide Tests bleiben grün.
+<pre><code>private static final int EDAD_ADULTA = 18;
+
+public boolean esAdulta() {
+  return edad &gt;= EDAD_ADULTA;
+}</code></pre></li>
+      <li><b>Nächster Fall</b>: der Grenzwert, <code>given_edad18_when_esAdulta_then_devuelveTrue</code>. Wenn jemand <code>&gt;=</code> in <code>&gt;</code> ändert, fängt dieser Test es ab.</li>
+    </ol>
+  </section>
+
+  <section id="nombres" class="ficha-bloque">
+    <h2>Namen <code>given_when_then</code> und „Test, der ohne die Änderung fehlschlägt"</h2>
+    <ul>
+      <li><b>Name</b>: <code>given_&lt;Situation&gt;_when_&lt;Aktion&gt;_then_&lt;Ergebnis&gt;</code>. Liest sich wie ein Satz, und wenn er fehlschlägt, sagt der Report schon, was kaputt ist. Im Test drei Blöcke, getrennt durch eine Leerzeile (vorbereiten, ausführen, prüfen).</li>
+      <li><b>Test, der ohne die Änderung fehlschlägt</b>: Auch ohne striktes TDD gilt: Wenn du einen Bug fixst oder eine Logikverzweigung ergänzt, schreib einen Test, der <b>mit dem alten Code fehlschlägt</b> und mit dem neuen besteht. Prüfe es: Mach die Änderung rückgängig, führe aus und sieh ihn rot. Bleibt er grün, schützt der Test nichts.</li>
+      <li><b>Bugs</b>: Zuerst ein Test, der den Bug reproduziert (rot), dann der Fix (grün). So kommt er nicht zurück.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Das Rot überspringen</b>: Den Test nachträglich schreiben und ihn nie fehlschlagen sehen. Vielleicht ist er nur zufällig grün.</li>
+      <li><b>Riesige Schritte</b>: zehn Tests auf einmal und eine Stunde ohne Grün. Die Zyklen sollten Minuten dauern.</li>
+      <li><b>Das Refactoring vergessen</b>: Der „minimale" Code bleibt für immer hässlich.</li>
+      <li><b>Die Implementierung statt des Verhaltens testen</b>: Tests, die beim Refactoring brechen, obwohl das Ergebnis gleich bleibt. Nutze wenige Mocks (siehe <a href="../dobles-de-prueba/index.html">Test Doubles</a>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">Martin Fowler · Test Driven Development</a><span>Der Zyklus kurz erklärt und die häufigsten Fehler</span></li>
+      <li><a href="https://junit.org/junit5/docs/current/user-guide/">JUnit 5 · User Guide</a><span>Das Werkzeug zum Schreiben der Tests in Java</span></li>
+      <li><a href="../junit-mockito/index.html">TaosBrain · JUnit 5, Mockito und AssertJ</a><span>Syntax der Unit-Tests, die in diesem Steckbrief benutzt werden</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

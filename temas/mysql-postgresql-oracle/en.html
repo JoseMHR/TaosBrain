@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MySQL, PostgreSQL and Oracle · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mysql-postgresql-oracle">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>MySQL, PostgreSQL and <span class="degradado">Oracle</span></h1>
+    <p class="lead">Three relational engines, the same core SQL and quite a few nuances.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>All three are <b>relational databases</b>: tables, keys, transactions and standard <a href="../sql-chuleta/index.html">SQL</a>. A simple <code>SELECT … JOIN … WHERE</code> works the same in all of them.</p>
+      <p>The differences lie in the <b>license</b>, the <b>extra types</b> (JSON, arrays), how they generate <b>ids</b>, how they <b>paginate</b> and the tooling. <b>MySQL</b> is simple and very widespread on the web, <b>PostgreSQL</b> is open source and very complete, and <b>Oracle</b> is commercial and common in large systems.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Common core of standard SQL shared by MySQL, PostgreSQL and Oracle, and what is specific to each one">
+        <rect x="150" y="15" width="420" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="360" y="37" text-anchor="middle" font-weight="700">Common standard SQL</text>
+        <text x="360" y="55" text-anchor="middle" font-size="12" class="t2">SELECT · JOIN · GROUP BY · PK/FK · transactions · MVCC</text>
+        <line x1="290" y1="65" x2="120" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <line x1="360" y1="65" x2="360" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <line x1="430" y1="65" x2="600" y2="100" stroke="var(--borde)" stroke-width="2"/>
+        <g font-size="12">
+          <rect x="15" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="120" y="124" text-anchor="middle" font-weight="700" font-size="15">MySQL</text>
+          <text x="30" y="148" class="t2">GPL + commercial edition</text>
+          <text x="30" y="168" font-family="var(--mono)">AUTO_INCREMENT</text>
+          <text x="30" y="188" font-family="var(--mono)">LIMIT 10 OFFSET 20</text>
+          <text x="30" y="206" class="t2">Open-source fork: MariaDB</text>
+
+          <rect x="255" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="360" y="124" text-anchor="middle" font-weight="700" font-size="15">PostgreSQL</text>
+          <text x="270" y="148" class="t2">Permissive open-source license</text>
+          <text x="270" y="168" font-family="var(--mono)">IDENTITY · sequences</text>
+          <text x="270" y="188" font-family="var(--mono)">JSONB · arrays</text>
+          <text x="270" y="206" class="t2">Extensions (PostGIS…)</text>
+
+          <rect x="495" y="100" width="210" height="115" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="600" y="124" text-anchor="middle" font-weight="700" font-size="15">Oracle</text>
+          <text x="510" y="148" class="t2">Commercial (paid)</text>
+          <text x="510" y="168" font-family="var(--mono)">SEQUENCE · IDENTITY</text>
+          <text x="510" y="188" font-family="var(--mono)">FETCH FIRST 10 ROWS</text>
+          <text x="510" y="206" class="t2">PL/SQL · VARCHAR2</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="comparativa" class="ficha-bloque">
+    <h2>Comparison</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>MySQL</th><th>PostgreSQL</th><th>Oracle</th></tr></thead>
+        <tbody>
+          <tr><td><b>License</b></td><td>Community under GPL; paid Enterprise edition (owned by Oracle).</td><td>PostgreSQL License, open source and permissive. No paid edition.</td><td>Commercial. There is a limited free edition for learning and development.</td></tr>
+          <tr><td><b>JSON</b></td><td><code>JSON</code> type.</td><td><code>JSON</code> and <code>JSONB</code> (binary, indexable with GIN: the most powerful).</td><td>Native JSON support in recent versions.</td></tr>
+          <tr><td><b>Arrays</b></td><td class="no">No</td><td class="si">Yes: <code>TEXT[]</code>, <code>INT[]</code></td><td class="parcial">Collections (<code>VARRAY</code>), rarely used in tables</td></tr>
+          <tr><td><b>Auto-generated ids</b></td><td><code>id INT AUTO_INCREMENT</code></td><td><code>id INT GENERATED ALWAYS AS IDENTITY</code> (formerly <code>SERIAL</code>); a sequence under the hood.</td><td><code>CREATE SEQUENCE</code> + <code>seq.NEXTVAL</code>, or <code>GENERATED AS IDENTITY</code>.</td></tr>
+          <tr><td><b>Pagination</b></td><td><code>LIMIT 10 OFFSET 20</code></td><td><code>LIMIT 10 OFFSET 20</code> or the standard <code>OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY</code></td><td><code>OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY</code> (legacy code: <code>ROWNUM</code>)</td></tr>
+          <tr><td><b>Concurrency</b></td><td>MVCC with InnoDB. Default isolation: <code>REPEATABLE READ</code>.</td><td>MVCC storing row versions in the table (needs <code>VACUUM</code>, which runs automatically). Default: <code>READ COMMITTED</code>.</td><td>MVCC with undo segments. Default: <code>READ COMMITTED</code>.</td></tr>
+          <tr><td><b>Empty string</b></td><td><code>''</code> ≠ <code>NULL</code></td><td><code>''</code> ≠ <code>NULL</code></td><td><b><code>''</code> is stored as <code>NULL</code></b></td></tr>
+          <tr><td><b>Procedural language</b></td><td>SQL stored procedures</td><td>PL/pgSQL</td><td>PL/SQL</td></tr>
+          <tr><td><b>Tools</b></td><td><code>mysql</code>, MySQL Workbench</td><td><code>psql</code>, pgAdmin</td><td>SQL*Plus, SQLcl, SQL Developer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tenue"><b>MVCC</b> (multiversion concurrency control): each transaction sees a consistent "snapshot" of the data, so reads don't block writes. More in <a href="../transacciones/index.html">transactions</a>. DBeaver or the IDE database plugins work for all three.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="MySQL">
+<pre data-archivo="mysql.sql"><code>CREATE TABLE personas (
+  id     INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL
+);
+SELECT nombre FROM personas ORDER BY nombre LIMIT 10 OFFSET 20;</code></pre>
+      </div>
+      <div class="tab" data-titulo="PostgreSQL">
+<pre data-archivo="postgres.sql"><code>CREATE TABLE personas (
+  id      INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre  VARCHAR(100) NOT NULL,
+  aficiones TEXT[],          -- {'reading','swimming'}
+  extra   JSONB              -- {"edad": 30}
+);
+SELECT nombre FROM personas WHERE extra-&gt;&gt;'edad' = '30' LIMIT 10;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Oracle">
+<pre data-archivo="oracle.sql"><code>CREATE TABLE personas (
+  id     NUMBER GENERATED AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR2(100) NOT NULL
+);
+SELECT nombre FROM personas ORDER BY nombre
+OFFSET 20 ROWS FETCH FIRST 10 ROWS ONLY;</code></pre>
+      </div>
+    </div>
+
+    <h3>Which one to choose?</h3>
+    <ul>
+      <li><b>PostgreSQL</b>: the default choice for new projects. Open source, very standard, JSONB, extensions and good cloud support.</li>
+      <li><b>MySQL</b> (or <b>MariaDB</b>, its open-source fork created by the original authors and almost compatible): simple web applications, cheap hosting, a large ecosystem (WordPress, PHP).</li>
+      <li><b>Oracle</b>: when the organization already has it, with lots of existing PL/SQL or enterprise support and high-availability needs.</li>
+      <li><b>SQL Server</b> (Microsoft): common in .NET/Windows environments. It uses T-SQL, <code>IDENTITY</code>, <code>TOP 10</code> and <code>OFFSET … FETCH NEXT</code>.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Testing with one engine and deploying with another</b> (e.g. H2 in tests and Oracle in production): use the same one with <a href="../testcontainers/index.html">Testcontainers</a>.</li>
+      <li><b>In Oracle, filtering <code>WHERE nombre = ''</code></b>: it never returns anything, because <code>''</code> is <code>NULL</code>. Use <code>IS NULL</code>.</li>
+      <li><b>Copying <code>LIMIT</code> to Oracle</b> or <code>ROWNUM</code> to PostgreSQL: pagination is the first thing that changes between engines.</li>
+      <li><b>Assuming the same isolation</b>: MySQL and PostgreSQL don't behave the same with repeated reads inside a transaction.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/datatype-json.html">PostgreSQL · JSON Types</a><span>JSON vs JSONB and their operators</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/mvcc-intro.html">PostgreSQL · Concurrency Control</a><span>How MVCC works</span></li>
+      <li><a href="https://dev.mysql.com/doc/refman/8.4/en/">MySQL Reference Manual</a><span>Official MySQL documentation</span></li>
+      <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/">Oracle Database Documentation</a><span>Official Oracle documentation</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

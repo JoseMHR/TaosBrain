@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen de curl · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="curl">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>curl: resumen de <span class="degradado">lo básico</span></h1>
+    <p class="lead">Probar una API desde la terminal: verbos, cabeceras, cuerpos JSON, tokens y códigos de estado.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>curl</b> es una herramienta de línea de comandos para hacer peticiones HTTP (y otros protocolos). Viene instalada en macOS, Linux y Windows 10+.</p>
+      <p>Es la forma más rápida de probar una <a href="../rest-diseno/index.html">API REST</a> y de compartir una petición reproducible. Los ejemplos usan <code>https://api.ejemplo.com/personas</code>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Anatomía de un comando curl: -X método, URL, -H cabeceras y -d cuerpo forman la petición; la respuesta trae código de estado, cabeceras (visibles con -i) y cuerpo">
+        <g font-family="var(--mono)" font-size="14" text-anchor="middle">
+          <rect x="10" y="40" width="50" height="34" rx="7" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/><text x="35" y="62">curl</text>
+          <rect x="66" y="40" width="80" height="34" rx="7" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/><text x="106" y="62">-X POST</text>
+          <rect x="152" y="40" width="226" height="34" rx="7" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/><text x="265" y="62">https://api…/personas</text>
+          <rect x="384" y="40" width="160" height="34" rx="7" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/><text x="464" y="62">-H 'Content-Type…'</text>
+          <rect x="550" y="40" width="160" height="34" rx="7" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/><text x="630" y="62">-d '{"nombre":…}'</text>
+        </g>
+        <g font-size="12" text-anchor="middle" font-weight="700">
+          <text x="106" y="28" fill="var(--acento)">método</text>
+          <text x="265" y="28" fill="var(--ok)">URL</text>
+          <text x="464" y="28" fill="var(--aviso)">cabecera</text>
+          <text x="630" y="28" fill="var(--acento-2)">cuerpo</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="var(--acento)">
+          <line x1="360" y1="82" x2="360" y2="118"/><path d="M360 126 l-6 -10 h12 z"/>
+        </g>
+        <text x="372" y="108" font-size="12" class="t2">respuesta</text>
+        <rect x="120" y="130" width="480" height="96" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="136" y="154" fill="var(--ok)" font-weight="700">HTTP/2 201</text>
+          <text x="136" y="176">content-type: application/json</text>
+          <text x="136" y="206">{"id": 7, "nombre": "Ana", "edad": 30}</text>
+        </g>
+        <text x="420" y="154" font-size="12" class="t2">← código de estado</text>
+        <text x="420" y="176" font-size="12" class="t2">← cabeceras (con -i)</text>
+        <text x="460" y="206" font-size="12" class="t2">← cuerpo</text>
+        <text x="20" y="244" font-size="12" class="t2">Sin opciones, curl solo muestra el cuerpo. Con -i añade estado y cabeceras; con -v, todo el diálogo.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Chuleta</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>GET básico</h3>
+<pre><code>curl https://api.ejemplo.com/personas
+curl https://api.ejemplo.com/personas/7
+curl "https://api.ejemplo.com/personas?edad=30&amp;pagina=1"</code></pre>
+        <ul><li>GET es el verbo por defecto. Pon la URL entre comillas si lleva <code>&amp;</code> o <code>?</code>: la terminal los interpreta.</li></ul></div>
+
+      <div class="caja"><h3>POST con JSON</h3>
+<pre><code>curl -X POST https://api.ejemplo.com/personas \
+  -H 'Content-Type: application/json' \
+  -d '{"nombre": "Ana", "edad": 30}'
+
+# curl moderno: --json pone las cabeceras por ti
+curl --json '{"nombre": "Ana", "edad": 30}' \
+  https://api.ejemplo.com/personas</code></pre>
+        <ul><li>Con <code>-d</code>, curl ya usa POST; <code>-X POST</code> lo deja explícito.</li><li><code>\</code> al final parte el comando en varias líneas.</li></ul></div>
+
+      <div class="caja"><h3>PUT, PATCH, DELETE</h3>
+<pre><code>curl -X PUT https://api.ejemplo.com/personas/7 \
+  -H 'Content-Type: application/json' \
+  -d '{"nombre": "Ana", "edad": 31}'
+
+curl -X PATCH https://api.ejemplo.com/personas/7 \
+  -H 'Content-Type: application/json' -d '{"edad": 31}'
+
+curl -X DELETE https://api.ejemplo.com/personas/7</code></pre></div>
+
+      <div class="caja"><h3>Cuerpo desde fichero</h3>
+<pre><code>curl -X POST https://api.ejemplo.com/personas \
+  -H 'Content-Type: application/json' \
+  -d @persona.json</code></pre>
+        <ul><li><code>@</code> = "lee el contenido de este fichero". Evita pelearte con comillas.</li></ul></div>
+
+      <div class="caja"><h3>Cabeceras</h3>
+<pre><code>curl -H 'Accept: application/json' \
+     -H 'X-Correlation-Id: prueba-1' \
+     https://api.ejemplo.com/personas</code></pre>
+        <ul><li>Un <code>-H</code> por cabecera.</li></ul></div>
+
+      <div class="caja"><h3>Token Bearer</h3>
+<pre><code>export TOKEN='&lt;tu-token&gt;'     # una vez por terminal
+
+curl -H "Authorization: Bearer ${TOKEN}" \
+  https://api.ejemplo.com/personas</code></pre>
+        <ul><li>Comillas <b>dobles</b> para que se sustituya <code>${TOKEN}</code>; con simples se envía el texto literal.</li><li>Nunca pegues el token en el comando que compartes ni en el historial. Ver <a href="../oauth2-jwt/index.html">OAuth2 y JWT</a>.</li></ul></div>
+
+      <div class="caja"><h3>Ver qué pasa</h3>
+<pre><code>curl -i URL     # estado + cabeceras + cuerpo
+curl -I URL     # solo cabeceras (petición HEAD)
+curl -v URL     # todo: petición, TLS, cabeceras
+curl -s URL     # silencioso (sin barra de progreso)
+curl -sS URL    # silencioso pero muestra errores</code></pre></div>
+
+      <div class="caja"><h3>Solo el código de estado</h3>
+<pre><code>curl -s -o /dev/null -w '%{http_code}\n' \
+  https://api.ejemplo.com/personas
+# 200
+
+curl -s -w '\n%{http_code} en %{time_total}s\n' URL</code></pre>
+        <ul><li><code>-o /dev/null</code> tira el cuerpo; <code>-w</code> escribe variables al terminar.</li></ul></div>
+
+      <div class="caja"><h3>Fallar si hay error</h3>
+<pre><code>curl --fail -sS https://api.ejemplo.com/personas/999
+# curl: (22) The requested URL returned error: 404
+echo $?        # 22 (distinto de 0)</code></pre>
+        <ul><li>Sin <code>--fail</code>, un 404 o 500 devuelve código de salida 0. Úsalo siempre en scripts y CI.</li></ul></div>
+
+      <div class="caja"><h3>Redirecciones y descargas</h3>
+<pre><code>curl -L URL                  # sigue redirecciones 301/302
+curl -o personas.json URL    # guarda con ese nombre
+curl -O https://ejemplo.com/informe.pdf   # nombre original</code></pre></div>
+
+      <div class="caja"><h3>Formatear con jq</h3>
+<pre><code>curl -s https://api.ejemplo.com/personas | jq
+curl -s URL | jq '.[0].nombre'          # "Ana"
+curl -s URL | jq '.[] | .nombre'        # un nombre por línea
+curl -s URL | jq 'length'               # 3</code></pre>
+        <ul><li><b>jq</b> es una herramienta aparte para leer y filtrar JSON (<code>brew install jq</code>, <code>apt install jq</code>).</li></ul></div>
+
+      <div class="caja"><h3>Parámetros y formularios</h3>
+<pre><code># query string codificada (espacios, tildes)
+curl -G https://api.ejemplo.com/personas \
+  --data-urlencode 'nombre=Ana María'
+
+# formulario y subida de fichero
+curl -F 'foto=@ana.png' https://api.ejemplo.com/personas/7/foto</code></pre></div>
+
+      <div class="caja"><h3>Tiempos de espera</h3>
+<pre><code>curl --connect-timeout 5 --max-time 20 URL
+curl --retry 3 URL           # reintenta errores temporales</code></pre></div>
+
+      <div class="caja"><h3>Script típico de prueba</h3>
+<pre><code>BASE=https://api.ejemplo.com
+curl --fail -sS -X POST "$BASE/personas" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  --json '{"nombre": "Ana", "edad": 30}' | jq '.id'</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Olvidar <code>Content-Type: application/json</code></b> con <code>-d</code>: curl envía <code>application/x-www-form-urlencoded</code> y la API responde 415 o 400.</li>
+      <li><b>Comillas</b>: en macOS/Linux, JSON entre comillas simples. En Windows (cmd) no valen: usa <code>-d @fichero.json</code>.</li>
+      <li><b>Usar <code>-k</code></b> (ignora errores de certificado) "para que funcione": oculta problemas reales; solo en local y sabiendo lo que haces.</li>
+      <li><b>Dejar tokens en el historial</b> de la terminal: usa variables de entorno.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://curl.se/docs/manpage.html">curl · Manual</a><span>Todas las opciones, oficial</span></li>
+      <li><a href="https://everything.curl.dev/">Everything curl</a><span>El libro gratuito del autor de curl</span></li>
+      <li><a href="https://jqlang.org/manual/">jq · Manual</a><span>Filtros para leer y transformar JSON</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RxJS and Observables · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="rxjs">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>RxJS and <span class="degradado">Observables</span></h1>
+    <p class="lead">Asynchronous data streams and their most used operators.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>An <b>Observable</b> is a stream of values that arrive over time (clicks, keystrokes, HTTP responses). It does nothing until someone <b>subscribes</b>. With <b><code>pipe</code></b> you chain <b>operators</b> that transform, filter or combine the stream.</p>
+      <p>Angular uses it in <code>HttpClient</code>, the router and forms. For simple state, signals are preferred nowadays; RxJS shines with asynchronous events.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 330" role="img" aria-label="Marble diagrams: map multiplies each value; switchMap cancels the previous request when a new value arrives">
+        <defs>
+          <marker id="rx-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--borde)"/></marker>
+        </defs>
+        <text x="10" y="20">map(x =&gt; x * 10)</text>
+        <line x1="20" y1="50" x2="620" y2="50" stroke="var(--borde)" stroke-width="2" marker-end="url(#rx-flecha)"/>
+        <circle cx="120" cy="50" r="16" fill="var(--acento)"/><text x="120" y="55" text-anchor="middle">1</text>
+        <circle cx="280" cy="50" r="16" fill="var(--acento)"/><text x="280" y="55" text-anchor="middle">2</text>
+        <circle cx="440" cy="50" r="16" fill="var(--acento)"/><text x="440" y="55" text-anchor="middle">3</text>
+        <rect x="20" y="78" width="600" height="28" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="320" y="97" text-anchor="middle" class="t2">map: transforms each value, one by one</text>
+        <line x1="20" y1="134" x2="620" y2="134" stroke="var(--borde)" stroke-width="2" marker-end="url(#rx-flecha)"/>
+        <circle cx="120" cy="134" r="16" fill="var(--ok)"/><text x="120" y="139" text-anchor="middle">10</text>
+        <circle cx="280" cy="134" r="16" fill="var(--ok)"/><text x="280" y="139" text-anchor="middle">20</text>
+        <circle cx="440" cy="134" r="16" fill="var(--ok)"/><text x="440" y="139" text-anchor="middle">30</text>
+
+        <text x="10" y="186">switchMap(texto =&gt; buscar(texto))</text>
+        <line x1="20" y1="214" x2="620" y2="214" stroke="var(--borde)" stroke-width="2" marker-end="url(#rx-flecha)"/>
+        <circle cx="100" cy="214" r="16" fill="var(--acento)"/><text x="100" y="219" text-anchor="middle" font-size="11">mu</text>
+        <circle cx="210" cy="214" r="16" fill="var(--acento)"/><text x="210" y="219" text-anchor="middle" font-size="11">mug</text>
+        <circle cx="400" cy="214" r="16" fill="var(--acento)"/><text x="400" y="219" text-anchor="middle" font-size="11">mugs</text>
+        <line x1="100" y1="232" x2="210" y2="262" stroke="var(--peligro)" stroke-dasharray="4 3"/>
+        <text x="150" y="262" fill="var(--peligro)" font-size="12">✕ cancelled</text>
+        <line x1="210" y1="232" x2="330" y2="262" stroke="var(--peligro)" stroke-dasharray="4 3"/>
+        <text x="270" y="262" fill="var(--peligro)" font-size="12">✕ cancelled</text>
+        <line x1="400" y1="232" x2="520" y2="292" stroke="var(--ok)" stroke-width="2"/>
+        <line x1="20" y1="300" x2="620" y2="300" stroke="var(--borde)" stroke-width="2" marker-end="url(#rx-flecha)"/>
+        <circle cx="520" cy="300" r="16" fill="var(--ok)"/><text x="520" y="305" text-anchor="middle" font-size="11">[3]</text>
+        <text x="320" y="325" text-anchor="middle" class="t2" font-size="12">Only the result of the last search arrives: the previous ones are cancelled</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="buscador.component.ts"><code>import { Component, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { AsyncPipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, filter, switchMap, catchError, of, BehaviorSubject } from 'rxjs';
+
+@Component({
+  selector: 'app-buscador',
+  imports: [ReactiveFormsModule, AsyncPipe],
+  template: `
+    &lt;input [formControl]="texto" placeholder="Search products"&gt;
+    @for (p of resultados$ | async; track p.id) { &lt;p&gt;{{ p.nombre }}&lt;/p&gt; }
+  `,
+})
+export class BuscadorComponent {
+  private api = inject(ProductosApi);
+  texto = new FormControl('', { nonNullable: true });
+
+  resultados$ = this.texto.valueChanges.pipe(
+    debounceTime(300),                 // wait until the user stops typing
+    distinctUntilChanged(),
+    filter(t =&gt; t.length &gt;= 2),
+    switchMap(t =&gt; this.api.buscar(t).pipe(
+      catchError(() =&gt; of([]))         // an error doesn't kill the main stream
+    )),
+  );                                   // async pipe: subscribes and unsubscribes on its own
+
+  constructor() {
+    // If you subscribe manually, unsubscribe when the component is destroyed
+    this.api.carrito$.pipe(takeUntilDestroyed())
+      .subscribe(c =&gt; console.log('lines', c.length));
+  }
+}
+
+// Subject: you emit. BehaviorSubject: keeps the last value
+const total$ = new BehaviorSubject&lt;number&gt;(0);
+total$.next(25);
+total$.getValue();   // 25</code></pre>
+    <div class="tabla-scroll"><table>
+      <tr><th>Operator</th><th>What it does</th><th>Typical use</th></tr>
+      <tr><td><code>map</code> / <code>filter</code></td><td>Transforms / discards values</td><td>Adapting the response</td></tr>
+      <tr><td><code>switchMap</code></td><td>New inner observable; cancels the previous one</td><td>Searches, route parameters</td></tr>
+      <tr><td><code>mergeMap</code></td><td>New inner observables in parallel, without cancelling</td><td>Saving several items at once</td></tr>
+      <tr><td><code>concatMap</code></td><td>One after another, in order</td><td>Operations that must run in sequence</td></tr>
+      <tr><td><code>debounceTime</code></td><td>Emits after X ms without changes</td><td>Search inputs</td></tr>
+      <tr><td><code>catchError</code></td><td>Catches the error and returns another observable</td><td>Default value if HTTP fails</td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Not subscribing</b>: an <code>http.get()</code> without <code>subscribe</code> (or <code>async</code>, or <code>toSignal</code>) doesn't send the request.</li>
+      <li><b>Memory leaks</b>: manual subscriptions without <code>takeUntilDestroyed</code> stay alive after the component is destroyed.</li>
+      <li><b>Subscribing inside another subscribe</b>: use <code>switchMap</code>/<code>mergeMap</code> to chain.</li>
+      <li><b><code>mergeMap</code> for searches</b>: responses can arrive out of order and render stale results. Use <code>switchMap</code>.</li>
+      <li><b><code>catchError</code> on the main stream</b>: the observable completes and stops listening; put it inside the <code>switchMap</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://rxjs.dev/guide/overview">rxjs.dev · Overview</a><span>Observable, Observer, Subscription and Subject</span></li>
+      <li><a href="https://rxjs.dev/guide/operators">rxjs.dev · Operators</a><span>List of operators by category and how to read marble diagrams</span></li>
+      <li><a href="https://angular.dev/ecosystem/rxjs-interop">angular.dev · RxJS interop</a><span>takeUntilDestroyed, toSignal and toObservable</span></li>
+      <li><a href="https://rxmarbles.com/">RxMarbles</a><span>Interactive marble diagrams for each operator</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

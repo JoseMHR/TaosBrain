@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="context-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Context <span class="degradado">engineering</span></h1>
+    <p class="lead">Escolher que informação o agente vê em cada passo: menos e melhor em vez de mais.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>É decidir <b>que tokens o modelo vê em cada passo</b>: instruções de sistema, regras, definições de ferramentas, histórico, ficheiros e resultados. O contexto é um <b>recurso finito</b>: quanto mais cheio, pior encontra e raciocina sobre o que lá está (<b>context rot</b>).</p>
+      <p>O objetivo é o <b>conjunto mais pequeno de informação útil</b>: carregar as coisas <b>mesmo a tempo</b>, <b>compactar</b> o que é antigo e deixar de fora o que não acrescenta. É a evolução do <a href="../prompt-engineering/">prompt engineering</a> para agentes que trabalham em ciclo.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Duas barras da janela de contexto: uma sessão longa sem gestão quase cheia de histórico e resultados, e o mesmo agente com contexto cuidado, com resumo compactado, ficheiros carregados mesmo a tempo e muito espaço livre">
+        <!-- Barra 1 -->
+        <text x="20" y="28" font-size="14" font-weight="700">Sessão longa sem gestão · ~95 % cheio</text>
+        <rect x="20" y="40" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="40" width="60" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="130" y="40" width="110" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="240" y="40" width="260" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="500" y="40" width="205" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="40" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="67" text-anchor="middle" font-size="11">Sistema</text>
+        <text x="100" y="67" text-anchor="middle" font-size="11">Regras</text>
+        <text x="185" y="67" text-anchor="middle" font-size="11">Ferramentas</text>
+        <text x="370" y="67" text-anchor="middle" font-size="12">Histórico completo (40 turnos)</text>
+        <text x="602" y="67" text-anchor="middle" font-size="12">Ficheiros e logs inteiros</text>
+        <text x="722" y="67" text-anchor="middle" font-size="10" class="t2">livre</text>
+        <text x="20" y="104" font-size="11" class="t2">Context rot: a instrução importante fica enterrada; mais custo, mais lentidão e piores respostas.</text>
+        <!-- Barra 2 -->
+        <text x="20" y="148" font-size="14" font-weight="700">O mesmo agente com contexto cuidado · ~45 % cheio</text>
+        <rect x="20" y="160" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="160" width="45" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="115" y="160" width="70" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="185" y="160" width="75" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="260" y="160" width="85" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="160" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="187" text-anchor="middle" font-size="11">Sistema</text>
+        <text x="92" y="187" text-anchor="middle" font-size="11">Regras</text>
+        <text x="150" y="187" text-anchor="middle" font-size="11">Tools</text>
+        <text x="222" y="187" text-anchor="middle" font-size="11">Resumo</text>
+        <text x="302" y="187" text-anchor="middle" font-size="11">O essencial</text>
+        <text x="542" y="187" text-anchor="middle" font-size="13" class="t2">livre para raciocinar e responder</text>
+        <text x="20" y="226" font-size="11" class="t2">Regras ocasionais em skills · poucas ferramentas · histórico compactado · só o ficheiro necessário</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Técnica</th><th>O que faz</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td><b>Mesmo a tempo</b></td><td>Guarda referências leves (caminhos, consultas, URLs) e carrega o conteúdo com uma ferramenta só quando precisa</td><td>Sempre; em vez de colar o repositório ou a documentação inteira</td></tr>
+          <tr><td><b>Compactação</b></td><td>Resume o histórico conservando decisões, erros em aberto e ficheiros tocados; descarta o resto</td><td>Sessões longas, perto do limite</td></tr>
+          <tr><td><b>Limpar resultados antigos</b></td><td>Apaga saídas de ferramentas que já foram usadas</td><td>Agentes com muitas chamadas a ferramentas</td></tr>
+          <tr><td><b>Notas fora do contexto</b></td><td>O agente escreve o seu progresso num ficheiro (lista de tarefas, notas) e relê-o ao continuar</td><td>Tarefas de horas ou em várias sessões</td></tr>
+          <tr><td><b>Subagentes</b></td><td>Exploram com um contexto limpo e devolvem só um resumo curto</td><td>Pesquisas amplas ou investigações em paralelo</td></tr>
+          <tr><td><b>Ferramentas mínimas</b></td><td>Poucas, sem sobreposições e que devolvam resultados curtos (filtrados, paginados)</td><td>Ao desenhar o agente</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Meter tudo «para o caso de»</b>: uma janela de contexto grande não é um convite para a encher.</li>
+      <li><b>Regras gigantes sempre carregadas</b>: deixe no ficheiro de regras o que se aplica sempre e mova o ocasional para <a href="../skills-agents-md/">skills sob pedido</a>.</li>
+      <li><b>Ferramentas que devolvem milhares de linhas</b>: um log ou um JSON enorme consome o contexto de uma vez. Filtre e pagine.</li>
+      <li><b>Compactar sem critério</b>: um resumo que perde a decisão-chave ou o erro pendente obriga a repetir trabalho.</li>
+      <li><b>Uma conversa eterna para tudo</b>: comece uma sessão nova por tarefa e passe só um resumo.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a><span>O artigo de referência: orçamento de atenção, mesmo a tempo, compactação, notas e subagentes</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic · Context windows</a><span>O que ocupa a janela de contexto e como cresce a cada turno</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Anthropic · Compaction</a><span>Como resumir o histórico automaticamente a partir da API</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic · Prompting best practices</a><span>Como escrever o prompt de sistema e as instruções para agentes</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

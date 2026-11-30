@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caching mit Redis · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="redis-cache">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Caching mit <span class="degradado">Redis</span></h1>
+    <p class="lead">Im Speicher halten, was oft gelesen wird, statt immer zur Datenbank zu gehen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>Redis</b> ist ein sehr schneller In-Memory-Schlüssel-Wert-Speicher, der als <b>Cache</b> vor der Datenbank oder einer langsamen API dient. Das häufigste Muster ist <b>Cache-Aside</b>: die Anwendung schaut zuerst in Redis; wenn der Wert fehlt, liest sie ihn aus der Quelle und legt ihn ab.</p>
+      <p>Jeder Eintrag trägt ein <b>TTL</b> (Time to Live), damit er von selbst abläuft. Schwierig ist nicht das Cachen, sondern das <b>Invalidieren</b>: zu entscheiden, wann ein gespeicherter Wert nicht mehr stimmt.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Cache-Aside: bei einem Treffer wird aus Redis geliefert; bei einem Miss wird aus der Datenbank gelesen und mit TTL in Redis gespeichert">
+        <defs>
+          <marker id="rc-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="95" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="90" y="125" text-anchor="middle" font-weight="600">Anwendung</text>
+        <text x="90" y="145" text-anchor="middle" class="t2" font-size="12">GET producto 42</text>
+
+        <rect x="290" y="20" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="365" y="50" text-anchor="middle" font-weight="600">Redis</text>
+        <text x="365" y="70" text-anchor="middle" class="t2" font-size="12">producto:42</text>
+
+        <rect x="290" y="170" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="365" y="200" text-anchor="middle" font-weight="600">Datenbank</text>
+        <text x="365" y="220" text-anchor="middle" class="t2" font-size="12">langsam, die Quelle der Wahrheit</text>
+
+        <path d="M160,115 L288,60" stroke="var(--acento)" fill="none" marker-end="url(#rc-f)"/>
+        <text x="190" y="72" font-size="12">1 · vorhanden?</text>
+
+        <path d="M440,55 L560,55" stroke="var(--ok)" fill="none" marker-end="url(#rc-f)"/>
+        <text x="580" y="50" fill="var(--ok)" font-weight="600">HIT</text>
+        <text x="580" y="68" class="t2" font-size="12">liefern (~1 ms)</text>
+
+        <path d="M160,150 L288,200" stroke="var(--aviso)" fill="none" marker-end="url(#rc-f)"/>
+        <text x="160" y="205" font-size="12" fill="var(--aviso)">2 · MISS: lesen</text>
+        <path d="M400,168 L400,92" stroke="var(--aviso)" fill="none" stroke-dasharray="4 3" marker-end="url(#rc-f)"/>
+        <text x="410" y="135" font-size="12">3 · mit TTL speichern</text>
+        <text x="580" y="200" fill="var(--aviso)" font-weight="600">MISS</text>
+        <text x="580" y="218" class="t2" font-size="12">langsamer, nur</text>
+        <text x="580" y="234" class="t2" font-size="12">beim ersten Mal</text>
+      </svg>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Muster</th><th>Wie es funktioniert</th></tr></thead>
+          <tbody>
+            <tr><td><b>Cache-Aside</b></td><td>Die App liest aus dem Cache; bei einem Miss geht sie zur DB und füllt nach. Beim Schreiben aktualisiert sie die DB und <b>löscht</b> den Schlüssel.</td></tr>
+            <tr><td><b>Read-Through</b></td><td>Der Cache selbst kann bei fehlenden Daten aus der DB laden (die App spricht nur mit dem Cache).</td></tr>
+            <tr><td><b>Write-Through</b></td><td>Jeder Schreibzugriff geht gleichzeitig an Cache und DB: Cache immer aktuell, Schreibzugriffe langsamer.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="ProductoService.java"><code>@Service
+@RequiredArgsConstructor
+public class ProductoService {
+
+  private final ProductoRepository repo;
+
+  @Cacheable(cacheNames = "producto", key = "#id")      // Schlüssel: tienda:producto::42
+  public Producto buscar(long id) {
+    return repo.findById(id).orElseThrow();
+  }
+
+  @CacheEvict(cacheNames = "producto", key = "#p.id")   // löscht nur diesen Schlüssel
+  public Producto actualizar(Producto p) {
+    return repo.save(p);
+  }
+}</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  cache.type: redis
+  cache.redis.time-to-live: 10m      # Standard-TTL
+  cache.redis.key-prefix: "tienda:"  # Namensraum</code></pre>
+    <p><b>Gut gewählte Schlüssel</b>: <code>app:entidad:id[:variante]</code>, z. B. <code>tienda:producto:42:es</code>. Kurz, vorhersehbar und so, dass <b>ein</b> exakter Schlüssel gelöscht werden kann. Aktiviere den Cache mit <code>@EnableCaching</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Ohne TTL</b>: veraltete Daten für immer und Speicher, der endlos wächst. Setze immer ein sinnvolles TTL; es ist das Sicherheitsnetz der Invalidierung.</li>
+      <li><b>Cache Stampede</b>: ein sehr gefragter Schlüssel läuft ab und Hunderte Anfragen gehen gleichzeitig zur DB. Nutze TTL mit etwas Zufall, <code>@Cacheable(sync = true)</code> oder eine Sperre, damit nur einer nachlädt.</li>
+      <li><b><code>KEYS producto:*</code></b> in Produktion: durchläuft alle Schlüssel und blockiert Redis. Nutze <code>SCAN</code> – oder besser: Schlüssel, die exakt per Name gelöscht werden können.</li>
+      <li><b><code>@CacheEvict(allEntries = true)</code></b> aus Bequemlichkeit: leert den ganzen Cache und erzeugt eine Fehler-Spitze. Lösche nur den betroffenen Schlüssel.</li>
+      <li><b>Die gecachte Methode aus derselben Klasse aufrufen</b>: der Aufruf läuft nicht über den Spring-Proxy und der Cache greift nicht.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/integration/cache.html">Spring · Cache Abstraction</a><span>@Cacheable, @CacheEvict, @CachePut, Schlüssel und sync</span></li>
+      <li><a href="https://redis.io/docs/latest/develop/">Redis · Develop with Redis</a><span>Datentypen, Clients und Nutzung als Cache</span></li>
+      <li><a href="https://redis.io/docs/latest/commands/scan/">Redis · SCAN</a><span>Schlüssel durchlaufen, ohne den Server zu blockieren (statt KEYS)</span></li>
+      <li><a href="https://redis.io/docs/latest/commands/expire/">Redis · EXPIRE</a><span>Wie das TTL eines Schlüssels funktioniert</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

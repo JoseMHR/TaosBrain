@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résumé du terminal · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="terminal-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Résumé du <span class="degradado">terminal</span></h1>
+    <p class="lead">Naviguer, chercher, gérer les processus, le réseau et les pipes en bash/zsh.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Le <b>terminal</b> (bash, zsh) est une fenêtre où l'on tape des commandes au lieu d'utiliser la souris. Chaque commande fait <b>une seule chose</b>, et on peut les <b>enchaîner</b> : la sortie de l'une devient l'entrée de la suivante (<code>|</code>) ou est enregistrée dans un fichier (<code>&gt;</code>).</p>
+      <p>Vous trouverez ici uniquement les commandes du quotidien, avec les exemples les plus simples possibles.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 200" role="img" aria-label="Pipe : cat lit notas.txt, sa sortie passe à grep, qui garde les lignes contenant bonjour, et le résultat est enregistré dans resultado.txt">
+        <defs>
+          <marker id="tm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <text x="400" y="28" text-anchor="middle" font-family="monospace" font-size="15">cat notas.txt | grep "bonjour" &gt; resultado.txt</text>
+        <g text-anchor="middle" font-family="monospace" font-size="14">
+          <rect x="40" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="130" y="98">cat notas.txt</text>
+          <text x="130" y="116" font-size="11" class="t2" font-family="sans-serif">lit le fichier</text>
+          <rect x="310" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="400" y="98">grep "bonjour"</text>
+          <text x="400" y="116" font-size="10" class="t2" font-family="sans-serif">garde les lignes avec "bonjour"</text>
+          <rect x="580" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="670" y="98">resultado.txt</text>
+          <text x="670" y="116" font-size="11" class="t2" font-family="sans-serif">enregistre le résultat</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#tm-fl)">
+          <path d="M220,98 L308,98"/><path d="M490,98 L578,98"/>
+        </g>
+        <g text-anchor="middle" font-size="18" font-family="monospace" font-weight="bold">
+          <text x="265" y="88">|</text>
+          <text x="535" y="88">&gt;</text>
+        </g>
+        <text x="400" y="164" text-anchor="middle" font-size="12" class="t2">|  passe la sortie à la commande suivante</text>
+        <text x="400" y="186" text-anchor="middle" font-size="12" class="t2">&gt;  enregistre dans un fichier (l'écrase)  ·  &gt;&gt;  ajoute à la fin</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Aide-mémoire</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Se déplacer</h3><pre><code>pwd                  # où suis-je
+cd fotos             # entrer dans fotos/
+cd ..                # remonter d'un dossier
+cd ~                 # aller dans votre dossier personnel
+cd -                 # revenir au précédent</code></pre><ul><li>Appuyez sur <b>Tab</b> pour compléter les noms de dossiers et de fichiers.</li></ul></div>
+
+      <div class="caja"><h3>Lister</h3><pre><code>ls                   # ce qu'il y a ici
+ls -l                # avec taille et date
+ls -la               # y compris les fichiers cachés (.truc)
+ls -lh               # tailles lisibles (2K, 5M)
+ls fotos             # ce qu'il y a dans fotos/</code></pre></div>
+
+      <div class="caja"><h3>Créer, copier, déplacer</h3><pre><code>mkdir fotos               # créer un dossier
+mkdir -p fotos/2026/enero # avec les dossiers intermédiaires
+touch notas.txt           # créer un fichier vide
+cp notas.txt copia.txt    # copier
+cp -r fotos fotos-copia   # copier un dossier
+mv notas.txt fotos/       # déplacer
+mv notas.txt viejo.txt    # renommer</code></pre></div>
+
+      <div class="caja"><h3>Supprimer</h3><pre><code>rm notas.txt         # supprimer un fichier
+rm -i notas.txt      # demande avant de supprimer
+rmdir fotos          # supprimer un dossier vide
+rm -r fotos          # supprimer un dossier et tout son contenu</code></pre><ul><li><b>Attention :</b> le terminal n'a pas de corbeille ; ce qui est supprimé ne revient pas.</li><li><code>rm -rf</code> supprime sans rien demander : vérifiez le chemin deux fois avant d'appuyer sur Entrée.</li></ul></div>
+
+      <div class="caja"><h3>Afficher des fichiers</h3><pre><code>cat notas.txt        # tout d'un coup
+less notas.txt       # page par page (q pour quitter)
+head notas.txt       # les 10 premières lignes
+tail notas.txt       # les 10 dernières
+tail -f app.log      # suivre ce qui s'ajoute
+wc -l notas.txt      # combien de lignes il contient</code></pre><ul><li>Pour quitter <code>tail -f</code> : <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Chercher du texte (grep)</h3><pre><code>grep "bonjour" notas.txt     # lignes contenant bonjour
+grep -i "bonjour" notas.txt  # sans tenir compte de la casse
+grep -n "bonjour" notas.txt  # avec le numéro de ligne
+grep -r "bonjour" .          # dans tous les fichiers d'ici
+grep -v "bonjour" notas.txt  # celles qui NE contiennent PAS bonjour</code></pre></div>
+
+      <div class="caja"><h3>Chercher des fichiers (find)</h3><pre><code>find . -name "notas.txt"  # par nom exact
+find . -name "*.txt"      # tous les .txt
+find fotos -name "*.jpg"  # les photos .jpg
+find . -type d -name fotos  # seulement les dossiers</code></pre><ul><li><code>.</code> signifie « le dossier où je suis ».</li></ul></div>
+
+      <div class="caja"><h3>Pipes et redirections</h3><pre><code>ls | wc -l              # combien de fichiers il y a
+cat notas.txt | grep bonjour
+ls &gt; lista.txt          # enregistrer (écrase)
+echo "bonjour" &gt;&gt; notas.txt # ajouter à la fin
+comando 2&gt; errores.txt  # enregistrer seulement les erreurs</code></pre><ul><li><code>|</code> passe la sortie à la suivante ; <code>&gt;</code> écrase le fichier, <code>&gt;&gt;</code> ajoute.</li></ul></div>
+
+      <div class="caja"><h3>Enchaîner des commandes</h3><pre><code>mkdir fotos &amp;&amp; cd fotos   # la 2e seulement si la 1re réussit
+cd fotos || echo "N'existe pas" # la 2e seulement si la 1re échoue
+clear; ls                   # l'une après l'autre, toujours</code></pre></div>
+
+      <div class="caja"><h3>Permissions</h3><pre><code>ls -l notas.txt      # -rw-r--r--  (vous | groupe | autres)
+chmod +x saludo.sh   # le rendre exécutable
+./saludo.sh          # l'exécuter
+sudo comando         # exécuter en tant qu'administrateur</code></pre><ul><li><code>r</code> = lire, <code>w</code> = écrire, <code>x</code> = exécuter.</li><li><code>sudo</code> vous demande votre mot de passe : ne l'utilisez que si nécessaire.</li></ul></div>
+
+      <div class="caja"><h3>Processus</h3><pre><code>ps aux | grep java   # chercher un programme en cours
+top                  # ce qui consomme le plus (q pour quitter)
+kill 4321            # demander l'arrêt (par son PID)
+kill -9 4321         # le forcer à s'arrêter
+lsof -i :8080        # qui utilise le port 8080</code></pre><ul><li>Le <b>PID</b> est le numéro du processus ; il apparaît dans <code>ps</code> et dans <code>top</code>.</li><li>Pour arrêter ce qui tourne dans le terminal : <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Variables et PATH</h3><pre><code>NOMBRE="Ana"            # variable de ce terminal
+echo "Bonjour $NOMBRE"  # Bonjour Ana
+export NOMBRE="Ana"     # pour que les programmes la voient
+echo $PATH              # où sont cherchées les commandes
+which java              # quel java est utilisé</code></pre><ul><li>Pour qu'elle persiste dans un nouveau terminal : ajoutez-la à <code>~/.zshrc</code> (ou <code>~/.bashrc</code>) et exécutez <code>source ~/.zshrc</code>.</li></ul></div>
+
+      <div class="caja"><h3>Internet (curl, ssh)</h3><pre><code>curl http://localhost:8080          # demander une page
+curl -o foto.jpg URL                # télécharger dans un fichier
+ssh ana@servidor                    # se connecter à une autre machine
+scp notas.txt ana@servidor:/tmp/    # y copier un fichier</code></pre></div>
+
+      <div class="caja"><h3>Compresser</h3><pre><code>zip -r fotos.zip fotos/      # compresser en .zip
+unzip fotos.zip              # décompresser
+tar -czf fotos.tar.gz fotos/ # compresser en .tar.gz
+tar -xzf fotos.tar.gz        # décompresser</code></pre><ul><li>Avec <code>tar</code> : <code>c</code> = créer, <code>x</code> = extraire, <code>z</code> = compressé, <code>f</code> = nom du fichier.</li></ul></div>
+
+      <div class="caja"><h3>Raccourcis clavier</h3><pre><code>Tab          compléter automatiquement
+↑ / ↓        commandes précédentes
+Ctrl+R       chercher dans l'historique
+Ctrl+C       annuler ce qui est en cours
+Ctrl+L       effacer l'écran
+Ctrl+A / E   aller au début / à la fin de la ligne
+history      voir les dernières commandes</code></pre></div>
+
+      <div class="caja"><h3>Aide</h3><pre><code>man ls               # manuel complet (q pour quitter)
+ls --help            # résumé des options
+tldr tar             # exemples rapides (si installé)</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://www.gnu.org/software/bash/manual/bash.html">Bash Reference Manual</a><span>Le manuel officiel de bash : expansions, variables, scripts</span></li>
+      <li><a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">Bash · Redirections</a><span>Toutes les façons de rediriger l'entrée, la sortie et les erreurs</span></li>
+      <li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils</a><span>Manuel de ls, cp, mv, rm, cat, head, tail et compagnie</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Stories und Akzeptanzkriterien · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .historia { border: 2px solid var(--acento); border-radius: 12px; padding: 1rem 1.2rem; background: var(--panel); }
+    .historia .linea { display: grid; grid-template-columns: 1fr 210px; gap: 1rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px dashed var(--borde); }
+    .historia .linea:last-of-type { border-bottom: 0; }
+    .historia .anota { font-size: .82rem; color: var(--texto-2); border-left: 3px solid var(--acento-2); padding-left: .5rem; }
+    @media (max-width: 640px) { .historia .linea { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="historias-usuario">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>User Stories und <span class="degradado">Akzeptanzkriterien</span></h1>
+    <p class="lead">Ein Bedürfnis, aus Sicht des Nutzers erzählt, mit den Bedingungen, die sagen, wann es fertig ist.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Eine <b>User Story</b> beschreibt <b>wer</b> <b>was</b> will und <b>wozu</b>, in einem Satz: <i>Als… möchte ich… um…</i>. Sie ist keine Spezifikation, sondern ein <b>Versprechen auf ein Gespräch</b> zwischen Fachseite und Team.</p>
+      <p>Die <b>Akzeptanzkriterien</b> machen aus diesem Gespräch prüfbare Beispiele, oft in <b>Gherkin</b> (<i>Angenommen / Wenn / Dann</i>), die später zu automatisierten Tests werden können. Eine gute Story erfüllt <b>INVEST</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <div class="historia">
+        <span class="etq tenue">Story · Online-Shop · 3 Punkte</span>
+        <div class="linea"><div><b>Als</b> registrierter Kunde</div><div class="anota">Wer: ein konkreter Nutzertyp, nicht „das System“</div></div>
+        <div class="linea"><div><b>möchte ich</b> Produkte auf einer Wunschliste speichern</div><div class="anota">Was: das Bedürfnis, nicht die technische Lösung</div></div>
+        <div class="linea"><div><b>um</b> sie später zu kaufen, ohne sie wieder suchen zu müssen</div><div class="anota">Wozu: der Wert; hilft beim Priorisieren und Verkleinern</div></div>
+        <pre data-archivo="lista-deseos.feature"><code># language: de
+Funktionalität: Wunschliste
+
+  Szenario: Ein Produkt speichern
+    Angenommen ich bin eingeloggt
+    Und ich sehe die Produktseite von "Blaue Tasse"
+    Wenn ich auf "Zur Wunschliste" klicke
+    Dann erscheint "Blaue Tasse" auf meiner Wunschliste
+
+  Szenario: Anonymer Nutzer
+    Angenommen ich bin nicht eingeloggt
+    Wenn ich auf "Zur Wunschliste" klicke
+    Dann werde ich zum Einloggen aufgefordert</code></pre>
+        <div class="anota">Akzeptanzkriterien: ein Szenario pro Regel, mit konkreten Daten. Den Negativfall nicht vergessen.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>INVEST</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><b>I</b>ndependent</td><td>Lässt sich umsetzen, ohne auf eine andere Story zu warten</td></tr>
+          <tr><td><b>N</b>egotiable</td><td>Die Details werden im Gespräch vereinbart, sie stehen nicht fest</td></tr>
+          <tr><td><b>V</b>aluable</td><td>Bringt sichtbaren Nutzen für den Anwender oder das Geschäft</td></tr>
+          <tr><td><b>E</b>stimable</td><td>Das Team versteht sie gut genug, um sie zu schätzen</td></tr>
+          <tr><td><b>S</b>mall</td><td>Passt locker in einen Sprint (besser in wenige Tage)</td></tr>
+          <tr><td><b>T</b>estable</td><td>Hat prüfbare Akzeptanzkriterien</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Definition of Ready</h3><p>(Optionale) Vereinbarung des Teams, wann eine Story <b>begonnen werden kann</b>: verstanden, mit Kriterien, geschätzt, ohne Blocker. Gilt für <b>eine Story</b>.</p></div>
+      <div class="caja"><h3>Definition of Done</h3><p>Qualitätsliste, die für <b>alle</b> Arbeit gilt: Code reviewed, Tests grün, auf Preprod deployed, dokumentiert. Die Akzeptanzkriterien gehören zu <b>jeder einzelnen</b> Story.</p></div>
+    </div>
+    <p><b>Große Stories aufteilen</b> in vertikale Scheiben (jede liefert End-to-End-Wert):</p>
+    <ul>
+      <li>Nach <b>Schritten im Ablauf</b>: suchen → reservieren → bezahlen.</li>
+      <li>Nach <b>Fachregeln</b>: erst der einfache Fall, dann Rabatte, dann Stornos.</li>
+      <li>Nach <b>Datenvarianten</b>: eine Zahlungsart, dann die übrigen.</li>
+      <li>Nach <b>Happy Path / Fehlern</b>: erst der funktionierende Weg, dann die Fehlermeldungen.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>„Als Entwickler möchte ich eine neue Tabelle“</b>: das ist eine technische Aufgabe, keine Story; Nutzer und Wert fehlen.</li>
+      <li><b>Nach Schichten teilen</b> (Backend / Frontend): keine Hälfte liefert allein Wert.</li>
+      <li><b>Vage Kriterien</b> („muss schnell sein“): Zahlen und konkrete Beispiele nennen.</li>
+      <li><b>Gherkin mit UI-Details</b> („ich klicke auf den Button #btn-3“): beschreibe das Verhalten, nicht die Oberfläche.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.agilealliance.org/glossary/user-stories/">Agile Alliance · User Stories</a><span>Format, die 3 Cs (Card, Conversation, Confirmation) und Ursprung</span></li>
+      <li><a href="https://www.agilealliance.org/glossary/invest/">Agile Alliance · INVEST</a><span>Die sechs Kriterien einer guten Story</span></li>
+      <li><a href="https://cucumber.io/docs/gherkin/reference/">Cucumber · Gherkin Reference</a><span>Vollständige Syntax, Schlüsselwörter und weitere Sprachen</span></li>
+      <li><a href="https://www.agilealliance.org/glossary/definition-of-ready/">Agile Alliance · Definition of Ready</a><span>Was sie ist und ihre Risiken</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

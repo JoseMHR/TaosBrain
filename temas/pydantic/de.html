@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pydantic · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="pydantic">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Pydantic</span></h1>
+    <p class="lead">Du deklarierst die Form deiner Daten mit Type Hints und Pydantic validiert sie für dich.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Pydantic (v2) ist eine Bibliothek zur <b>Datenvalidierung</b>. Du definierst eine Klasse, die von <b><code>BaseModel</code></b> erbt, mit typisierten Attributen. Beim Erzeugen aus einem Dict oder JSON <b>wandelt</b> sie die Werte in den richtigen Typ um (<code>"3"</code> → <code>3</code>) oder wirft einen <b><code>ValidationError</code></b>, der erklärt, welches Feld fehlschlägt.</p>
+      <p>Sie ist die Basis von FastAPI und sehr nützlich, um Konfiguration, API-Antworten oder JSON-Dateien einzulesen.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Ein JSON wird durch das Modell Pedido geschickt; bei korrekten Daten kommt ein validiertes Objekt mit konvertierten Typen heraus, sonst ein ValidationError mit der Fehlerliste">
+        <g font-size="13" font-family="monospace">
+          <!-- entrada -->
+          <rect x="10" y="60" width="210" height="150" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="25" y="85" font-family="sans-serif" font-weight="bold" font-size="14">JSON-Eingabe</text>
+          <text x="25" y="110">{</text>
+          <text x="35" y="130">"id": "42",</text>
+          <text x="35" y="150">"cliente": "ana",</text>
+          <text x="35" y="170">"total": 19.9</text>
+          <text x="25" y="190">}</text>
+          <!-- modelo -->
+          <line x1="220" y1="135" x2="262" y2="135" stroke="var(--acento)" stroke-width="2"/>
+          <polygon points="262,129 272,135 262,141" fill="var(--acento)"/>
+          <rect x="275" y="70" width="190" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="290" y="95" font-weight="bold">class Pedido(</text>
+          <text x="300" y="113" font-weight="bold">BaseModel):</text>
+          <text x="300" y="137">id: int</text>
+          <text x="300" y="157">cliente: str</text>
+          <text x="300" y="177">total: float = Field(gt=0)</text>
+          <!-- ok -->
+          <path d="M465 115 C 500 115, 500 60, 530 60" fill="none" stroke="var(--ok)" stroke-width="2"/>
+          <polygon points="528,54 538,60 528,66" fill="var(--ok)"/>
+          <rect x="540" y="10" width="210" height="110" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="555" y="35" font-family="sans-serif" font-weight="bold" font-size="14" fill="var(--ok)">✔ Modell validiert</text>
+          <text x="555" y="60">p.id      # 42 (int)</text>
+          <text x="555" y="80">p.cliente # 'ana'</text>
+          <text x="555" y="100">p.total   # 19.9</text>
+          <!-- error -->
+          <path d="M465 155 C 500 155, 500 210, 530 210" fill="none" stroke="var(--peligro)" stroke-width="2"/>
+          <polygon points="528,204 538,210 528,216" fill="var(--peligro)"/>
+          <rect x="540" y="150" width="210" height="130" rx="10" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2"/>
+          <text x="555" y="175" font-family="sans-serif" font-weight="bold" font-size="14" fill="var(--peligro)">✘ ValidationError</text>
+          <text x="555" y="198" class="t2" font-family="sans-serif" font-size="12">bei {"id": "abc", "total": -5}</text>
+          <text x="555" y="220">id: Input should be</text>
+          <text x="565" y="238">a valid integer</text>
+          <text x="555" y="258">cliente: Field required</text>
+          <text x="555" y="276">total: should be &gt; 0</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="modelos.py"><code>from datetime import datetime
+from pydantic import BaseModel, Field, ValidationError, field_validator
+
+class Linea(BaseModel):
+    producto_id: int
+    cantidad: int = Field(ge=1, le=99)
+
+class Pedido(BaseModel):
+    id: int
+    cliente: str = Field(min_length=1, max_length=50)
+    email: str | None = None                 # optional
+    lineas: list[Linea] = []                 # verschachtelte Modelle
+    creado: datetime = Field(default_factory=datetime.now)
+
+    @field_validator("cliente")
+    @classmethod
+    def normalizar(cls, v: str) -&gt; str:
+        return v.strip().lower()
+
+# Eingabe: Dict oder JSON
+p = Pedido.model_validate({"id": "1", "cliente": " Ana ", "lineas": [{"producto_id": 7, "cantidad": 2}]})
+p = Pedido.model_validate_json('{"id": 1, "cliente": "ana"}')
+
+# Ausgabe: Dict oder JSON
+p.model_dump()                       # {'id': 1, 'cliente': 'ana', …}
+p.model_dump(exclude_none=True)
+p.model_dump_json()
+
+# Fehler
+try:
+    Pedido.model_validate({"id": "abc"})
+except ValidationError as e:
+    print(e.error_count())           # 2
+    print(e.errors())                # [{'loc': ('id',), 'msg': …}, …]</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Die API der v1 verwenden</b> (<code>.dict()</code>, <code>.parse_obj()</code>, <code>@validator</code>): in v2 heißen sie <code>model_dump()</code>, <code>model_validate()</code> und <code>@field_validator</code>.</li>
+      <li><b>Strikte Validierung erwarten</b>: standardmäßig wandelt sie <code>"1"</code> in <code>1</code> um. Wenn du das nicht willst, nutze <code>Field(strict=True)</code> oder <code>model_config = ConfigDict(strict=True)</code>.</li>
+      <li><b>Annehmen, Zuweisungen würden validiert</b>: <code>p.id = "x"</code> wird nur mit <code>ConfigDict(validate_assignment=True)</code> validiert.</li>
+      <li><b>Still ignorierte Extrafelder</b>: standardmäßig werden sie ignoriert; zum Ablehnen <code>ConfigDict(extra="forbid")</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.pydantic.dev/latest/concepts/models/">Pydantic · Models</a><span>BaseModel, model_validate, model_dump und Konfiguration</span></li>
+      <li><a href="https://docs.pydantic.dev/latest/concepts/fields/">Pydantic · Fields</a><span>Field: Standardwerte, Einschränkungen und Aliase</span></li>
+      <li><a href="https://docs.pydantic.dev/latest/errors/validation_errors/">Pydantic · Validation Errors</a><span>Katalog der Fehlertypen und ihre Bedeutung</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

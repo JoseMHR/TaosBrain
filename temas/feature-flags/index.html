@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature flags · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="feature-flags">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Feature <span class="degradado">flags</span></h1>
+    <p class="lead">Un interruptor en la configuración para activar o desactivar una funcionalidad sin volver a desplegar.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>feature flag</b> (o <i>toggle</i>) es un booleano de configuración que decide qué rama del código se ejecuta. Permite <b>desplegar código terminado pero apagado</b>, encenderlo cuando negocio lo pida y <b>apagarlo al instante</b> si da problemas.</p>
+      <p>Separa <b>desplegar</b> (subir el código) de <b>liberar</b> (que los usuarios lo vean). Cuando la funcionalidad ya es la definitiva, el flag <b>se borra</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Una petición llega al código; un interruptor lee el flag nueva-busqueda de la configuración; si está en false se ejecuta la búsqueda antigua, si está en true la nueva; cambiar el valor no requiere desplegar">
+        <defs>
+          <marker id="ff-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="15" y="85" width="130" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="80" y="108" text-anchor="middle" font-size="12" font-weight="600">Petición</text>
+        <text x="80" y="124" text-anchor="middle" font-size="10" class="t2">GET /libros?q=</text>
+
+        <polygon points="320,60 400,110 320,160 240,110" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="320" y="106" text-anchor="middle" font-size="12" font-weight="700">¿flag</text>
+        <text x="320" y="122" text-anchor="middle" font-size="11">encendido?</text>
+
+        <rect x="200" y="180" width="240" height="38" rx="8" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="1.5"/>
+        <text x="320" y="197" text-anchor="middle" font-size="11" font-weight="600">configuración (YAML / plataforma)</text>
+        <text x="320" y="211" text-anchor="middle" font-size="10" class="t2">nueva-busqueda: true</text>
+        <line x1="320" y1="180" x2="320" y2="162" stroke="var(--aviso)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#ff-fl)" fill="none">
+          <line x1="145" y1="110" x2="236" y2="110"/>
+          <line x1="380" y1="98" x2="526" y2="55"/>
+          <line x1="380" y1="122" x2="526" y2="165"/>
+        </g>
+        <text x="460" y="62" text-anchor="middle" font-size="11" class="t2">true</text>
+        <text x="460" y="168" text-anchor="middle" font-size="11" class="t2">false</text>
+        <g fill="var(--panel-2)" stroke-width="1.5">
+          <rect x="530" y="30" width="215" height="50" rx="8" stroke="var(--ok)"/>
+          <rect x="530" y="140" width="215" height="50" rx="8" stroke="var(--borde)"/>
+        </g>
+        <text x="637" y="52" text-anchor="middle" font-size="12" font-weight="600">Búsqueda nueva</text>
+        <text x="637" y="68" text-anchor="middle" font-size="10" class="t2">desplegada, se activa sin desplegar</text>
+        <text x="637" y="162" text-anchor="middle" font-size="12" font-weight="600">Búsqueda antigua</text>
+        <text x="637" y="178" text-anchor="middle" font-size="10" class="t2">vuelta atrás inmediata</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Propiedad + if">
+        <pre data-archivo="LibrosConfig.java"><code>@ConfigurationProperties(prefix = "libros")
+@Getter @Setter
+public class LibrosConfig {
+  private boolean nuevaBusquedaEnabled;   // false si no se configura
+}
+
+// En el caso de uso
+List&lt;Libro&gt; buscar(String texto) {
+  return config.isNuevaBusquedaEnabled()
+      ? busquedaNueva.buscar(texto)
+      : busquedaAntigua.buscar(texto);
+}</code></pre>
+        <pre data-archivo="application.yml"><code>libros:
+  nueva-busqueda-enabled: true</code></pre>
+      </div>
+      <div class="tab" data-titulo="Bean condicional">
+        <pre data-archivo="BusquedaConfig.java"><code>@Bean
+@ConditionalOnProperty(name = "libros.nueva-busqueda-enabled", havingValue = "true")
+Busqueda busquedaNueva() { return new BusquedaNueva(); }
+
+@Bean
+@ConditionalOnMissingBean(Busqueda.class)
+Busqueda busquedaAntigua() { return new BusquedaAntigua(); }</code></pre>
+        <p>Aquí el flag se lee <b>al arrancar</b>: cambiarlo exige reiniciar el pod (pero no recompilar).</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Tipo</th><th>Para qué</th><th>Vida</th></tr></thead>
+        <tbody>
+          <tr><td><b>Release</b></td><td>Esconder algo a medio terminar o esperar a la fecha de lanzamiento</td><td>Días o semanas: se borra</td></tr>
+          <tr><td><b>Ops / kill switch</b></td><td>Apagar una integración que falla</td><td>Larga</td></tr>
+          <tr><td><b>Experimento</b></td><td>A/B: a la mitad de usuarios la versión A y a la otra la B</td><td>Lo que dure el experimento</td></tr>
+          <tr><td><b>Permiso</b></td><td>Funcionalidad solo para ciertos clientes o países</td><td>Larga</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>En librerías compartidas</b>: el flag viene <b>apagado en la librería</b> y lo <b>enciende cada microservicio</b> en su configuración (ver <a href="../lib-y-microservicio/index.html">librería y microservicio</a>).</li>
+      <li>Para cambiarlos <b>en caliente</b> y por usuario existen plataformas (LaunchDarkly, Unleash, Flagsmith) y el estándar abierto <b>OpenFeature</b>.</li>
+      <li>Prueba <b>los dos caminos</b>: un test con el flag a <code>true</code> y otro a <code>false</code>.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>No borrar nunca los flags</b>: el código se llena de <code>if</code> muertos (deuda técnica).</li>
+      <li><b>Encendido por defecto</b> en una librería: lo activas para todos los que actualicen.</li>
+      <li><b>Flags que dependen unos de otros</b>: combinaciones imposibles de probar.</li>
+      <li><b>Nombres ambiguos</b> (<code>flag2</code>): usa <code>isXEnabled</code>, que se lea como pregunta.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/feature-toggles.html">Pete Hodgson (martinfowler.com) · Feature Toggles</a><span>Tipos de toggles, ciclo de vida y buenas prácticas</span></li>
+      <li><a href="https://openfeature.dev/docs/reference/intro">OpenFeature</a><span>Estándar abierto e independiente del proveedor para evaluar flags</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>@ConfigurationProperties y de dónde salen los valores</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../spring-boot/index.html">Spring Boot</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

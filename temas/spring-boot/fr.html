@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Boot : autoconfiguration et profils · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-boot">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring Boot : <span class="degradado">autoconfiguration</span> et profils</h1>
+    <p class="lead">Vous ajoutez un starter, Boot configure le nécessaire et vous n’ajustez que des propriétés.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>Spring Boot</b> démarre une application Spring avec des valeurs par défaut raisonnables. Les <b>starters</b> (<code>spring-boot-starter-webmvc</code>, <code>-data-jpa</code>…) apportent les dépendances, et l’<b>autoconfiguration</b> crée les beans habituels <b>uniquement si certaines conditions sont remplies</b> : la classe est dans le classpath, aucun bean équivalent n’est défini, une propriété est présente…</p>
+      <p>Tout se règle avec des <b>propriétés</b> (<code>application.yml</code>, variables d’environnement, arguments) et des <b>profils</b> (<code>dev</code>, <code>prod</code>) qui activent une configuration différente par environnement sans toucher au code.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · main()</b><code>SpringApplication.run</code></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Environment</b>lit les propriétés et les profils actifs</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Scan</b>vos <code>@Component</code> et <code>@Configuration</code></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · Autoconfig</b>les beans <code>@ConditionalOn…</code> manquants</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Prêt</b>serveur embarqué à l’écoute</div>
+      </div>
+      <svg viewBox="0 0 760 250" role="img" aria-label="Couches de configuration : de bas en haut, valeurs par défaut, application.yml dans le jar, application-profil.yml dans le jar, fichiers hors du jar, variables d’environnement, propriétés système et arguments de ligne de commande ; la couche du haut l’emporte" style="margin-top:1rem">
+        <text x="10" y="18" font-size="13" font-weight="700">Priorité des propriétés : la couche du haut l’emporte</text>
+        <g font-size="13">
+          <rect x="60" y="30" width="560" height="26" rx="6" fill="var(--acento)" opacity=".9"/><text x="75" y="48">Arguments : --server.port=9090</text>
+          <rect x="60" y="60" width="560" height="26" rx="6" fill="var(--acento)" opacity=".75"/><text x="75" y="78">Propriétés système : -Dserver.port=9090</text>
+          <rect x="60" y="90" width="560" height="26" rx="6" fill="var(--acento)" opacity=".6"/><text x="75" y="108">Variables d’environnement : SERVER_PORT=9090</text>
+          <rect x="60" y="120" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".55"/><text x="75" y="138">Hors du jar : config/application-{profil}.yml, puis application.yml</text>
+          <rect x="60" y="150" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".4"/><text x="75" y="168">Dans le jar : application-{profil}.yml</text>
+          <rect x="60" y="180" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".3"/><text x="75" y="198">Dans le jar : application.yml</text>
+          <rect x="60" y="210" width="560" height="26" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/><text x="75" y="228" class="t2">Valeurs par défaut de l’autoconfiguration</text>
+        </g>
+        <line x1="650" y1="230" x2="650" y2="40" stroke="var(--ok)" stroke-width="3"/>
+        <path d="M642,48 L650,32 L658,48 z" fill="var(--ok)"/>
+        <text x="665" y="140" font-size="12" class="t2">plus</text><text x="665" y="156" font-size="12" class="t2">prioritaire</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <pre data-archivo="TiendaApplication.java"><code>package com.ejemplo.tienda;
+
+// = @Configuration + @EnableAutoConfiguration + @ComponentScan
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class TiendaApplication {
+
+  public static void main(String[] args) {
+    SpringApplication.run(TiendaApplication.class, args);
+  }
+}</code></pre>
+        <pre data-archivo="EnviosProperties.java"><code>// Propriétés typées et validées
+@Validated
+@ConfigurationProperties(prefix = "tienda.envios")
+public record EnviosProperties(
+    @NotNull BigDecimal gratisDesde,
+    Duration timeout,
+    List&lt;String&gt; paises) {}</code></pre>
+      </div>
+      <div>
+        <pre data-archivo="application.yml"><code>spring:
+  application:
+    name: tienda
+  profiles:
+    active: dev            # par défaut en local
+server:
+  port: 8080
+tienda:
+  envios:
+    gratis-desde: 50
+    timeout: 2s
+    paises: [ES, PT]
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    password: ${DB_PASSWORD}</code></pre>
+        <pre><code># Activer un profil au démarrage
+java -jar tienda.jar --spring.profiles.active=prod
+SPRING_PROFILES_ACTIVE=prod java -jar tienda.jar</code></pre>
+      </div>
+    </div>
+    <ul>
+      <li><b>Conditions courantes</b> : <code>@ConditionalOnClass</code>, <code>@ConditionalOnMissingBean</code> (si vous définissez votre bean, Boot ne crée pas le sien), <code>@ConditionalOnProperty</code>.</li>
+      <li><b>Voir ce qui a été autoconfiguré</b> : démarrez avec <code>--debug</code> (rapport des conditions) ou utilisez l’endpoint <code>/actuator/conditions</code>.</li>
+      <li><b>Bean dans un seul profil</b> : <code>@Profile("dev")</code> sur la classe ou la méthode <code>@Bean</code>.</li>
+      <li><b>Noms flexibles</b> (relaxed binding) : <code>gratis-desde</code>, <code>gratisDesde</code> et <code>TIENDA_ENVIOS_GRATISDESDE</code> désignent la même propriété.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Des secrets dans <code>application.yml</code></b> : ils vont dans des variables d’environnement ou un gestionnaire de secrets ; dans le fichier, uniquement <code>${VAR}</code>.</li>
+      <li><b>Répéter <code>@Value("${...}")</code> partout dans le code</b> : regroupez dans une classe <code>@ConfigurationProperties</code>, typée et validable.</li>
+      <li><b>Ne pas comprendre pourquoi une valeur l’emporte</b> : vérifiez l’ordre de priorité ; une variable d’environnement oubliée écrase le YAML.</li>
+      <li><b>Exclure l’autoconfiguration à l’aveugle</b> : il suffit presque toujours de définir votre propre bean (<code>@ConditionalOnMissingBean</code> fait le reste).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>Ordre exact de priorité, YAML et @ConfigurationProperties</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Boot · Profiles</a><span>Activer des profils, groupes et fichiers par profil</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/using/auto-configuration.html">Spring Boot · Auto-configuration</a><span>Fonctionnement, remplacement et exclusion</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/using/build-systems.html">Spring Boot · Build Systems et Starters</a><span>Liste officielle des starters</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

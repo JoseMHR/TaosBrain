@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distributed tracing · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="trazabilidad-distribuida">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Distributed <span class="degradado">tracing</span></h1>
+    <p class="lead">Seguire la stessa richiesta attraverso più servizi grazie a un identificatore comune.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>Nei <a href="../microservicios/index.html">microservizi</a>, una richiesta dell'utente passa per più servizi. Per sapere cosa le è successo, tutti <b>condividono un identificatore</b> che viaggia negli <b>header HTTP</b> (o dei messaggi) e compare in ogni log.</p>
+      <p>La versione semplice è un <b>correlation id</b>. Quella completa è una <b>traccia</b>: un <b>trace id</b> per tutta la richiesta e uno <b>span</b> per ogni tratto (con il suo tempo), visibili come un diagramma a cascata. Lo standard oggi è <b>W3C Trace Context</b> con <b>OpenTelemetry</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 300" role="img" aria-label="Una richiesta entra nel gateway, passa a personas-api e da lì a libros-api e al database. Tutti condividono il trace id 4bf9…4736 e ogni tratto è uno span con la sua durata, mostrato a cascata">
+        <text x="10" y="22" font-size="13" font-weight="bold">trace id: 4bf92f3577b34da6a3ce929d0e0e4736</text>
+        <g font-size="12" class="t2">
+          <text x="10" y="64">gateway</text>
+          <text x="10" y="104">personas-api</text>
+          <text x="10" y="144">libros-api</text>
+          <text x="10" y="184">database</text>
+        </g>
+        <line x1="120" y1="40" x2="120" y2="200" stroke="var(--borde)"/>
+        <g stroke-width="2">
+          <rect x="130" y="50" width="640" height="22" rx="4" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="160" y="90" width="570" height="22" rx="4" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="200" y="130" width="380" height="22" rx="4" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <rect x="600" y="170" width="110" height="22" rx="4" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="11">
+          <text x="140" y="66">span A · GET /personas/1 · 320 ms</text>
+          <text x="170" y="106">span B (padre A) · 290 ms</text>
+          <text x="210" y="146">span C (padre B) · libros-api · 190 ms ← il più lento</text>
+          <text x="610" y="186">span D · 40 ms</text>
+        </g>
+        <line x1="10" y1="220" x2="790" y2="220" stroke="var(--borde)" stroke-dasharray="4 4"/>
+        <text x="10" y="245" font-size="12" font-weight="bold">Header che viaggia tra i servizi (W3C traceparent):</text>
+        <g font-family="monospace" font-size="14">
+          <text x="10" y="275"><tspan class="t2">00-</tspan><tspan fill="var(--acento)">4bf92f3577b34da6a3ce929d0e0e4736</tspan><tspan class="t2">-</tspan><tspan fill="var(--acento-2)">00f067aa0ba902b7</tspan><tspan class="t2">-01</tspan></text>
+        </g>
+        <g font-size="11" class="t2">
+          <text x="10" y="294">versione</text>
+          <text x="60" y="294">trace id (tutta la richiesta)</text>
+          <text x="310" y="294">span padre</text>
+          <text x="445" y="294">campionata</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Header</th><th>Formato</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>traceparent</code> (W3C)</td><td><code>00-&lt;trace-id&gt;-&lt;span-id&gt;-01</code></td><td>Standard attuale; OpenTelemetry lo propaga di default. <code>tracestate</code> aggiunge dati di ciascun fornitore.</td></tr>
+          <tr><td><code>X-B3-TraceId</code>, <code>X-B3-SpanId</code>, <code>X-B3-Sampled</code> o <code>b3</code></td><td>Varie header o una sola</td><td>Formato di Zipkin (B3); molto diffuso nei sistemi più vecchi.</td></tr>
+          <tr><td><code>X-Correlation-Id</code> / <code>X-Request-Id</code></td><td>Testo libero (di solito un UUID)</td><td>Non è standard: convenzione di team. Senza span né tempi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Propagazione</b>: ogni servizio legge l'header in ingresso, crea il suo span figlio e <b>lo reinoltra</b> nelle chiamate in uscita (HTTP, Kafka…). Se uno lo perde, la traccia si spezza in due.</p>
+    <p><b>MDC</b> (Mapped Diagnostic Context) è una mappa per thread di SLF4J/Logback i cui valori si possono stampare in ogni riga di log. Con Micrometer Tracing o OpenTelemetry, <code>traceId</code> e <code>spanId</code> entrano da soli nel MDC; così puoi cercare nei log tutto ciò che riguarda una richiesta.</p>
+    <pre data-archivo="logback-spring.xml (pattern)"><code>&lt;pattern&gt;%d %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n&lt;/pattern&gt;</code></pre>
+    <pre data-archivo="Log risultante"><code>2026-11-30 10:15:02 INFO  [4bf92f3577b34da6a3ce929d0e0e4736,00f067aa0ba902b7] PersonaController - Ricerca della persona 1</code></pre>
+    <pre data-archivo="Correlation id manuale (filtro minimo)"><code>String id = Optional.ofNullable(request.getHeader("X-Correlation-Id"))
+    .orElse(UUID.randomUUID().toString());
+MDC.put("correlationId", id);
+try {
+  chain.doFilter(request, response);
+} finally {
+  MDC.remove("correlationId");   // il thread viene riusato: pulire sempre
+}</code></pre>
+    <p class="tenue">In Spring Boot basta aggiungere Micrometer Tracing con il bridge di OpenTelemetry (o l'agente Java di OpenTelemetry) perché <code>RestClient</code>, <a href="../spring-openfeign/index.html">OpenFeign</a> e <a href="../kafka/index.html">Kafka</a> propaghino la traccia. I tre pilastri (log, metriche e tracce) in <a href="../observabilidad/index.html">osservabilità</a>; gli strumenti che disegnano le tracce, in <a href="../apm/index.html">APM</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Creare un id nuovo in ogni servizio</b> invece di riusare quello in arrivo: la richiesta non si può seguire.</li>
+      <li><b>Chiamate asincrone o su un altro thread</b> (<code>CompletableFuture</code>, code): il MDC non viaggia da solo; usa i wrapper di contesto della libreria di tracing.</li>
+      <li><b>Non pulire il MDC</b>: l'utente successivo del thread eredita l'id precedente.</li>
+      <li><b>Mescolare B3 e W3C</b> senza configurare entrambi i formati: un servizio non capisce l'altro e la traccia si rompe.</li>
+      <li><b>Accettare l'header senza validarlo</b>: limita lunghezza e caratteri per evitare injection nei log.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.w3.org/TR/trace-context/">W3C Trace Context</a><span>Specifica di traceparent e tracestate</span></li>
+      <li><a href="https://github.com/openzipkin/b3-propagation">B3 Propagation</a><span>Formato degli header B3 di Zipkin</span></li>
+      <li><a href="https://opentelemetry.io/docs/concepts/context-propagation/">OpenTelemetry · Context propagation</a><span>Come viaggia il contesto tra i servizi</span></li>
+      <li><a href="https://logback.qos.ch/manual/mdc.html">Logback · MDC</a><span>Mapped Diagnostic Context nei log</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

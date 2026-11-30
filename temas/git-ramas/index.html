@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estrategias de ramas · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="git-ramas">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Estrategias de <span class="degradado">ramas</span></h1>
+    <p class="lead">Trunk-based, GitHub flow y Git flow: cuándo usar cada una.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Una <b>estrategia de ramas</b> es el acuerdo del equipo sobre <b>qué ramas existen, cuánto viven y cómo llegan los cambios a producción</b>. Las tres más conocidas: <b>trunk-based</b> (todos integran en <code>main</code> varias veces al día), <b>GitHub flow</b> (ramas cortas + pull request a <code>main</code>) y <b>Git flow</b> (ramas <code>develop</code>, <code>release</code> y <code>hotfix</code> de larga duración).</p>
+      <p>Regla general: <b>cuanto más cortas las ramas, menos conflictos</b> y más fácil la integración continua.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 360" role="img" aria-label="Comparación de líneas de ramas: Git flow con main, hotfix, release, develop y feature frente a trunk-based con una sola rama main y ramas muy cortas">
+        <text x="10" y="22" font-weight="bold" font-size="15">Git flow</text>
+        <g font-size="12" class="t2">
+          <text x="10" y="54">main</text>
+          <text x="10" y="84">hotfix/*</text>
+          <text x="10" y="114">release/*</text>
+          <text x="10" y="144">develop</text>
+          <text x="10" y="174">feature/*</text>
+        </g>
+        <g stroke-width="3" fill="none">
+          <path d="M90,50 L790,50" stroke="var(--ok)"/>
+          <path d="M90,140 L790,140" stroke="var(--acento)"/>
+          <path d="M150,140 L180,170 L330,170 L360,140" stroke="var(--acento-2)"/>
+          <path d="M390,140 L420,110 L520,110 L550,50" stroke="var(--aviso)"/>
+          <path d="M520,110 L550,140" stroke="var(--aviso)"/>
+          <path d="M620,50 L650,80 L700,80 L730,50" stroke="var(--peligro)"/>
+          <path d="M700,80 L730,140" stroke="var(--peligro)"/>
+        </g>
+        <g fill="var(--panel-2)" stroke-width="2">
+          <circle cx="120" cy="50" r="6" stroke="var(--ok)"/>
+          <circle cx="550" cy="50" r="6" stroke="var(--ok)"/>
+          <circle cx="730" cy="50" r="6" stroke="var(--ok)"/>
+          <circle cx="240" cy="170" r="5" stroke="var(--acento-2)"/>
+          <circle cx="300" cy="170" r="5" stroke="var(--acento-2)"/>
+          <circle cx="470" cy="110" r="5" stroke="var(--aviso)"/>
+          <circle cx="675" cy="80" r="5" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="11" text-anchor="middle">
+          <text x="550" y="38">v1.0</text>
+          <text x="730" y="38">v1.0.1</text>
+          <text x="470" y="100" class="t2">estabilizar</text>
+          <text x="675" y="98" class="t2">arreglo urgente</text>
+          <text x="255" y="192" class="t2">feature larga (días/semanas)</text>
+        </g>
+
+        <line x1="10" y1="215" x2="790" y2="215" stroke="var(--borde)" stroke-dasharray="4 4"/>
+
+        <text x="10" y="245" font-weight="bold" font-size="15">Trunk-based (y GitHub flow)</text>
+        <g font-size="12" class="t2">
+          <text x="10" y="284">main</text>
+          <text x="10" y="320">ramas cortas</text>
+        </g>
+        <g stroke-width="3" fill="none">
+          <path d="M90,280 L790,280" stroke="var(--ok)"/>
+          <path d="M130,280 L150,315 L190,315 L210,280" stroke="var(--acento-2)"/>
+          <path d="M250,280 L270,315 L300,315 L320,280" stroke="var(--acento-2)"/>
+          <path d="M360,280 L380,315 L420,315 L440,280" stroke="var(--acento-2)"/>
+          <path d="M480,280 L500,315 L530,315 L550,280" stroke="var(--acento-2)"/>
+          <path d="M600,280 L620,315 L660,315 L680,280" stroke="var(--acento-2)"/>
+        </g>
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2">
+          <circle cx="210" cy="280" r="6"/><circle cx="320" cy="280" r="6"/><circle cx="440" cy="280" r="6"/>
+          <circle cx="550" cy="280" r="6"/><circle cx="680" cy="280" r="6"/>
+        </g>
+        <g font-size="11" text-anchor="middle">
+          <text x="440" y="268">cada merge es desplegable</text>
+          <text x="440" y="345" class="t2">ramas de horas o 1-2 días · PR + CI verde · feature flags para lo que no está terminado</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Trunk-based</th><th>GitHub flow</th><th>Git flow</th></tr></thead>
+        <tbody>
+          <tr><td>Ramas largas</td><td>Solo <code>main</code></td><td>Solo <code>main</code></td><td><code>main</code> + <code>develop</code></td></tr>
+          <tr><td>Ramas cortas</td><td>Horas, o commit directo</td><td><code>feature/</code>, <code>fix/</code> con PR</td><td><code>feature/</code>, <code>release/</code>, <code>hotfix/</code></td></tr>
+          <tr><td>Despliegue</td><td>Continuo desde <code>main</code></td><td>Tras cada merge a <code>main</code></td><td>Por versiones planificadas</td></tr>
+          <tr><td>Encaja en</td><td class="si">Equipos con buena CI y tests</td><td class="si">Servicios web, SaaS</td><td class="parcial">Varias versiones vivas, apps instalables</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rejilla dos">
+      <div>
+        <span class="etq tenue">Nombres de rama</span>
+        <pre><code>feature/carrito-descuentos   # funcionalidad nueva
+fix/total-con-iva            # error no urgente
+hotfix/pago-duplicado        # urgente, desde producción
+release/1.4.0                # preparar versión (Git flow)</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Conventional Commits</span>
+        <pre><code>&lt;tipo&gt;(ámbito opcional): descripción
+
+feat(pedidos): añade cancelación parcial
+fix(carrito): redondeo del total
+docs: explica variables de entorno
+refactor!: elimina la API v1   # ! = cambio incompatible</code></pre>
+      </div>
+    </div>
+    <p class="tenue"><code>feat</code> → versión MINOR, <code>fix</code> → PATCH, <code>!</code> o <code>BREAKING CHANGE:</code> → MAJOR. Otros tipos habituales: <code>test</code>, <code>ci</code>, <code>build</code>, <code>perf</code>, <code>style</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Ramas de feature que viven semanas</b>: el merge final se vuelve un infierno. Divide el trabajo y usa feature flags.</li>
+      <li><b>Hotfix que solo llega a <code>main</code></b>: en Git flow también hay que llevarlo a <code>develop</code> (o el error vuelve en la siguiente versión).</li>
+      <li><b>Elegir Git flow "porque sí"</b> en un servicio que se despliega a diario: añade ceremonia sin beneficio.</li>
+      <li><b>Mensajes como "cambios" o "wip"</b>: impiden generar changelog y entender la historia.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://trunkbaseddevelopment.com/">Trunk Based Development</a><span>Guía completa del modelo, ramas cortas y feature flags</span></li>
+      <li><a href="https://docs.github.com/es/get-started/using-github/github-flow">GitHub flow</a><span>El flujo rama → PR → revisión → merge, explicado por GitHub</span></li>
+      <li><a href="https://nvie.com/posts/a-successful-git-branching-model/">A successful Git branching model</a><span>El artículo original de Git flow (con la nota del autor sobre cuándo no usarlo)</span></li>
+      <li><a href="https://www.conventionalcommits.org/es/v1.0.0/">Conventional Commits 1.0.0</a><span>La especificación en español, con ejemplos</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

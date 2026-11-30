@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CompletableFuture et virtual threads · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-concurrencia">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>CompletableFuture et <span class="degradado">virtual threads</span></h1>
+    <p class="lead">Lancer en parallèle ce qui est indépendant et combiner les résultats à la fin.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s’agit-il</h2>
+    <div class="que-es">
+      <p><b><code>CompletableFuture&lt;T&gt;</code></b> représente un résultat qui <b>arrivera plus tard</b>. On le lance avec <code>supplyAsync</code>, on le transforme avec <code>thenApply</code>, on le combine avec un autre via <code>thenCombine</code>/<code>allOf</code> et on l’attend avec <code>join</code>.</p>
+      <p>Les <b>virtual threads</b> (Java 21, JEP 444) sont des threads très légers gérés par la JVM : vous pouvez en avoir <b>des milliers bloqués sur des E/S</b> sans épuiser les ressources ; le code bloquant « classique » passe donc à l’échelle sans basculer en style réactif.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Chronologie : en séquentiel, client, stock et livraison s’exécutent l’un après l’autre et prennent 600 ms ; en parallèle, ils s’exécutent en même temps et le total est celui du plus lent, 300 ms">
+        <g font-size="13">
+          <text x="10" y="25" font-weight="700">Séquentiel · 600 ms</text>
+          <rect x="120" y="40" width="200" height="30" rx="6" fill="var(--acento)" opacity=".75"/><text x="220" y="60" text-anchor="middle">client 200</text>
+          <rect x="320" y="40" width="300" height="30" rx="6" fill="var(--acento-2)" opacity=".75"/><text x="470" y="60" text-anchor="middle">stock 300</text>
+          <rect x="620" y="40" width="100" height="30" rx="6" fill="var(--aviso)" opacity=".75"/><text x="670" y="60" text-anchor="middle" font-size="11">livraison 100</text>
+
+          <text x="10" y="115" font-weight="700">Parallèle · 300 ms</text>
+          <rect x="120" y="125" width="200" height="26" rx="6" fill="var(--acento)" opacity=".75"/><text x="220" y="143" text-anchor="middle">client 200</text>
+          <rect x="120" y="156" width="300" height="26" rx="6" fill="var(--acento-2)" opacity=".75"/><text x="270" y="174" text-anchor="middle">stock 300</text>
+          <rect x="120" y="187" width="100" height="26" rx="6" fill="var(--aviso)" opacity=".75"/><text x="170" y="205" text-anchor="middle" font-size="11">livraison 100</text>
+          <line x1="420" y1="120" x2="420" y2="218" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="430" y="172" class="t2">allOf(...).join()</text>
+        </g>
+        <line x1="120" y1="235" x2="740" y2="235" stroke="var(--borde)"/>
+        <g font-size="11" class="t2" text-anchor="middle">
+          <text x="120" y="248" class="t2">0</text><text x="320" y="248" class="t2">200</text><text x="420" y="248" class="t2">300</text><text x="620" y="248" class="t2">500</text><text x="720" y="248" class="t2">600 ms</text>
+        </g>
+      </svg>
+      <p class="tenue">En parallèle, le total est celui du <b>plus lent</b> des trois, pas la somme. Cela ne vaut que si les appels <b>ne dépendent pas</b> les uns des autres.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="ResumenPedidoService.java"><code>// Java 21 : un nouveau virtual thread par tâche (fermer avec try-with-resources)
+try (ExecutorService ejecutor = Executors.newVirtualThreadPerTaskExecutor()) {
+
+  CompletableFuture&lt;Cliente&gt; cliente =
+      CompletableFuture.supplyAsync(() -&gt; clientes.buscar(clienteId), ejecutor);
+  CompletableFuture&lt;Stock&gt; stock =
+      CompletableFuture.supplyAsync(() -&gt; almacen.consultar(sku), ejecutor);
+  CompletableFuture&lt;BigDecimal&gt; envio =
+      CompletableFuture.supplyAsync(() -&gt; transporte.precio(cp), ejecutor)
+          .thenApply(p -&gt; p.setScale(2, RoundingMode.HALF_UP));   // transformer
+
+  // Combiner deux résultats
+  CompletableFuture&lt;Oferta&gt; oferta = cliente.thenCombine(stock, Oferta::calcular);
+
+  // Attendre tout le monde et construire la réponse
+  CompletableFuture.allOf(oferta, envio).join();
+  return new Resumen(oferta.join(), envio.join());
+}
+
+// Enchaîner un appel qui dépend d’un autre : thenCompose (ne pas imbriquer les futures)
+CompletableFuture&lt;Factura&gt; f = pedidoFuture.thenCompose(p -&gt; facturar(p));
+
+// Gérer les erreurs
+CompletableFuture&lt;Stock&gt; seguro = stock
+    .exceptionally(ex -&gt; Stock.desconocido());
+
+// Thread virtuel isolé
+Thread.ofVirtual().start(() -&gt; notificador.enviar(pedido));</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Executor</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td><code>newVirtualThreadPerTaskExecutor()</code></td><td>Tâches qui attendent des E/S (HTTP, BD). Choix par défaut à partir de Java 21.</td></tr>
+          <tr><td><code>newFixedThreadPool(n)</code></td><td>Travail CPU, limité à <code>n</code> threads de plateforme.</td></tr>
+          <tr><td>Sans executor (<code>ForkJoinPool.commonPool()</code>)</td><td>Uniquement des calculs CPU courts ; jamais pour des E/S bloquantes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Faire <code>join()</code> juste après chaque <code>supplyAsync</code></b> : on redevient séquentiel. Lancez tout d’abord, attendez à la fin.</li>
+      <li><b>Paralléliser ce qui dépend d’un autre appel</b> : si B a besoin du résultat de A, utilisez <code>thenCompose</code> ou restez en séquentiel.</li>
+      <li><b>E/S bloquantes dans le <code>commonPool</code></b> : il se bloque pour toute l’application. Passez votre propre executor.</li>
+      <li><b>Créer des pools de virtual threads</b> : ils ne se réutilisent pas ; on en crée un par tâche. Pour limiter la concurrence, utilisez un <code>Semaphore</code>.</li>
+      <li><b>Perdre le contexte</b> : un <code>ThreadLocal</code> (MDC des logs, sécurité) ne suit pas tout seul vers l’autre thread ; il faut le propager.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html">Javadoc · CompletableFuture (Java 21)</a><span>Toutes les méthodes then*, allOf/anyOf et la gestion des erreurs</span></li>
+      <li><a href="https://openjdk.org/jeps/444">JEP 444: Virtual Threads</a><span>Motivation, fonctionnement et recommandations d’usage</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html">Oracle · Virtual Threads (Java 21)</a><span>Guide officiel : quand les utiliser, pinning et bonnes pratiques</span></li>
+      <li><a href="https://dev.java/learn/new-features/virtual-threads/">dev.java · Virtual Threads</a><span>Tutoriel avec des exemples d’executors et de threads virtuels</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

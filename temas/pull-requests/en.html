@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pull requests and code review · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="pull-requests">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Pull requests and <span class="degradado">review</span></h1>
+    <p class="lead">How to open a PR that gets reviewed quickly, and how to review other people's PRs with good judgement.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>pull request</b> (PR, or merge request in GitLab) is a request to integrate one branch into another, usually into <code>main</code>. It's the point where <b>CI</b> checks the change and other people <b>review</b> it before the merge.</p>
+      <p>A good PR is <b>small</b>, does <b>one thing</b>, explains the why and shows that it works. The easier it is to review, the sooner it gets approved and the fewer bugs slip through.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 210" role="img" aria-label="Pull request lifecycle: open the PR, CI checks, review with comments, fixes and approval, and merge into main">
+        <g stroke-width="2">
+          <rect x="10" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="175" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <rect x="340" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="505" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="670" y="60" width="120" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="14" font-weight="bold" text-anchor="middle">
+          <text x="80" y="90">1 · Open PR</text>
+          <text x="245" y="90">2 · CI checks</text>
+          <text x="410" y="90">3 · Review</text>
+          <text x="575" y="90">4 · Approval</text>
+          <text x="730" y="90">5 · Merge</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="80" y="112">title + description</text>
+          <text x="245" y="112">build · tests · analysis</text>
+          <text x="410" y="112">comments</text>
+          <text x="575" y="112">CODEOWNERS ok</text>
+          <text x="730" y="112">into main</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2" fill="none">
+          <path d="M150,95 L175,95"/><path d="M315,95 L340,95"/><path d="M480,95 L505,95"/><path d="M645,95 L670,95"/>
+        </g>
+        <path d="M410,130 C410,185 245,185 245,132" stroke="var(--peligro)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+        <text x="327" y="195" font-size="12" text-anchor="middle" fill="var(--peligro)">request changes → new commits → CI again</text>
+        <text x="400" y="35" font-size="13" text-anchor="middle" class="t2">Goal: a small PR (ideally &lt; 400 lines), reviewed in hours, not days</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Opening a PR">
+        <ul>
+          <li><b>Clear title</b>: what changes, not "changes" or the branch name. If the team versions by title, include the keyword (<code>PATCH</code>/<code>MINOR</code>/<code>MAJOR</code>, see <a href="../versionado-semantico/index.html">semver</a>).</li>
+          <li><b>Description</b>: what and <b>why</b>, how to test it and a link to the task.</li>
+          <li><b>Real proof</b>: paste the request and the response you got.</li>
+          <li><b>Green CI</b> before asking for review. If it fails, fix it yourself first.</li>
+          <li><b>Don't mix</b> refactoring or reformatting with functionality: open two PRs.</li>
+          <li>Review the diff yourself before asking for reviewers.</li>
+        </ul>
+        <pre data-archivo="PR description"><code>## What
+Adds the optional `edad` field to the GET /personas/{id} response.
+
+## Why
+The profile screen needs to show the age.
+
+## How I tested it
+curl -s http://localhost:8080/personas/1
+
+{ "id": 1, "nombre": "Ana", "edad": 30 }
+
+- New unit tests in PersonaMapperTest
+- No breaking changes: the field is new and optional</code></pre>
+      </div>
+      <div class="tab" data-titulo="Reviewing">
+        <ul>
+          <li>First the <b>why</b> (description), then the design, then the details.</li>
+          <li>Look for: wrong logic, edge cases without tests, swallowed errors, sensitive data in logs, breaking API changes.</li>
+          <li>Comment on the <b>code, not the person</b>, and explain the reason.</li>
+          <li>Flag what's optional: a <code>nit:</code> prefix (minor detail) or "suggestion". If something blocks, say so clearly.</li>
+          <li><b>Approve</b> if it can be merged (even with nits left); <b>Request changes</b> only if something must change; <b>Comment</b> for questions.</li>
+        </ul>
+        <pre data-archivo="Review comments"><code>✗ "This is wrong."
+✓ "If the fruit list arrives empty, `get(0)` throws an exception.
+   Should we return Optional.empty()? I'd add a test for that case."
+✓ "nit: `x` → `edad` would read better."</code></pre>
+      </div>
+      <div class="tab" data-titulo="CODEOWNERS">
+        <p>The <code>CODEOWNERS</code> file (in <code>.github/</code>, the root or <code>docs/</code>) assigns <b>automatic reviewers</b> by path. With the "Require review from Code Owners" branch protection, their approval is mandatory.</p>
+        <pre data-archivo=".github/CODEOWNERS"><code># The last matching rule wins
+*                 @ejemplo/equipo-backend
+/docs/            @ejemplo/redaccion
+/.github/workflows/ @ejemplo/plataforma
+pom.xml           @ejemplo/equipo-backend @ana</code></pre>
+      </div>
+    </div>
+    <p class="tenue">The checks are run by CI (<a href="../github-actions/index.html">GitHub Actions</a>). To review AI-generated code, see <a href="../revisar-codigo-ia/index.html">Reviewing AI code</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Giant PR</b> (thousands of lines): nobody really reviews it. Split it into steps that compile on their own.</li>
+      <li><b>Asking for review with red CI</b>: you waste the reviewer's time.</li>
+      <li><b>Mixing reformatting and logic</b>: the diff fills with noise and the real change gets hidden.</li>
+      <li><b>Approving without reading</b> (automatic "LGTM") or blocking over personal taste.</li>
+      <li><b>Arguing over 20 written comments</b>: past a certain point, a short call settles it faster.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.github.com/en/pull-requests">GitHub · Pull requests</a><span>Creating, reviewing and merging PRs</span></li>
+      <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews">GitHub · About pull request reviews</a><span>Comment, Approve and Request changes</span></li>
+      <li><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub · About code owners</a><span>CODEOWNERS syntax and location</span></li>
+      <li><a href="https://google.github.io/eng-practices/review/">Google Engineering Practices · Code Review</a><span>Guide for authors and reviewers</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

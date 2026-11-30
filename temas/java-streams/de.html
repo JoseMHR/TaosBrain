@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streams und Lambdas · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-streams">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Streams und <span class="degradado">Lambdas</span></h1>
+    <p class="lead">Collections transformieren, indem man beschreibt, was man will — nicht, wie man sie durchläuft.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Ein <b>Stream</b> ist eine <b>Pipeline</b>, durch die die Elemente einer Collection laufen: eine <b>Quelle</b>, mehrere <b>intermediäre Operationen</b> (<code>filter</code>, <code>map</code>, <code>sorted</code>…) und eine <b>terminale Operation</b> (<code>collect</code>, <code>toList</code>, <code>count</code>…), die das Ergebnis erzeugt.</p>
+      <p>Die <b>Lambdas</b> (<code>p -&gt; p.precio()</code>) und <b>Methodenreferenzen</b> (<code>Producto::precio</code>) sind die Funktionen, die du an jeden Schritt übergibst. Er ist <b>lazy</b>: nichts läuft vor der terminalen Operation, und der Stream <b>verändert</b> die ursprüngliche Collection <b>nicht</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Pipeline eines Streams: Quelle mit vier Bestellungen, filter lässt die bezahlten durch, map extrahiert den Betrag und collect erzeugt eine Liste">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- Stufen -->
+        <g font-size="14" text-anchor="middle">
+          <rect x="10" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="90" y="30" font-weight="700">pedidos.stream()</text>
+          <rect x="205" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="285" y="30" font-weight="700">filter(pagado)</text>
+          <rect x="400" y="40" width="160" height="120" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="480" y="30" font-weight="700">map(importe)</text>
+          <rect x="595" y="40" width="155" height="120" rx="12" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="672" y="30" font-weight="700">toList()</text>
+        </g>
+        <line x1="172" y1="100" x2="202" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="367" y1="100" x2="397" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="562" y1="100" x2="592" y2="100" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <!-- Quelle: 4 Bestellungen -->
+        <g font-size="12" text-anchor="middle">
+          <circle cx="50" cy="75" r="20" fill="var(--ok)" opacity=".85"/><text x="50" y="79">30€</text>
+          <circle cx="130" cy="75" r="20" fill="var(--peligro)" opacity=".85"/><text x="130" y="79">12€</text>
+          <circle cx="50" cy="125" r="20" fill="var(--ok)" opacity=".85"/><text x="50" y="129">8€</text>
+          <circle cx="130" cy="125" r="20" fill="var(--peligro)" opacity=".85"/><text x="130" y="129">50€</text>
+          <!-- filter: nur bezahlte -->
+          <circle cx="285" cy="75" r="20" fill="var(--ok)" opacity=".85"/><text x="285" y="79">30€</text>
+          <circle cx="285" cy="125" r="20" fill="var(--ok)" opacity=".85"/><text x="285" y="129">8€</text>
+          <!-- map: Betrag -->
+          <rect x="450" y="60" width="60" height="30" rx="6" fill="var(--acento)" opacity=".3"/><text x="480" y="80">30</text>
+          <rect x="450" y="110" width="60" height="30" rx="6" fill="var(--acento)" opacity=".3"/><text x="480" y="130">8</text>
+          <!-- Ergebnis -->
+          <text x="672" y="105" font-size="15" font-weight="700">[30, 8]</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="90" y="185" class="t2">Quelle</text>
+          <text x="285" y="185" class="t2">intermediär: verwirft</text>
+          <text x="480" y="185" class="t2" font-size="11">intermediär: wandelt um</text>
+          <text x="672" y="185" class="t2">terminal: führt alles aus</text>
+        </g>
+        <g font-size="11"><circle cx="20" cy="203" r="5" fill="var(--ok)"/><text x="30" y="207" class="t2">bezahlt</text>
+          <circle cx="90" cy="203" r="5" fill="var(--peligro)"/><text x="100" y="207" class="t2">offen</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="InformePedidos.java"><code>List&lt;BigDecimal&gt; importes = pedidos.stream()
+    .filter(Pedido::estaPagado)
+    .map(Pedido::importe)
+    .toList();                                  // Java 16+, unveränderliche Liste
+
+BigDecimal total = pedidos.stream()
+    .map(Pedido::importe)
+    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+Map&lt;String, List&lt;Pedido&gt;&gt; porCliente = pedidos.stream()
+    .collect(Collectors.groupingBy(Pedido::clienteId));
+
+Map&lt;String, Long&gt; cuantosPorEstado = pedidos.stream()
+    .collect(Collectors.groupingBy(Pedido::estado, Collectors.counting()));
+
+Optional&lt;Pedido&gt; masCaro = pedidos.stream()
+    .max(Comparator.comparing(Pedido::importe));
+
+List&lt;String&gt; skus = pedidos.stream()
+    .flatMap(p -&gt; p.lineas().stream())          // ebnet Listen von Listen ein
+    .map(Linea::sku)
+    .distinct()
+    .sorted()
+    .toList();
+
+boolean hayGrandes = pedidos.stream().anyMatch(p -&gt; p.importe().compareTo(MIL) &gt; 0);
+String texto = skus.stream().collect(Collectors.joining(", "));</code></pre>
+    <p class="tenue">Grundlegende funktionale Interfaces: <code>Function&lt;T,R&gt;</code>, <code>Predicate&lt;T&gt;</code>, <code>Consumer&lt;T&gt;</code>, <code>Supplier&lt;T&gt;</code>, <code>BiFunction&lt;T,U,R&gt;</code>. Für Zahlen ohne Boxing: <code>mapToInt(...).sum()</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Seiteneffekte im Stream</b>: <code>liste.add(...)</code> in einem <code>forEach</code> oder <code>map</code>. Nutze <code>collect</code>/<code>toList</code>.</li>
+      <li><b>Einen Stream wiederverwenden</b>: er lässt sich nur einmal konsumieren; beim zweiten Mal gibt es <code>IllegalStateException</code>.</li>
+      <li><b>Das Ergebnis von <code>toList()</code> verändern</b>: es ist unveränderlich. Brauchst du eine veränderliche, nimm <code>collect(Collectors.toCollection(ArrayList::new))</code>.</li>
+      <li><b><code>Collectors.toMap</code> mit doppelten Schlüsseln</b>: wirft eine Exception, wenn du keine Merge-Funktion übergibst (<code>(a, b) -&gt; a</code>).</li>
+      <li><b><code>parallelStream()</code> „für mehr Tempo“</b>: lohnt sich bei kleinen Collections oder I/O fast nie; erst messen.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://dev.java/learn/api/streams/">dev.java · The Stream API</a><span>Offizielles Tutorial: Operationen, Collectors und gute Praktiken</span></li>
+      <li><a href="https://dev.java/learn/lambdas/">dev.java · Lambda Expressions</a><span>Lambdas, funktionale Interfaces und Methodenreferenzen</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html">Javadoc · java.util.stream (Java 21)</a><span>Referenz zu Stream und Collectors, mit Erklärung der Lazy-Semantik</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

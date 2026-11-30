@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WireMock · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="wiremock">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">WireMock</span>: APIs de mentira que parecen de verdad</h1>
+    <p class="lead">Un servidor HTTP que imita las APIs de las que dependes para desarrollar y probar sin esperar a que existan, funcionen o respondan.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>WireMock</b> es un <b>servidor HTTP falso</b>: le dices "si llega <code>GET /personas/1</code>, responde <code>200</code> con <code>{"nombre":"Ana"}</code>" y lo hace. Cada regla petición → respuesta es un <b>stub</b> (o <i>mapping</i>).</p>
+      <p>Tu aplicación no nota la diferencia: solo cambias la <b>URL base</b> del cliente HTTP. Sirve para <b>tests de integración</b>, para <b>desarrollar en local</b> sin la API real y para montar un <b>entorno de QA</b> con respuestas controladas (errores, lentitud, casos raros).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 290" role="img" aria-label="Tu aplicación llama por HTTP a WireMock en lugar de a la API real. WireMock busca entre sus stubs (carpeta mappings con JSON de petición a respuesta y carpeta __files con los cuerpos) el que encaja con la petición y devuelve su respuesta. Si ninguno encaja responde 404. Opcionalmente puede hacer de proxy hacia la API real y grabar las respuestas.">
+        <defs>
+          <marker id="wf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+          <marker id="wf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--borde)"/></marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <!-- App -->
+          <rect x="15" y="95" width="160" height="80" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="95" y="128" font-weight="700">Tu aplicación</text>
+          <text x="95" y="150" font-size="11" class="t2">o tu test</text>
+          <!-- flechas -->
+          <line x1="175" y1="118" x2="283" y2="118" stroke="var(--acento)" stroke-width="2" marker-end="url(#wf)"/>
+          <text x="229" y="108" font-size="11" font-family="var(--mono)">GET /personas/1</text>
+          <line x1="283" y1="155" x2="175" y2="155" stroke="var(--ok)" stroke-width="2" marker-end="url(#wf)"/>
+          <text x="229" y="175" font-size="11" font-family="var(--mono)">200 {"nombre":"Ana"}</text>
+          <!-- WireMock -->
+          <rect x="285" y="40" width="250" height="200" rx="12" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="410" y="66" font-weight="700" font-size="15">WireMock</text>
+          <rect x="305" y="82" width="210" height="54" rx="8" fill="var(--panel)" stroke="var(--acento-2)"/>
+          <text x="410" y="103" font-family="var(--mono)" font-size="12">mappings/</text>
+          <text x="410" y="123" font-size="11" class="t2">JSON: petición → respuesta</text>
+          <rect x="305" y="146" width="210" height="54" rx="8" fill="var(--panel)" stroke="var(--acento-2)"/>
+          <text x="410" y="167" font-family="var(--mono)" font-size="12">__files/</text>
+          <text x="410" y="187" font-size="11" class="t2">cuerpos de respuesta</text>
+          <text x="410" y="225" font-size="11" class="t2">ningún stub encaja → 404</text>
+          <!-- API real -->
+          <rect x="595" y="95" width="150" height="80" rx="10" fill="var(--panel)" stroke="var(--borde)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="670" y="128" font-weight="700">API real</text>
+          <text x="670" y="150" font-size="11" class="t2">no hace falta</text>
+          <line x1="535" y1="135" x2="593" y2="135" stroke="var(--borde)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#wf2)"/>
+          <text x="565" y="200" font-size="11" class="t2">proxy / grabar</text>
+          <text x="565" y="216" font-size="11" class="t2">(opcional)</text>
+        </g>
+        <text x="15" y="275" font-size="12" class="t2">Cambias solo la URL base del cliente (p. ej. http://localhost:8080) y la aplicación cree que habla con la API de verdad.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="formas" class="ficha-bloque">
+    <h2>Tres formas de usarlo</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Modo</th><th>Cómo se arranca</th><th>Para qué</th><th>Ojo con</th></tr></thead>
+        <tbody>
+          <tr><td><b>Embebido en tests</b></td><td>Extensión de JUnit 5 (<code>@WireMockTest</code>); se levanta y se para con el test</td><td>Tests de integración de tu cliente HTTP: control total y aislado</td><td>Usa puerto dinámico para poder lanzar tests en paralelo</td></tr>
+          <tr><td><b>Standalone</b></td><td>JAR (<code>java -jar</code>) o imagen Docker, leyendo <code>mappings/</code> y <code>__files/</code></td><td>Desarrollar en local sin la API real; probar a mano con Postman o curl</td><td>Los stubs viven en ficheros: versiónalos en git</td></tr>
+          <tr><td><b>Servicio compartido</b></td><td>El mismo contenedor desplegado en Kubernetes/OpenShift para un entorno de QA</td><td>Que QA y otros equipos prueben contra respuestas estables y casos difíciles de reproducir</td><td>Estado compartido: escenarios y stubs creados por API afectan a todos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tabs">
+      <div class="tab" data-titulo="JAR">
+<pre><code># Descarga el JAR "wiremock-standalone" desde la web oficial o Maven Central
+java -jar wiremock-standalone-&lt;versión&gt;.jar --port 8080 --global-response-templating
+# Lee ./mappings y ./__files del directorio actual (cámbialo con --root-dir)</code></pre>
+      </div>
+      <div class="tab" data-titulo="Docker">
+<pre><code>docker run --rm -p 8080:8080 \
+  -v "$PWD":/home/wiremock \
+  wiremock/wiremock --global-response-templating --verbose
+# Dentro del contenedor busca /home/wiremock/mappings y /home/wiremock/__files</code></pre>
+      </div>
+      <div class="tab" data-titulo="docker-compose">
+<pre data-archivo="docker-compose.yml"><code>services:
+  personas-mock:
+    image: wiremock/wiremock
+    ports: ["8080:8080"]
+    volumes:
+      - ./wiremock:/home/wiremock
+    command: ["--global-response-templating", "--verbose"]</code></pre>
+      </div>
+      <div class="tab" data-titulo="JUnit 5">
+<pre data-archivo="PersonaClientTest.java"><code>@WireMockTest   // puerto dinámico; se inyecta con WireMockRuntimeInfo
+class PersonaClientTest {
+
+  @Test
+  void given_personaExiste_when_buscar_then_devuelveAna(WireMockRuntimeInfo wm) {
+    stubFor(get(urlPathEqualTo("/personas/1"))
+        .willReturn(okJson("""
+            {"id": 1, "nombre": "Ana", "edad": 30}""")));
+    var client = new PersonaClient(wm.getHttpBaseUrl());
+
+    var persona = client.buscar(1);
+
+    assertThat(persona.nombre()).isEqualTo("Ana");
+  }
+}</code></pre>
+      </div>
+    </div>
+    <p class="tenue">En Spring Boot también hay integraciones que arrancan WireMock y meten su URL en una propiedad (<code>@AutoConfigureWireMock</code> de Spring Cloud Contract o la librería <code>wiremock-spring-boot</code> con <code>@EnableWireMock</code>).</p>
+  </section>
+
+  <section id="estructura" class="ficha-bloque">
+    <h2>Estructura: <code>mappings/</code> y <code>__files/</code></h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+<pre><code>wiremock/
+├── mappings/              ← un JSON por stub (o varios en "mappings": [])
+│   ├── personas-get-1.json
+│   ├── personas-get-404.json
+│   └── personas-post.json
+└── __files/               ← cuerpos largos referenciados
+    └── personas/
+        └── ana.json</code></pre>
+      </div>
+      <div>
+<pre data-archivo="mappings/personas-get-1.json"><code>{
+  "request": {
+    "method": "GET",
+    "urlPath": "/personas/1"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "personas/ana.json"
+  }
+}</code></pre>
+<pre data-archivo="__files/personas/ana.json"><code>{ "id": 1, "nombre": "Ana", "edad": 30 }</code></pre>
+      </div>
+    </div>
+    <p>Para cuerpos cortos usa <code>"jsonBody": { … }</code> (JSON en línea) o <code>"body": "texto"</code>; para cuerpos largos, <code>"bodyFileName"</code> apuntando a <code>__files/</code>.</p>
+  </section>
+
+  <section id="matching" class="ficha-bloque">
+    <h2>Request matching: cuándo encaja un stub</h2>
+    <p>Un stub responde solo si <b>todas</b> sus condiciones se cumplen. Lo que no pongas, no se comprueba.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Campo</th><th>Qué compara</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><code>method</code></td><td>Verbo HTTP (<code>ANY</code> para cualquiera)</td><td><code>"method": "POST"</code></td></tr>
+          <tr><td><code>url</code></td><td>Ruta <b>y</b> query exactas</td><td><code>"url": "/personas?edad=30"</code></td></tr>
+          <tr><td><code>urlPath</code></td><td>Solo la ruta exacta (la query se mira aparte)</td><td><code>"urlPath": "/personas/1"</code></td></tr>
+          <tr><td><code>urlPathPattern</code> / <code>urlPattern</code></td><td>Ruta (o ruta + query) con expresión regular</td><td><code>"urlPathPattern": "/personas/[0-9]+"</code></td></tr>
+          <tr><td><code>urlPathTemplate</code> + <code>pathParameters</code></td><td>Plantilla con parámetros con nombre, y condiciones sobre cada uno</td><td><code>"/personas/{id}"</code> con <code>"id": {"matches": "[0-9]+"}</code></td></tr>
+          <tr><td><code>queryParameters</code></td><td>Parámetros de la query</td><td><code>"nombre": {"equalTo": "Ana"}</code></td></tr>
+          <tr><td><code>headers</code></td><td>Cabeceras</td><td><code>"Accept": {"contains": "json"}</code></td></tr>
+          <tr><td><code>bodyPatterns</code></td><td>Cuerpo: <code>equalToJson</code>, <code>matchesJsonPath</code>, <code>contains</code>, <code>matches</code>…</td><td><code>[{"matchesJsonPath": "$.nombre"}]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Operadores habituales en cada valor: <code>equalTo</code>, <code>contains</code>, <code>matches</code> (regex), <code>doesNotMatch</code>, <code>absent</code>, <code>equalToJson</code>, <code>matchesJsonPath</code> (JSONPath: lenguaje para señalar partes de un JSON, como <code>$.nombre</code>).</p>
+<pre data-archivo="mappings/personas-post.json"><code>{
+  "request": {
+    "method": "POST",
+    "urlPath": "/personas",
+    "headers": {
+      "Content-Type": { "contains": "application/json" },
+      "Authorization": { "matches": "Bearer .+" }
+    },
+    "queryParameters": {
+      "origen": { "equalTo": "web" }
+    },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.nombre" },
+      { "matchesJsonPath": { "expression": "$.edad", "matches": "^[0-9]+$" } }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Location": "/personas/2" },
+    "jsonBody": { "id": 2, "nombre": "Ana", "edad": 30 }
+  }
+}</code></pre>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Plantilla de ruta con parámetro</span>
+<pre><code>"request": {
+  "method": "GET",
+  "urlPathTemplate": "/personas/{id}",
+  "pathParameters": {
+    "id": { "matches": "^[0-9]+$" }
+  }
+}</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Cuerpo JSON exacto (con holgura)</span>
+<pre><code>"bodyPatterns": [{
+  "equalToJson": { "nombre": "Ana", "edad": 30 },
+  "ignoreArrayOrder": true,
+  "ignoreExtraElements": true
+}]</code></pre>
+      </div>
+    </div>
+    <div class="nota consejo">Si un stub "no responde", mira el log con <code>--verbose</code> o <code>GET /__admin/requests/unmatched</code>: WireMock indica el <b>near miss</b> (el stub más parecido) y qué campo falló.</div>
+  </section>
+
+  <section id="plantillas" class="ficha-bloque">
+    <h2>Response templating: respuestas que usan la petición</h2>
+    <p>Con plantillas <b>Handlebars</b> (un lenguaje de plantillas con <code>{{ … }}</code>) la respuesta puede copiar datos de la petición o generar valores. Por defecto va en <b>modo local</b>: solo se aplica a los stubs que llevan <code>"transformers": ["response-template"]</code>. Con <code>--global-response-templating</code> (o <code>globalTemplating(true)</code> en Java) se aplica a todos.</p>
+<pre data-archivo="mappings/personas-eco.json"><code>{
+  "request": { "method": "GET", "urlPathTemplate": "/personas/{id}" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{ \"id\": {{request.path.id}}, \"segmento\": \"{{request.path.[0]}}\", \"consultado\": \"{{now format='yyyy-MM-dd'}}\" }",
+    "transformers": ["response-template"]
+  }
+}</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Expresión</th><th>Devuelve (para <code>GET /personas/1?nombre=Ana</code>)</th></tr></thead>
+        <tbody>
+          <tr><td><code>{{request.path.[1]}}</code></td><td><code>1</code> (segmentos desde 0: <code>[0]</code> = <code>personas</code>)</td></tr>
+          <tr><td><code>{{request.path.id}}</code></td><td><code>1</code> (por nombre, si usas <code>urlPathTemplate</code>)</td></tr>
+          <tr><td><code>{{request.query.nombre}}</code></td><td><code>Ana</code></td></tr>
+          <tr><td><code>{{request.headers.X-Request-Id}}</code></td><td>El valor de esa cabecera</td></tr>
+          <tr><td><code>{{jsonPath request.body '$.nombre'}}</code></td><td>El campo <code>nombre</code> del cuerpo JSON (en un POST)</td></tr>
+          <tr><td><code>{{now}}</code> · <code>{{now offset='3 days' format='yyyy-MM-dd'}}</code></td><td>Fecha y hora actual · dentro de 3 días con formato</td></tr>
+          <tr><td><code>{{randomValue type='UUID'}}</code></td><td>Un identificador aleatorio</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ejemplo típico: un <code>POST /personas</code> que devuelve lo mismo que le mandas con un id nuevo:</p>
+<pre><code>"response": {
+  "status": 201,
+  "headers": { "Content-Type": "application/json" },
+  "body": "{ \"id\": \"{{randomValue type='UUID'}}\", \"nombre\": \"{{jsonPath request.body '$.nombre'}}\" }",
+  "transformers": ["response-template"]
+}</code></pre>
+  </section>
+
+  <section id="escenarios" class="ficha-bloque">
+    <h2>Escenarios con estado</h2>
+    <p>Por defecto WireMock no recuerda nada: la misma petición da siempre la misma respuesta. Un <b>escenario</b> es una pequeña máquina de estados: cada stub dice en qué estado responde (<code>requiredScenarioState</code>) y a cuál pasa después (<code>newScenarioState</code>). Todo escenario empieza en el estado <code>Started</code>.</p>
+    <div class="flujo">
+      <div class="paso"><b>Started</b>GET /solicitudes/7 → <code>pendiente</code></div>
+      <div class="flecha">&rarr;</div>
+      <div class="paso"><b>POST /solicitudes/7/completar</b>cambia el estado</div>
+      <div class="flecha">&rarr;</div>
+      <div class="paso"><b>Completada</b>GET /solicitudes/7 → <code>completado</code></div>
+    </div>
+<pre data-archivo="mappings/solicitud-escenario.json"><code>{
+  "mappings": [
+    {
+      "scenarioName": "Solicitud 7",
+      "requiredScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/solicitudes/7" },
+      "response": { "status": 200, "jsonBody": { "id": 7, "estado": "pendiente" } }
+    },
+    {
+      "scenarioName": "Solicitud 7",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "Completada",
+      "request": { "method": "POST", "urlPath": "/solicitudes/7/completar" },
+      "response": { "status": 204 }
+    },
+    {
+      "scenarioName": "Solicitud 7",
+      "requiredScenarioState": "Completada",
+      "request": { "method": "GET", "urlPath": "/solicitudes/7" },
+      "response": { "status": 200, "jsonBody": { "id": 7, "estado": "completado" } }
+    }
+  ]
+}</code></pre>
+    <p>Para volver al principio: <code>POST /__admin/scenarios/reset</code> (o <code>resetAllScenarios()</code> en Java). En un WireMock compartido, el estado es <b>común a todos</b> los que lo usan.</p>
+  </section>
+
+  <section id="fallos" class="ficha-bloque">
+    <h2>Latencia, errores y fallos de red</h2>
+    <p>Lo más útil de WireMock: provocar lo que la API real casi nunca hace cuando quieres probarlo. Ideal para comprobar timeouts, reintentos y circuit breakers (ver <a href="../resiliencia/index.html">resiliencia</a>).</p>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Respuesta lenta (3 s)</span>
+<pre><code>"response": {
+  "status": 200,
+  "jsonBody": { "nombre": "Ana" },
+  "fixedDelayMilliseconds": 3000
+}</code></pre>
+        <span class="etq tenue">Lentitud variable (más realista)</span>
+<pre><code>"delayDistribution": {
+  "type": "uniform", "lower": 200, "upper": 1500
+}</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Error del servidor</span>
+<pre><code>"response": {
+  "status": 500,
+  "jsonBody": { "error": "Error interno" }
+}</code></pre>
+        <span class="etq tenue">Fallo de red (sin respuesta HTTP válida)</span>
+<pre><code>"response": { "fault": "CONNECTION_RESET_BY_PEER" }
+// también: EMPTY_RESPONSE, MALFORMED_RESPONSE_CHUNK,
+//          RANDOM_DATA_THEN_CLOSE</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="prioridad" class="ficha-bloque">
+    <h2>Prioridad: un genérico y excepciones</h2>
+    <p>Si varios stubs encajan, gana el de <b>número de <code>priority</code> más bajo</b> (1 es la máxima). A igual prioridad, gana el <b>último añadido</b>. Patrón habitual: un stub genérico de baja prioridad y casos concretos por encima.</p>
+<pre><code>// Cualquier persona → Ana genérica (prioridad baja)
+{ "priority": 10,
+  "request": { "method": "GET", "urlPathPattern": "/personas/[0-9]+" },
+  "response": { "status": 200, "jsonBody": { "nombre": "Ana", "edad": 30 } } }
+
+// La 404 no existe (gana por prioridad alta)
+{ "priority": 1,
+  "request": { "method": "GET", "urlPath": "/personas/404" },
+  "response": { "status": 404, "jsonBody": { "error": "Persona no encontrada" } } }</code></pre>
+    <div class="nota consejo"><b>Datos de prueba por caso</b>: reserva valores "mágicos" para cada situación (id <code>1</code> → Ana, id <code>404</code> → no existe, id <code>500</code> → error, id <code>999</code> → lenta) y documéntalos. Si el servicio es compartido, distingue además por cliente o caso con una cabecera (p. ej. <code>X-Caso-Prueba</code>) para que cada uno tenga sus datos sin pisar los de otros.</div>
+  </section>
+
+  <section id="verify" class="ficha-bloque">
+    <h2>Verificar llamadas en tests</h2>
+    <p>Además de responder, WireMock <b>apunta todas las peticiones</b> que recibe. En el test puedes comprobar que tu código llamó como debía (igual que <code>verify</code> en <a href="../junit-mockito/index.html">Mockito</a>, pero a nivel HTTP).</p>
+<pre data-archivo="PersonaClientTest.java"><code>@Test
+void given_personaNueva_when_crear_then_envia_post_con_nombre(WireMockRuntimeInfo wm) {
+  stubFor(post(urlPathEqualTo("/personas")).willReturn(created()));
+  var client = new PersonaClient(wm.getHttpBaseUrl());
+
+  client.crear(new Persona("Ana", 30));
+
+  verify(1, postRequestedFor(urlPathEqualTo("/personas"))
+      .withHeader("Content-Type", containing("application/json"))
+      .withRequestBody(matchingJsonPath("$.nombre", equalTo("Ana"))));
+  verify(0, getRequestedFor(anyUrl()));
+}
+
+@Test
+void given_apiLenta_when_buscar_then_lanza_timeout(WireMockRuntimeInfo wm) {
+  stubFor(get(urlPathEqualTo("/personas/1"))
+      .willReturn(okJson("{\"nombre\":\"Ana\"}").withFixedDelay(5_000)));
+  var client = new PersonaClient(wm.getHttpBaseUrl());   // timeout de 1 s
+
+  assertThatThrownBy(() -&gt; client.buscar(1)).isInstanceOf(TimeoutException.class);
+}</code></pre>
+    <p class="tenue">Para un puerto fijo o varias instancias (dos APIs falsas a la vez) usa <code>@RegisterExtension static WireMockExtension api = WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build();</code> y llama a <code>api.stubFor(…)</code> / <code>api.verify(…)</code>.</p>
+  </section>
+
+  <section id="admin" class="ficha-bloque">
+    <h2>Admin API, grabación y proxy</h2>
+    <p>Todo lo que se hace con ficheros o con Java también se puede hacer por HTTP en <code>/__admin</code>: útil para scripts, para pipelines y para inspeccionar un WireMock desplegado.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Petición</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /__admin/mappings</code></td><td>Lista los stubs cargados</td></tr>
+          <tr><td><code>POST /__admin/mappings</code></td><td>Crea un stub (cuerpo = el JSON del mapping)</td></tr>
+          <tr><td><code>POST /__admin/mappings/save</code></td><td>Guarda en <code>mappings/</code> los stubs creados por API</td></tr>
+          <tr><td><code>POST /__admin/reset</code></td><td>Vuelve al estado inicial: stubs de ficheros, peticiones y escenarios</td></tr>
+          <tr><td><code>GET /__admin/requests</code> · <code>/__admin/requests/unmatched</code></td><td>Peticiones recibidas · las que ningún stub atendió</td></tr>
+          <tr><td><code>POST /__admin/requests/count</code></td><td>Cuenta peticiones que cumplen un patrón (verify remoto)</td></tr>
+          <tr><td><code>POST /__admin/scenarios/reset</code></td><td>Pone todos los escenarios en <code>Started</code></td></tr>
+          <tr><td><code>POST /__admin/recordings/start</code> · <code>/stop</code></td><td>Graba como stubs lo que devuelve la API real</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre><code>curl -X POST http://localhost:8080/__admin/mappings -d '{
+  "request":  { "method": "GET", "urlPath": "/personas/1" },
+  "response": { "status": 200, "jsonBody": { "nombre": "Ana" } }
+}'</code></pre>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Proxy</h3><p>Un stub con <code>"proxyBaseUrl": "https://api.ejemplo.com"</code> reenvía a la API real. Combinado con prioridades: <b>falsea solo algunas rutas</b> y deja pasar el resto.</p></div>
+      <div class="caja"><h3>Record / playback</h3><p>Arrancas la grabación apuntando a la API real (<code>{"targetBaseUrl": "https://api.ejemplo.com"}</code>), usas la app, paras y WireMock <b>genera los mappings</b>. Después repasa y limpia (cabeceras, tokens, datos personales).</p></div>
+    </div>
+  </section>
+
+  <section id="extensiones" class="ficha-bloque">
+    <h2>Extensiones propias en Java</h2>
+    <p>Cuando JSON y plantillas no llegan, puedes escribir una <b>extensión</b>: un transformer de respuesta, un helper de plantillas, un matcher de peticiones propio o un listener que reacciona a cada petición. Se registran en la configuración (embebido) o, en standalone, con el JAR de la extensión en el classpath y la opción <code>--extensions</code>.</p>
+<pre data-archivo="MayusculasTransformer.java"><code>public class MayusculasTransformer implements ResponseTransformerV2 {
+
+  @Override
+  public String getName() {
+    return "mayusculas";
+  }
+
+  @Override
+  public boolean applyGlobally() {
+    return false;   // solo en los stubs que lo pidan con "transformers": ["mayusculas"]
+  }
+
+  @Override
+  public Response transform(Response response, ServeEvent serveEvent) {
+    return Response.Builder.like(response)
+        .but()
+        .body(response.getBodyAsString().toUpperCase())
+        .build();
+  }
+}
+
+// Embebido:   wireMockConfig().extensions(new MayusculasTransformer())
+// Docker:     docker run -p 8080:8080 \
+//               -v "$PWD/extensions":/var/wiremock/extensions \
+//               wiremock/wiremock --extensions com.ejemplo.MayusculasTransformer</code></pre>
+    <div class="nota aviso">Si te ves escribiendo mucha lógica en una extensión, probablemente estás <b>reimplementando la API real</b>. Un mock debe ser tonto y predecible.</div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Buenas prácticas</h2>
+    <ul>
+      <li><b>Alinea los stubs con el contrato <a href="../openapi/index.html">OpenAPI</a></b>: mismos nombres de campo, tipos y códigos de estado. Un stub que devuelve algo que la API real nunca devolvería da tests verdes y producción roja. Hay validadores (p. ej. <i>swagger-request-validator</i> de Atlassian) que comprueban peticiones y respuestas de WireMock contra la especificación; y las <a href="../contract-testing/index.html">pruebas de contrato</a> cierran el círculo.</li>
+      <li><b>Datos por caso, documentados</b>: una tabla en el README del repositorio de mocks con "id/cabecera → qué devuelve".</li>
+      <li><b>Un fichero por stub</b> con nombre descriptivo (<code>personas-get-404.json</code>) y versionado en git; revisa los cambios en PR como cualquier código.</li>
+      <li><b>Nada de lógica compleja</b>: plantillas para copiar campos sí; reglas de negocio no.</li>
+      <li><b>Cubre los caminos tristes</b>: 400, 401, 404, 500, lentitud y cortes de red, no solo el 200.</li>
+      <li><b>Tests aislados</b>: puerto dinámico y <code>reset</code> entre tests; no dependas del orden.</li>
+      <li><b>Sin datos reales</b>: ni personas reales ni tokens en los mappings (cuidado al grabar).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Usar <code>url</code> cuando hay query</b>: <code>"url": "/personas"</code> no encaja con <code>/personas?edad=30</code>. Usa <code>urlPath</code> + <code>queryParameters</code>.</li>
+      <li><b>Olvidar activar las plantillas</b>: la respuesta sale con <code>{{request.path.[1]}}</code> literal. Añade <code>"transformers": ["response-template"]</code> o el flag global.</li>
+      <li><b>Dos stubs que encajan</b> y responde "el que no era": define <code>priority</code> o haz las condiciones más específicas.</li>
+      <li><b>Escenario "atascado"</b> en un estado tras una prueba anterior: resetea escenarios al empezar.</li>
+      <li><b>Mocks desactualizados</b>: la API cambió y nadie tocó los stubs. Valida contra OpenAPI o con contract testing.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://wiremock.org/docs/">WireMock · Documentación</a><span>Punto de entrada: standalone, Docker, JUnit 5 y API Java</span></li>
+      <li><a href="https://wiremock.org/docs/request-matching/">WireMock · Request matching</a><span>Todos los campos y operadores para casar peticiones</span></li>
+      <li><a href="https://wiremock.org/docs/response-templating/">WireMock · Response templating</a><span>Variables de la petición y helpers Handlebars (jsonPath, now, randomValue…)</span></li>
+      <li><a href="https://wiremock.org/docs/stateful-behaviour/">WireMock · Stateful behaviour</a><span>Escenarios y estados</span></li>
+      <li><a href="https://wiremock.org/docs/simulating-faults/">WireMock · Simulating faults</a><span>Retardos y fallos de red</span></li>
+      <li><a href="https://wiremock.org/docs/junit-jupiter/">WireMock · JUnit 5+ Jupiter</a><span>@WireMockTest y WireMockExtension</span></li>
+      <li><a href="https://wiremock.org/docs/standalone/admin-api-reference/">WireMock · Admin API</a><span>Referencia de los endpoints /__admin</span></li>
+      <li><a href="https://wiremock.org/docs/record-playback/">WireMock · Record and playback</a><span>Grabar stubs desde la API real</span></li>
+      <li><a href="https://wiremock.org/docs/extending-wiremock/">WireMock · Extending WireMock</a><span>Transformers, helpers y matchers propios</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MapStruct · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mapstruct">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Map<span class="degradado">Struct</span></h1>
+    <p class="lead">Du deklarierst ein Mapping-Interface und der Compiler schreibt die Implementierung für dich.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>MapStruct</b> ist ein <b>Annotation Processor</b>, der <b>zur Compile-Zeit</b> den Code erzeugt, der Daten zwischen Modellen kopiert (DTO ↔ Domain ↔ Entity). Du schreibst ein Interface mit <code>@Mapper</code>; er generiert eine Klasse <code>…MapperImpl</code> mit normalen Gettern und Settern.</p>
+      <p>Er mappt nur Felder mit <b>gleichem Namen</b>; du deklarierst nur die Ausnahmen mit <code>@Mapping</code>. Keine Reflection: <b>schnell, debuggbar und mit Compile-Fehlern</b>, wenn etwas nicht passt.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Drei Modelle: PedidoDto im Controller, Pedido in der Domain und PedidoEntity in der Persistenz. Zwischen jedem Paar sitzt ein Mapper: PedidoDtoMapper und PedidoEntityMapper. Es sind Interfaces, die du schreibst; bei mvn compile generiert der MapStruct-Prozessor ihre Implementierungen in target/generated-sources">
+        <defs>
+          <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- Modelle -->
+        <rect x="20" y="30" width="170" height="90" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="105" y="55" text-anchor="middle" font-size="14" font-weight="700">PedidoDto</text>
+        <text x="105" y="75" text-anchor="middle" font-size="10" class="t2">id, clienteId,</text>
+        <text x="105" y="90" text-anchor="middle" font-size="10" class="t2">total: "59.90"</text>
+        <text x="105" y="108" text-anchor="middle" font-size="10" class="t2">API / controller</text>
+        <rect x="295" y="30" width="170" height="90" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="380" y="55" text-anchor="middle" font-size="14" font-weight="700">Pedido</text>
+        <text x="380" y="75" text-anchor="middle" font-size="10" class="t2">id, clienteId,</text>
+        <text x="380" y="90" text-anchor="middle" font-size="10" class="t2">importe: BigDecimal</text>
+        <text x="380" y="108" text-anchor="middle" font-size="10" class="t2">Domain</text>
+        <rect x="570" y="30" width="170" height="90" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="655" y="55" text-anchor="middle" font-size="14" font-weight="700">PedidoEntity</text>
+        <text x="655" y="75" text-anchor="middle" font-size="10" class="t2">id, clienteId, importe,</text>
+        <text x="655" y="90" text-anchor="middle" font-size="10" class="t2">fechaAlta (Auditing)</text>
+        <text x="655" y="108" text-anchor="middle" font-size="10" class="t2">Persistenz / JPA</text>
+        <!-- bidirektionale Pfeile -->
+        <line x1="194" y1="75" x2="291" y2="75" stroke="var(--acento)" stroke-width="2" marker-start="url(#fa)" marker-end="url(#fa)"/>
+        <line x1="469" y1="75" x2="566" y2="75" stroke="var(--acento)" stroke-width="2" marker-start="url(#fa)" marker-end="url(#fa)"/>
+        <!-- Mapper -->
+        <rect x="160" y="140" width="165" height="44" rx="6" fill="var(--acento-2)" fill-opacity=".15" stroke="var(--acento-2)" stroke-dasharray="5 3"/>
+        <text x="242" y="158" text-anchor="middle" font-size="12" font-weight="700">PedidoDtoMapper</text>
+        <text x="242" y="175" text-anchor="middle" font-size="10" class="t2">total ↔ importe</text>
+        <rect x="435" y="140" width="165" height="44" rx="6" fill="var(--acento-2)" fill-opacity=".15" stroke="var(--acento-2)" stroke-dasharray="5 3"/>
+        <text x="517" y="158" text-anchor="middle" font-size="12" font-weight="700">PedidoEntityMapper</text>
+        <text x="517" y="175" text-anchor="middle" font-size="10" class="t2">ignoriert fechaAlta</text>
+        <line x1="242" y1="140" x2="242" y2="82" stroke="var(--acento-2)" stroke-dasharray="3 3"/>
+        <line x1="517" y1="140" x2="517" y2="82" stroke="var(--acento-2)" stroke-dasharray="3 3"/>
+        <text x="380" y="212" text-anchor="middle" font-size="12">Du schreibst das <tspan font-weight="700">Interface</tspan> · <tspan font-weight="700">mvn compile</tspan> erzeugt <tspan font-weight="700">PedidoDtoMapperImpl</tspan> in target/generated-sources</text>
+        <text x="380" y="230" text-anchor="middle" font-size="10" class="t2">Reiner Java-Code: keine Reflection zur Laufzeit und mit Breakpoints debuggbar.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="PedidoDtoMapper.java"><code>package com.ejemplo.tienda.pedido.controller.mapper;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface PedidoDtoMapper {
+
+  @Mapping(target = "importe", source = "total", qualifiedByName = "textoAImporte")
+  Pedido toDomain(PedidoDto dto);
+
+  @Mapping(target = "total", source = "importe")
+  @Mapping(target = "clienteNombre", source = "cliente.nombre")   // verschachtelte Properties
+  PedidoDto toDto(Pedido pedido);
+
+  List&lt;PedidoDto&gt; toDto(List&lt;Pedido&gt; pedidos);   // Listen: nutzt die Methode oben wieder
+
+  @Named("textoAImporte")
+  default BigDecimal textoAImporte(String texto) {
+    return texto == null ? null : new BigDecimal(texto.replace(',', '.'));
+  }
+}
+
+// Nutzung: wird wie jede Bean injiziert
+@RequiredArgsConstructor
+class PedidoController {
+  private final PedidoDtoMapper mapper;
+}</code></pre>
+    <pre data-archivo="pom.xml (mit Lombok)"><code>&lt;plugin&gt;
+  &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;annotationProcessorPaths&gt;
+      &lt;path&gt;&lt;groupId&gt;org.projectlombok&lt;/groupId&gt;&lt;artifactId&gt;lombok&lt;/artifactId&gt;&lt;version&gt;${lombok.version}&lt;/version&gt;&lt;/path&gt;
+      &lt;path&gt;&lt;groupId&gt;org.projectlombok&lt;/groupId&gt;&lt;artifactId&gt;lombok-mapstruct-binding&lt;/artifactId&gt;&lt;version&gt;${lombok-mapstruct-binding.version}&lt;/version&gt;&lt;/path&gt;
+      &lt;path&gt;&lt;groupId&gt;org.mapstruct&lt;/groupId&gt;&lt;artifactId&gt;mapstruct-processor&lt;/artifactId&gt;&lt;version&gt;${mapstruct.version}&lt;/version&gt;&lt;/path&gt;
+    &lt;/annotationProcessorPaths&gt;
+  &lt;/configuration&gt;
+&lt;/plugin&gt;</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <tr><th></th><th>Von Hand</th><th>Reflection (ModelMapper, BeanUtils)</th><th>MapStruct</th></tr>
+        <tr><td>Vergessenes neues Feld</td><td class="no">still</td><td class="parcial">zur Laufzeit</td><td class="si">Warnung oder Fehler beim Kompilieren</td></tr>
+        <tr><td>Performance</td><td class="si">maximal</td><td class="no">langsam</td><td class="si">wie von Hand</td></tr>
+        <tr><td>Zu wartender Code</td><td class="no">viel</td><td class="si">wenig</td><td class="si">wenig</td></tr>
+        <tr><td>Debuggen</td><td class="si">einfach</td><td class="no">intransparent</td><td class="si">einfach (generierte Klasse)</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b><code>unmappedTargetPolicy = IGNORE</code> blindlings</b>: bequem, aber wenn du ein Feld umbenennst, wird es ohne Hinweis nicht mehr kopiert. Prüfe die Tests oder nutze <code>WARN</code>/<code>ERROR</code>, wo es zählt.</li>
+      <li><b>Lombok und MapStruct ohne <code>lombok-mapstruct-binding</code></b>: MapStruct sieht die Getter/Builder nicht und erzeugt leere Mapper oder schlägt mit „Unknown property“ fehl.</li>
+      <li><b>Fachlogik in <code>expression = "java(...)"</code></b>: Text, den der Compiler nicht prüft. Nutze eine <code>@Named</code>-Methode + <code>qualifiedByName</code>.</li>
+      <li><b>Veraltete generierte Klassen</b>: nach Änderungen an einem Modell mit <code>mvn clean</code> kompilieren, damit die <code>…Impl</code> neu erzeugt werden.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://mapstruct.org/documentation/stable/reference/html/">MapStruct · Reference Guide</a><span>@Mapping, qualifiedByName, Policies, Collections und Lombok-Integration</span></li>
+      <li><a href="https://mapstruct.org/">MapStruct</a><span>Offizielle Website: Installation mit Maven/Gradle und Schnellstart-Beispiele</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

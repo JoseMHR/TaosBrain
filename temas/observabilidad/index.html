@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logs, métricas y trazas · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="observabilidad">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Logs, métricas y <span class="degradado">trazas</span></h1>
+    <p class="lead">Los tres pilares de la observabilidad: saber qué pasa dentro de tu sistema sin entrar en él.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>Observabilidad</b> es poder responder "¿qué está pasando y por qué?" a partir de lo que emite el sistema. Tres señales: <b>métricas</b> (números agregados: ¿va mal algo?), <b>trazas</b> (el recorrido de una petición entre servicios: ¿dónde?) y <b>logs</b> (eventos con detalle: ¿por qué?).</p>
+      <p>Se unen con un <b>trace id</b> común. <b>OpenTelemetry</b> es el estándar abierto para generarlas y enviarlas; en Java/Spring, <b>Micrometer</b> es la fachada habitual.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 260" role="img" aria-label="Traza distribuida de una petición POST /pedidos con spans en los servicios pedidos, inventario y pagos; el span de pagos es el más lento">
+        <text x="10" y="22" font-size="13">trace_id <tspan font-family="monospace">4bf92f3577b34da6</tspan> · POST /pedidos · 480 ms</text>
+        <g font-size="11" class="t2" text-anchor="middle">
+          <text x="200" y="48">0 ms</text><text x="350" y="48">120</text><text x="500" y="48">240</text>
+          <text x="650" y="48">360</text><text x="780" y="48">480</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="3 4">
+          <line x1="200" y1="55" x2="200" y2="235"/><line x1="350" y1="55" x2="350" y2="235"/>
+          <line x1="500" y1="55" x2="500" y2="235"/><line x1="650" y1="55" x2="650" y2="235"/>
+          <line x1="780" y1="55" x2="780" y2="235"/>
+        </g>
+        <g font-size="12">
+          <text x="10" y="80">pedidos</text>
+          <text x="25" y="115">inventario</text>
+          <text x="40" y="150">inventario · BD</text>
+          <text x="25" y="185">pagos</text>
+          <text x="10" y="220">pedidos · BD</text>
+        </g>
+        <g font-size="11" font-family="monospace">
+          <rect x="200" y="65" width="580" height="22" rx="4" fill="var(--acento)" fill-opacity="0.35"/>
+          <text x="208" y="80">POST /pedidos (span raíz)</text>
+          <rect x="250" y="100" width="150" height="22" rx="4" fill="var(--acento-2)" fill-opacity="0.35"/>
+          <text x="258" y="115">GET /stock</text>
+          <rect x="290" y="135" width="80" height="22" rx="4" fill="var(--ok)" fill-opacity="0.35"/>
+          <text x="296" y="150">SELECT</text>
+          <rect x="420" y="170" width="300" height="22" rx="4" fill="var(--aviso)" fill-opacity="0.45"/>
+          <text x="428" y="185">POST /cobros · 240 ms ← cuello de botella</text>
+          <rect x="725" y="205" width="45" height="22" rx="4" fill="var(--ok)" fill-opacity="0.35"/>
+          <text x="730" y="220">INSERT</text>
+        </g>
+        <text x="400" y="255" text-anchor="middle" font-size="11" class="t2">cada barra es un span (span_id + parent_id); todos comparten el mismo trace_id, que viaja en la cabecera traceparent</text>
+      </svg>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Señal</th><th>Responde</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Métrica</b></td><td>¿Hay un problema? ¿Desde cuándo?</td><td><code>http_server_requests p99 = 2,1 s</code></td></tr>
+            <tr><td><b>Traza</b></td><td>¿En qué servicio o llamada?</td><td>El span de <code>pagos</code> tarda 240 ms</td></tr>
+            <tr><td><b>Log</b></td><td>¿Qué ocurrió exactamente?</td><td><code>ERROR timeout pasarela pedidoId=812</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="rejilla dos">
+      <div>
+        <span class="etq tenue">Log estructurado (JSON) con correlación</span>
+        <pre><code>{"ts":"2026-11-30T10:15:02Z","level":"WARN",
+ "service":"pedidos","traceId":"4bf92f3577b34da6",
+ "spanId":"00f067aa0ba902b7","pedidoId":"812",
+ "msg":"Reintento de cobro","intento":2}</code></pre>
+        <p class="tenue">Niveles: <b>ERROR</b> (hay que actuar), <b>WARN</b> (anómalo pero recuperado), <b>INFO</b> (eventos de negocio), <b>DEBUG</b> (desarrollo). Nunca datos personales ni tokens.</p>
+      </div>
+      <div>
+        <span class="etq tenue">Tipos de métrica</span>
+        <ul>
+          <li><b>Contador</b>: solo sube (pedidos creados, errores).</li>
+          <li><b>Gauge</b>: valor actual que sube y baja (cola pendiente, memoria).</li>
+          <li><b>Histograma / timer</b>: distribución de duraciones → percentiles p50, p95, p99.</li>
+        </ul>
+        <p class="tenue"><b>RED</b> para servicios: <b>R</b>ate, <b>E</b>rrors, <b>D</b>uration. <b>USE</b> para recursos: <b>U</b>tilization, <b>S</b>aturation, <b>E</b>rrors.</p>
+      </div>
+    </div>
+    <pre data-archivo="PedidoService.java"><code>@Slf4j
+@Service
+public class PedidoService {
+  private final Counter pedidosCreados;
+  private final ObservationRegistry observations;
+
+  public PedidoService(MeterRegistry registry, ObservationRegistry observations) {
+    this.pedidosCreados = Counter.builder("tienda.pedidos.creados")
+        .tag("canal", "web")              // pocas etiquetas y de pocos valores
+        .register(registry);
+    this.observations = observations;
+  }
+
+  public Pedido crear(NuevoPedido nuevo) {
+    // Una Observation genera a la vez un timer (métrica) y un span (traza)
+    return Observation.createNotStarted("tienda.pedidos.crear", observations)
+        .observe(() -&gt; {
+          Pedido pedido = guardar(nuevo);
+          pedidosCreados.increment();
+          log.info("Pedido creado pedidoId={}", pedido.id());  // traceId va en el MDC
+          return pedido;
+        });
+  }
+}</code></pre>
+    <p class="tenue">Con Spring Boot Actuator + Micrometer Tracing (puente a OpenTelemetry), las peticiones HTTP, JDBC y clientes REST se instrumentan solas y el <code>traceId</code> se añade al log. Los datos se envían por <b>OTLP</b> a un colector.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Etiquetas de alta cardinalidad</b> en métricas (<code>pedidoId</code>, <code>email</code>): disparan la memoria del sistema de métricas. Eso va en logs o trazas.</li>
+      <li><b>Mirar solo la media</b> de latencia: oculta los casos lentos. Usa p95/p99.</li>
+      <li><b>No propagar el contexto</b> en llamadas asíncronas o colas: la traza se corta en dos.</li>
+      <li><b>Logs de texto libre sin trace id</b>: imposible seguir una petición entre servicios.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://opentelemetry.io/docs/concepts/observability-primer/">OpenTelemetry · Observability primer</a><span>Conceptos básicos: señales, trazas, spans</span></li>
+      <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry · Traces</a><span>Anatomía de un span y propagación de contexto</span></li>
+      <li><a href="https://opentelemetry.io/docs/languages/java/">OpenTelemetry para Java</a><span>Agente, SDK e instrumentación automática</span></li>
+      <li><a href="https://docs.micrometer.io/micrometer/reference/">Micrometer · Documentación</a><span>Contadores, gauges, timers, histogramas y Observation API</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

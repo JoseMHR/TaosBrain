@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flussi multiagente · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="multiagente">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Flussi <span class="degradado">multiagente</span></h1>
+    <p class="lead">Una catena di agenti con ruoli diversi che si passano artefatti, coordinati da un orchestratore.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>Invece di chiedere tutto a un solo agente, si costruisce una <b>pipeline</b> di agenti specializzati: <b>analista → architetto → sviluppatore → tester</b>. Ognuno ha le sue istruzioni, i suoi strumenti e produce un <b>artefatto</b> (requisiti, design, codice, report) che è l'input del successivo.</p>
+      <p>Un <b>orchestratore</b> (un altro agente o uno script) decide chi interviene, controlla ogni output e <b>rispedisce il lavoro indietro</b> se fallisce. Se più agenti toccano codice in parallelo, ognuno lavora nel proprio <b>git worktree</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 680 300" role="img" aria-label="Orchestratore in alto; sotto quattro agenti in catena: l'analista produce i requisiti, l'architetto produce il design, lo sviluppatore produce il codice nel suo worktree, il tester produce il report; se il tester fallisce, il lavoro torna allo sviluppatore">
+        <defs>
+          <marker id="fl-ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+          <marker id="fl-ma2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <rect x="220" y="10" width="240" height="50" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="340" y="32" text-anchor="middle">Orchestratore</text>
+        <text x="340" y="50" text-anchor="middle" class="t2" font-size="12">distribuisce, valida e riprova</text>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="250" y1="60" x2="80" y2="110"/>
+          <line x1="300" y1="60" x2="255" y2="110"/>
+          <line x1="380" y1="60" x2="425" y2="110"/>
+          <line x1="430" y1="60" x2="600" y2="110"/>
+        </g>
+
+        <rect x="10" y="110" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="80" y="136" text-anchor="middle">Analista</text>
+        <text x="80" y="155" text-anchor="middle" class="t2" font-size="12">capisce la richiesta</text>
+        <rect x="185" y="110" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="255" y="136" text-anchor="middle">Architetto</text>
+        <text x="255" y="155" text-anchor="middle" class="t2" font-size="12">decide il design</text>
+        <rect x="355" y="110" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="425" y="136" text-anchor="middle">Sviluppatore</text>
+        <text x="425" y="155" text-anchor="middle" class="t2" font-size="12">scrive il codice</text>
+        <rect x="530" y="110" width="140" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="600" y="136" text-anchor="middle">Tester</text>
+        <text x="600" y="155" text-anchor="middle" class="t2" font-size="12">testa e revisiona</text>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M150 140 L183 140" marker-end="url(#fl-ma)"/>
+          <path d="M325 140 L353 140" marker-end="url(#fl-ma)"/>
+          <path d="M495 140 L528 140" marker-end="url(#fl-ma)"/>
+        </g>
+        <path d="M600 170 Q600 215 515 215 L440 215 Q425 215 425 176" stroke="var(--peligro)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#fl-ma2)"/>
+        <text x="540" y="235" text-anchor="middle" font-size="12" fill="var(--peligro)">un test fallisce: torna indietro</text>
+
+        <g fill="var(--ok)" fill-opacity=".15" stroke="var(--ok)">
+          <rect x="20" y="190" width="120" height="26" rx="6"/>
+          <rect x="195" y="190" width="120" height="26" rx="6"/>
+        </g>
+        <text x="80" y="208" text-anchor="middle" font-size="12">requisitos.md</text>
+        <text x="255" y="208" text-anchor="middle" font-size="12">diseno.md</text>
+        <rect x="355" y="255" width="140" height="30" rx="6" fill="none" stroke="var(--aviso)"/>
+        <text x="425" y="275" text-anchor="middle" font-size="12" font-family="monospace">worktree dedicato</text>
+        <line x1="425" y1="230" x2="425" y2="253" stroke="var(--aviso)"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Ruolo</th><th>Input</th><th>Output</th><th>Strumenti</th></tr></thead>
+        <tbody>
+          <tr><td><b>Analista</b></td><td>Richiesta ("aggiungere priorità alle attività")</td><td><code>requisitos.md</code> con criteri di accettazione</td><td>Sola lettura</td></tr>
+          <tr><td><b>Architetto</b></td><td>Requisiti + codice attuale</td><td><code>diseno.md</code>: file da toccare, contratti</td><td>Sola lettura</td></tr>
+          <tr><td><b>Sviluppatore</b></td><td>Design</td><td>Codice + test in un branch</td><td>Modifica, build, test</td></tr>
+          <tr><td><b>Tester / revisore</b></td><td>Branch + requisiti</td><td>Report: passa / non passa e perché</td><td>Test, sola lettura del codice</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Worktree: più cartelle di lavoro dello stesso repository, una per agente, senza pestarsi i piedi:</p>
+    <pre data-archivo="terminal"><code>git worktree add ../tareas-agente-1 -b feature/prioridad
+git worktree add ../tareas-agente-2 -b feature/filtros
+git worktree list
+git worktree remove ../tareas-agente-1     # alla fine</code></pre>
+    <div class="nota consejo">Inizia con <b>un agente e buone istruzioni</b>. Passa al multiagente solo se un ruolo ha bisogno di contesto o permessi diversi (p. es. un revisore che non può modificare) o se c'è lavoro davvero parallelo.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Artefatti vaghi tra i ruoli</b>: se il design non dice quali file toccare, lo sviluppatore improvvisa. Definisci template per ogni output.</li>
+      <li><b>Senza quality gate</b>: l'orchestratore deve verificare (test, build, checklist) prima di passare al ruolo successivo.</li>
+      <li><b>Cicli infiniti</b> sviluppatore ↔ tester: limita i tentativi e scala a una persona.</li>
+      <li><b>Agenti nella stessa cartella</b>: modifiche mescolate e conflitti. Un worktree o un branch per agente.</li>
+      <li><b>Troppi ruoli</b>: ogni passaggio perde informazione e costa token.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic · Building effective agents</a><span>Pattern: prompt in catena, orchestratore-worker, valutatore-ottimizzatore</span></li>
+      <li><a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic · Multi-agent research system</a><span>Un orchestratore reale con subagenti e le sue lezioni</span></li>
+      <li><a href="https://git-scm.com/docs/git-worktree">Git · git-worktree</a><span>Più cartelle di lavoro di uno stesso repository</span></li>
+    </ul>
+    <p class="tenue">Correlati: <a href="../subagentes/index.html">subagenti</a>, <a href="../intent-engineering/index.html">intent engineering</a>, <a href="../harness-engineering/index.html">harness engineering</a>, <a href="../git-ramas/index.html">branch in Git</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

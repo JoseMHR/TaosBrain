@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract testing · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="contract-testing">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Contract <span class="degradado">testing</span></h1>
+    <p class="lead">Checking, without spinning up the whole system, that the caller of an API and the service behind it still understand each other.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>contract</b> describes the requests a <b>consumer</b> (client) makes and the responses it expects from the <b>provider</b> (the API). <b>Contract tests</b> check each side <b>separately</b> against that contract: the consumer against a mock generated from it, and the provider by replaying the requests in the contract.</p>
+      <p>That way your pipeline catches that someone renamed a field or changed a status code <b>before</b> deploying, and without a full end-to-end environment.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Consumer-driven contracts with Pact: the consumer test runs against a Pact mock and generates a contract file; the contract is published to a broker; the provider downloads it and replays each interaction against its real API; if all pass, both can be deployed.">
+        <defs><marker id="cf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="30" width="190" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="105" y="56" font-weight="700">Consumer</text>
+          <text x="105" y="78" font-size="11" class="t2">app that calls /personas</text>
+          <rect x="30" y="92" width="150" height="50" rx="8" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="105" y="113" font-size="11">test against mock</text>
+          <text x="105" y="130" font-size="11">"I expect GET /personas/1"</text>
+          <line x1="200" y1="95" x2="283" y2="95" stroke="var(--acento)" stroke-width="2" marker-end="url(#cf)"/>
+          <text x="242" y="85" font-size="11">generates</text>
+          <rect x="285" y="55" width="190" height="80" rx="10" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="380" y="82" font-weight="700">Contract</text>
+          <text x="380" y="102" font-size="11" class="t2">JSON file (pact)</text>
+          <text x="380" y="120" font-size="11" class="t2">published to a broker</text>
+          <line x1="475" y1="95" x2="558" y2="95" stroke="var(--acento)" stroke-width="2" marker-end="url(#cf)"/>
+          <text x="517" y="85" font-size="11">verifies</text>
+          <rect x="560" y="30" width="190" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="655" y="56" font-weight="700">Provider</text>
+          <text x="655" y="78" font-size="11" class="t2">people API</text>
+          <rect x="580" y="92" width="150" height="50" rx="8" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="655" y="113" font-size="11">replays the request</text>
+          <text x="655" y="130" font-size="11">and compares the response</text>
+          <rect x="230" y="185" width="300" height="40" rx="20" fill="var(--ok)" opacity=".25"/>
+          <text x="380" y="210" font-weight="700">All green? → safe to deploy</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="enfoques" class="ficha-bloque">
+    <h2>Three approaches</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Pact (consumer-driven)</th><th>Spring Cloud Contract</th><th>Validate against OpenAPI</th></tr></thead>
+        <tbody>
+          <tr><td><b>Who writes the contract</b></td><td>The consumer, from its tests</td><td>Usually the provider (or consumer and provider together, via PR)</td><td>The provider, in the <a href="../openapi/index.html">OpenAPI</a> spec</td></tr>
+          <tr><td><b>Format</b></td><td>Generated pact file (JSON)</td><td>Groovy, YAML or Kotlin in the provider repo</td><td>OpenAPI YAML/JSON</td></tr>
+          <tr><td><b>Provider side</b></td><td>The Pact verifier replays the interactions</td><td>Generates provider tests automatically</td><td>A validator checks real responses against the schema</td></tr>
+          <tr><td><b>Consumer side</b></td><td>Pact mock during the test</td><td><a href="../wiremock/index.html">WireMock</a> stubs packaged in a JAR (Stub Runner)</td><td>Mock generated from the spec, or WireMock validated against it</td></tr>
+          <tr><td><b>Languages</b></td><td>Many (Java, JS, Python, Go…)</td><td>JVM (Spring)</td><td>Any</td></tr>
+          <tr><td><b>Drawback</b></td><td>Needs a broker and discipline on both teams</td><td>Tied to Spring</td><td>Checks the shape, not what each consumer actually uses</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Consumer-driven contracts</b>: each consumer declares only what it <b>really uses</b>. If the provider removes a field nobody uses, nothing breaks; if it removes one somebody uses, its verification fails and it knows who is affected. With Pact, the <code>can-i-deploy</code> command asks the broker whether a version is compatible with what is deployed.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Pact (consumer)">
+<pre data-archivo="PersonaClientPactTest.java"><code>@ExtendWith(PactConsumerTestExt.class)
+@PactTestFor(providerName = "personas-api")
+class PersonaClientPactTest {
+
+  @Pact(consumer = "agenda-app")
+  V4Pact personaAna(PactDslWithProvider builder) {
+    return builder
+        .given("person 1 exists")
+        .uponReceiving("a request for person 1")
+          .path("/personas/1").method("GET")
+        .willRespondWith()
+          .status(200)
+          .body(new PactDslJsonBody().integerType("id", 1).stringType("nombre", "Ana"))
+        .toPact(V4Pact.class);
+  }
+
+  @Test
+  void given_persona1_when_buscar_then_ana(MockServer mockServer) {
+    var persona = new PersonaClient(mockServer.getUrl()).buscar(1);
+
+    assertThat(persona.nombre()).isEqualTo("Ana");
+  }
+}</code></pre>
+        <p>When it passes, it generates <code>target/pacts/agenda-app-personas-api.json</code>. <code>stringType</code> means "any text": the contract fixes types, not exact values.</p>
+      </div>
+      <div class="tab" data-titulo="Spring Cloud Contract">
+<pre data-archivo="src/test/resources/contracts/persona_ana.yml"><code>description: returns person 1
+request:
+  method: GET
+  url: /personas/1
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 1
+    nombre: Ana</code></pre>
+        <p>On the provider, the plugin generates a test that calls its API and checks this response. It also produces a JAR of WireMock stubs that the consumer uses in its tests with <code>@AutoConfigureStubRunner</code>.</p>
+      </div>
+      <div class="tab" data-titulo="OpenAPI">
+        <ul>
+          <li><b>Validate real responses</b> from the provider against the spec in its integration tests (e.g. with Atlassian's <i>swagger-request-validator</i>).</li>
+          <li><b>Validate the mocks</b>: the same validator hooks into WireMock and warns if a stub returns something the spec does not allow.</li>
+          <li><b>Detect breaking changes</b> by comparing the new spec with the previous one in the PR (e.g. <i>openapi-diff</i>): removing a field or making it required breaks clients.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nota consejo"><b>How it relates to WireMock</b>: a WireMock stub is an <b>assumption</b> the consumer makes about the API. If nobody checks it against the provider, it goes stale and the tests lie. Contract tests turn those assumptions into something verified on both sides (Spring Cloud Contract, in fact, generates the WireMock stubs from the contract).</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Testing business logic in the contract</b>: the contract is the shape of the conversation (paths, fields, types, codes), not the calculations.</li>
+      <li><b>Exact values instead of types</b>: brittle contracts that fail because of a different name. Use type or regex matchers.</li>
+      <li><b>Contracts not verified in the provider's pipeline</b>: if they don't break its build, they are useless.</li>
+      <li><b>Replacing all integration tests</b>: the contract doesn't test security, performance or the full flow (see the <a href="../piramide-testing/index.html">test pyramid</a>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/consumerDrivenContracts.html">Martin Fowler · Consumer-Driven Contracts</a><span>The article that defines the pattern</span></li>
+      <li><a href="https://docs.pact.io/">Pact · Documentation</a><span>How it works, broker and can-i-deploy</span></li>
+      <li><a href="https://docs.spring.io/spring-cloud-contract/reference/">Spring Cloud Contract · Reference</a><span>Contracts, generated tests and Stub Runner</span></li>
+      <li><a href="https://bitbucket.org/atlassian/swagger-request-validator">swagger-request-validator</a><span>Validate requests and responses (and WireMock) against OpenAPI</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

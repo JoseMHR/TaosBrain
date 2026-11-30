@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration dans Spring Boot · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-configuracion">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Configuration dans <span class="degradado">Spring Boot</span></h1>
+    <p class="lead">application.yml, profils par environnement, @ConfigurationProperties, et qui l'emporte quand une valeur est définie à plusieurs endroits.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p>Spring Boot sépare le <b>code</b> des <b>valeurs qui changent selon l'environnement</b> (URL, ports, limites, interrupteurs). Vous les lisez depuis <code>application.yml</code>, des fichiers par <b>profil</b> (<code>application-prod.yml</code>), des <b>variables d'environnement</b> ou des arguments de démarrage.</p>
+      <p>Si une propriété apparaît à plusieurs endroits, <b>c'est la source la plus « externe » qui gagne</b> : la ligne de commande écrase les variables d'environnement, qui écrasent elles-mêmes le fichier du <code>.jar</code>. Dans le code, il est recommandé de les regrouper dans une classe annotée <b><code>@ConfigurationProperties</code></b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Ordre de priorité de la configuration, du plus faible au plus fort : application.yml dans le jar, application-profil.yml dans le jar, fichiers hors du jar, variables d'environnement, propriétés système avec -D et arguments --propriété. Celui du haut l'emporte.">
+        <defs><marker id="flecha-cfg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13">
+          <g fill="var(--panel-2)" stroke-width="2">
+            <rect x="80" y="20" width="600" height="38" rx="8" stroke="var(--acento)"/>
+            <rect x="80" y="65" width="600" height="38" rx="8" stroke="var(--acento)" opacity=".9"/>
+            <rect x="80" y="110" width="600" height="38" rx="8" stroke="var(--acento-2)"/>
+            <rect x="80" y="155" width="600" height="38" rx="8" stroke="var(--borde)"/>
+            <rect x="80" y="200" width="600" height="38" rx="8" stroke="var(--borde)"/>
+            <rect x="80" y="245" width="600" height="38" rx="8" stroke="var(--borde)"/>
+          </g>
+          <g font-family="var(--mono)" font-size="12">
+            <text x="96" y="44">--app.saludo.mensaje=Bonjour</text>
+            <text x="96" y="89">-Dapp.saludo.mensaje=Bonjour</text>
+            <text x="96" y="134">APP_SALUDO_MENSAJE=Bonjour</text>
+            <text x="96" y="179">./config/application.yml</text>
+            <text x="96" y="224">application-prod.yml</text>
+            <text x="96" y="269">application.yml</text>
+          </g>
+          <g class="t2" font-size="12" text-anchor="end">
+            <text x="665" y="44">arguments de démarrage</text>
+            <text x="665" y="89">propriétés système (JVM)</text>
+            <text x="665" y="134">variables d'environnement</text>
+            <text x="665" y="179">fichiers hors du .jar</text>
+            <text x="665" y="224">profil actif, dans le .jar</text>
+            <text x="665" y="269">valeurs par défaut, dans le .jar</text>
+          </g>
+          <line x1="40" y1="280" x2="40" y2="28" stroke="var(--acento)" stroke-width="3" marker-end="url(#flecha-cfg)"/>
+          <text x="30" y="160" text-anchor="middle" font-weight="700" transform="rotate(-90 30 160)">plus prioritaire</text>
+        </g>
+      </svg>
+      <p class="tenue">Simplifié : l'ordre complet (avec davantage de sources) figure dans la documentation de Boot. À chaque niveau, le fichier de profil écrase le fichier général.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="application.yml">
+<pre data-archivo="src/main/resources/application.yml"><code>server:
+  port: ${PUERTO:8080}          # variable d'environnement PUERTO, ou 8080 si elle n'existe pas
+
+spring:
+  application:
+    name: saludos
+  datasource:
+    url: jdbc:postgresql://localhost:5432/saludos
+    username: ${DB_USUARIO}
+    password: ${DB_PASSWORD}    # jamais la vraie valeur dans le fichier
+
+app:
+  saludo:
+    mensaje: Bonjour
+    max-intentos: 3
+    activo: true
+---
+spring:
+  config:
+    activate:
+      on-profile: prod          # ce bloc ne s'applique qu'avec le profil prod
+app:
+  saludo:
+    max-intentos: 5</code></pre>
+      </div>
+      <div class="tab" data-titulo="@ConfigurationProperties">
+<pre data-archivo="SaludoProperties.java"><code>@Validated
+@ConfigurationProperties(prefix = "app.saludo")
+public record SaludoProperties(
+    @NotBlank String mensaje,
+    @Min(1) int maxIntentos,      // max-intentos dans le YAML
+    boolean activo) {}</code></pre>
+<pre data-archivo="SaludosApplication.java"><code>@SpringBootApplication
+@ConfigurationPropertiesScan      // enregistre toutes les classes @ConfigurationProperties
+public class SaludosApplication { … }</code></pre>
+<pre data-archivo="SaludoService.java"><code>@Service
+@RequiredArgsConstructor
+public class SaludoService {
+  private final SaludoProperties props;
+
+  public String saludar(String nombre) {
+    return props.mensaje() + ", " + nombre;   // "Bonjour, Ana"
+  }
+}</code></pre>
+        <p>Avec <code>@Validated</code>, s'il manque <code>mensaje</code>, l'application <b>ne démarre pas</b> et indique quelle propriété est incorrecte : mieux vaut cela qu'un échec en production au milieu d'une requête.</p>
+      </div>
+      <div class="tab" data-titulo="@Value">
+<pre data-archivo="SaludoService.java"><code>@Value("${app.saludo.mensaje}")
+private String mensaje;
+
+@Value("${app.saludo.timeout:5s}")   // valeur par défaut après les deux-points
+private Duration timeout;</code></pre>
+        <p>Utile pour une valeur isolée. Pour plusieurs valeurs liées, <code>@ConfigurationProperties</code> : typé, validable, avec autocomplétion dans l'IDE et facile à tester.</p>
+      </div>
+      <div class="tab" data-titulo="Profils et démarrage">
+<pre data-archivo="terminal"><code># Activer des profils
+java -jar app.jar --spring.profiles.active=prod
+SPRING_PROFILES_ACTIVE=prod java -jar app.jar
+
+# Écraser une seule propriété
+java -jar app.jar --app.saludo.mensaje=Salut
+APP_SALUDO_MENSAJE=Salut java -jar app.jar   # relaxed binding : . et - deviennent _ en majuscules</code></pre>
+<pre data-archivo="application.yml"><code>spring:
+  config:
+    import:
+      - optional:file:./secretos.yml        # facultatif : s'il n'existe pas, pas d'échec
+      - optional:configtree:/run/secrets/    # un fichier par clé (secrets Kubernetes/Docker)
+  profiles:
+    group:
+      prod: [prod-db, prod-logs]           # activer « prod » active aussi ceux-ci</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Des secrets écrits dans le YAML</b> (et poussés sur Git) : utilisez <code>${VARIABLE}</code> et faites arriver la valeur depuis l'environnement ou un gestionnaire de secrets.</li>
+      <li><b>Un profil par personne ou par machine</b> (<code>application-pepe.yml</code>) : les profils sont par <b>environnement</b> (<code>local</code>, <code>dev</code>, <code>prod</code>) ; le personnel va dans des variables d'environnement.</li>
+      <li><b>Mauvaise indentation dans le YAML</b> : un espace de trop déplace la propriété à un autre niveau et Spring l'ignore sans prévenir. Vérifiez avec l'autocomplétion de l'IDE.</li>
+      <li><b><code>@Value</code> sur un champ <code>static</code></b> ou dans une classe qui n'est pas un bean : il reste à <code>null</code>.</li>
+      <li><b>Ne pas savoir d'où vient une valeur</b> : l'endpoint <code>/actuator/env</code> (avec prudence en production) affiche chaque propriété et son origine.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>Ordre de priorité complet, YAML, @ConfigurationProperties, relaxed binding et imports</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Boot · Profiles</a><span>Activer des profils, groupes et fichiers par profil</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/appendix/application-properties/index.html">Spring Boot · Common Application Properties</a><span>Toutes les propriétés standard avec leur valeur par défaut</span></li>
+    </ul>
+    <p class="tenue">Voir aussi : <a href="../spring-boot/index.html">Spring Boot : auto-configuration et profils</a> · <a href="../spring-validacion/index.html">validation</a> · <a href="../java-records/index.html">records</a> · <a href="../kubernetes/index.html">Kubernetes</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

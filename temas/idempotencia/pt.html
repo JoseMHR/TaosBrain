@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idempotência · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="idempotencia">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Idempotência</span></h1>
+    <p class="lead">Que repetir um pedido (por uma nova tentativa ou um duplo clique) não cause o dobro do efeito.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Uma operação é <b>idempotente</b> se fazê-la <b>uma vez ou dez vezes deixa o sistema igual</b>. Importa porque em rede as novas tentativas são normais: um timeout não diz se o servidor chegou a processar o pedido ou não.</p>
+      <p>Em HTTP, <code>GET</code>, <code>PUT</code> e <code>DELETE</code> são idempotentes por definição; <b><code>POST</code> não</b>. Para tornar seguro um <code>POST</code> usa-se uma <b>chave de idempotência</b>: o cliente envia um identificador único e o servidor, se já o viu, devolve a mesma resposta sem repetir o efeito.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 280" role="img" aria-label="Diagrama de sequência: o cliente envia POST /tareas com Idempotency-Key abc-123; o servidor cria a tarefa e guarda a chave com a resposta; a resposta perde-se por um timeout; o cliente tenta de novo com a mesma chave; o servidor encontra a chave e devolve a mesma resposta 201 sem criar outra tarefa">
+        <defs>
+          <marker id="id-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+          <marker id="id-fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--peligro)"/>
+          </marker>
+        </defs>
+        <rect x="40" y="15" width="120" height="32" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="100" y="36" text-anchor="middle" font-size="13" font-weight="700">Cliente</text>
+        <rect x="430" y="15" width="120" height="32" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="490" y="36" text-anchor="middle" font-size="13" font-weight="700">Servidor</text>
+        <rect x="620" y="15" width="120" height="32" rx="6" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="680" y="36" text-anchor="middle" font-size="12" font-weight="700">Chaves vistas</text>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="100" y1="47" x2="100" y2="270"/>
+          <line x1="490" y1="47" x2="490" y2="270"/>
+          <line x1="680" y1="47" x2="680" y2="270"/>
+        </g>
+        <!-- 1ª petición -->
+        <line x1="100" y1="75" x2="486" y2="75" stroke="var(--acento)" stroke-width="1.8" marker-end="url(#id-fl)"/>
+        <text x="295" y="68" text-anchor="middle" font-size="11">POST /tareas · Idempotency-Key: abc-123</text>
+        <line x1="490" y1="100" x2="676" y2="100" stroke="var(--aviso)" stroke-width="1.5" marker-end="url(#id-fl)"/>
+        <text x="585" y="93" text-anchor="middle" font-size="10" class="t2">cria tarefa 7 e guarda</text>
+        <text x="585" y="116" text-anchor="middle" font-size="10" class="t2">abc-123 → 201 {id: 7}</text>
+        <line x1="486" y1="140" x2="240" y2="140" stroke="var(--peligro)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#id-fl2)"/>
+        <text x="370" y="133" text-anchor="middle" font-size="11">201 {id: 7}</text>
+        <text x="200" y="145" text-anchor="middle" font-size="14" fill="var(--peligro)">✕</text>
+        <text x="170" y="165" text-anchor="middle" font-size="10" class="t2">timeout: foi criada?</text>
+        <!-- reintento -->
+        <line x1="100" y1="195" x2="486" y2="195" stroke="var(--acento)" stroke-width="1.8" marker-end="url(#id-fl)"/>
+        <text x="295" y="188" text-anchor="middle" font-size="11">nova tentativa com a <tspan font-weight="700">mesma</tspan> chave abc-123</text>
+        <text x="585" y="212" text-anchor="middle" font-size="10" class="t2">já existe: não cria outra</text>
+        <line x1="486" y1="240" x2="104" y2="240" stroke="var(--ok)" stroke-width="1.8" marker-end="url(#id-fl)"/>
+        <text x="295" y="233" text-anchor="middle" font-size="11">mesma resposta: 201 {id: 7}</text>
+        <text x="295" y="262" text-anchor="middle" font-size="11" class="t2">Resultado: uma só tarefa, embora houvesse dois pedidos.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Método</th><th>Idempotente?</th><th>Exemplo</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET</code></td><td class="si">Sim</td><td>Ler a tarefa 7 não muda nada</td></tr>
+          <tr><td><code>PUT</code></td><td class="si">Sim</td><td>"A tarefa 7 fica com o título Comprar pão": repeti-lo deixa o mesmo</td></tr>
+          <tr><td><code>DELETE</code></td><td class="si">Sim</td><td>Apagar a 7 duas vezes: continua apagada (a segunda pode dar 404, o estado é o mesmo)</td></tr>
+          <tr><td><code>POST</code></td><td class="no">Não</td><td>Cada <code>POST /tareas</code> cria uma tarefa nova</td></tr>
+          <tr><td><code>PATCH</code></td><td class="parcial">Depende</td><td><code>{"titulo": "X"}</code> sim; <code>{"sumarPuntos": 1}</code> não</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo="CrearTareaController.java"><code>@PostMapping("/tareas")
+public ResponseEntity&lt;TareaDto&gt; crear(
+    @RequestHeader("Idempotency-Key") @Pattern(regexp = "^[a-zA-Z0-9\\-]{8,64}$") String clave,
+    @Valid @RequestBody TareaRequestDto body) {
+
+  // Já processámos esta chave? Devolvemos o mesmo que da primeira vez
+  Optional&lt;TareaDto&gt; previa = respuestas.buscar(clave);
+  if (previa.isPresent()) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(previa.get());
+  }
+  TareaDto creada = mapper.toDto(usecase.ejecutar(mapper.toDomain(body)));
+  respuestas.guardar(clave, creada, Duration.ofHours(24));   // p. ex. Redis com TTL
+  return ResponseEntity.status(HttpStatus.CREATED).body(creada);
+}</code></pre>
+    <ul>
+      <li><b>Onde guardar as chaves</b>: <a href="../redis-cache/index.html">Redis</a> com TTL (24 h é habitual) ou uma tabela com restrição <code>UNIQUE</code> sobre a chave.</li>
+      <li><b>Concorrência</b>: dois pedidos com a mesma chave ao mesmo tempo. Reserve a chave de forma atómica (<code>SET clave valor NX</code> no Redis ou o <code>UNIQUE</code> da BD) antes de executar.</li>
+      <li><b>Mesma chave, corpo diferente</b>: é um erro do cliente; responda com <code>422</code> ou <code>409</code>.</li>
+      <li><b>Consumidores de filas</b>: as mensagens podem chegar repetidas (entrega <i>at-least-once</i>); guarde o id da mensagem processada (ver <a href="../kafka/index.html">Kafka</a>).</li>
+      <li>As <b>tentativas automáticas</b> (<a href="../resiliencia/index.html">resiliência</a>) só são seguras sobre operações idempotentes.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Tentar de novo um <code>POST</code> sem chave</b>: duplicados (duas tarefas, dois e-mails, duas cobranças).</li>
+      <li><b>Gerar a chave no servidor</b>: tem de vir do cliente e ser a mesma em cada tentativa.</li>
+      <li><b>Verificar e guardar em dois passos não atómicos</b>: dois pedidos simultâneos passam os dois.</li>
+      <li><b>Usar <code>GET</code> para ações com efeito</b> (<code>GET /tareas/7/borrar</code>): os navegadores e proxies repetem-no livremente.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2">RFC 9110 · Idempotent Methods</a><span>A definição oficial em HTTP e que métodos o são</span></li>
+      <li><a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF · The Idempotency-Key HTTP Header Field</a><span>Rascunho de norma do cabeçalho Idempotency-Key</span></li>
+      <li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe · Idempotent requests</a><span>Um exemplo público real de como uma API aplica as chaves</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../rest-diseno/index.html">Design de APIs REST</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

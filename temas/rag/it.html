@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="rag">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">RAG</span>: Retrieval Augmented Generation</h1>
+    <p class="lead">Dare al modello i tuoi documenti nel momento in cui risponde.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Un LLM sa solo ciò che ha visto in addestramento. <b>RAG</b> gli fornisce <b>i tuoi dati attuali</b> senza riaddestrarlo: prima di rispondere, si <b>cercano</b> i frammenti rilevanti dei tuoi documenti e si <b>incollano nel prompt</b> insieme alla domanda.</p>
+      <p>Ha due fasi: <b>indicizzare</b> (spezzare, calcolare gli <a href="../embeddings/">embeddings</a> e salvarli, una volta) e <b>consultare</b> (cercare, aumentare il prompt e rispondere, a ogni domanda). Riduce le allucinazioni e permette di <b>citare la fonte</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <span class="etq tenue">Fase 1 · Indicizzare (una volta e a ogni modifica dei documenti)</span>
+      <div class="flujo">
+        <div class="paso"><b>Documenti</b>PDF, wiki, Markdown, ticket</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Spezzare</b>frammenti di centinaia di token, con un po' di sovrapposizione</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Embeddings</b>un vettore per frammento</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Vector store</b>vettore + testo + metadati (origine, permessi)</div>
+      </div>
+      <span class="etq tenue">Fase 2 · Consultare (a ogni domanda)</span>
+      <div class="flujo">
+        <div class="paso"><b>Domanda</b>si vettorializza con lo stesso modello</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Cercare</b>i k frammenti più simili nel vector store</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Aumentare</b>prompt = istruzioni + frammenti + domanda</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>Rispondere</b>il LLM risponde citando i frammenti</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <pre data-archivo="rag.py"><code># Consulta (l'indicizzazione ha già salvato frammenti e vettori nello store)
+pregunta = "Posso restituire un prodotto arrivato rotto?"
+trozos = store.buscar(embed(pregunta), k=4, filtro={"visible_para": usuario.rol})
+prompt = PLANTILLA.format(fragmentos="\n".join(f"[{t.id}] {t.texto}" for t in trozos),
+                          pregunta=pregunta)
+respuesta = llm(prompt, temperatura=0)</code></pre>
+    <pre data-archivo="plantilla.txt"><code>Rispondi SOLO con le informazioni dei frammenti.
+Se la risposta non è in essi, di' "Non la trovo nella documentazione".
+Indica tra parentesi quadre l'id di ogni frammento che usi.
+
+&lt;fragmentos&gt;
+{fragmentos}
+&lt;/fragmentos&gt;
+
+Domanda: {pregunta}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Pezzi tagliati male</b>: troppo grandi diluiscono il significato; spezzati a metà di una tabella o di una lista perdono senso. Taglia per sezioni e aggiungi un po' di sovrapposizione.</li>
+      <li><b>Pezzi senza contesto</b>: «il termine è di 30 giorni» non dice di cosa. Preponi al pezzo il titolo del documento e della sezione.</li>
+      <li><b>Mettere molti pezzi «per sicurezza»</b>: più rumore, più costo e risposta peggiore. Pochi e buoni (k piccolo + riordinamento).</li>
+      <li><b>Non dire cosa fare se non c'è risposta</b>: il modello riempirà il vuoto inventando.</li>
+      <li><b>Valutare solo la risposta finale</b>: se il frammento corretto non arriva, il modello non può indovinare. Misura la ricerca a parte.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv)</a><span>L'articolo che ha dato il nome a RAG</span></li>
+      <li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic · Contextual Retrieval</a><span>Perché i pezzi senza contesto falliscono e come migliorarli (embedding contestuali, BM25, reranking)</span></li>
+      <li><a href="https://huggingface.co/learn/cookbook/advanced_rag">Hugging Face · Advanced RAG</a><span>Ricetta completa con i parametri che contano di più: dimensione del pezzo, top-k, reranking</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

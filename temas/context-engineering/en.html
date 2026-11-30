@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="context-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Context <span class="degradado">engineering</span></h1>
+    <p class="lead">Choosing what information the agent sees at each step: less and better beats more.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>It means deciding <b>which tokens the model sees at each step</b>: system instructions, rules, tool definitions, history, files and results. Context is a <b>finite resource</b>: the fuller it gets, the worse the model finds and reasons about what is in it (<b>context rot</b>).</p>
+      <p>The goal is the <b>smallest set of useful information</b>: load things <b>just in time</b>, <b>compact</b> old content and leave out whatever adds nothing. It is the evolution of <a href="../prompt-engineering/">prompt engineering</a> for agents that work in a loop.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Two context window bars: an unmanaged long session almost full of history and results, and the same agent with managed context, with a compacted summary, files loaded just in time and plenty of free space">
+        <!-- Bar 1 -->
+        <text x="20" y="28" font-size="14" font-weight="700">Unmanaged long session · ~95% full</text>
+        <rect x="20" y="40" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="40" width="60" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="130" y="40" width="110" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="240" y="40" width="260" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="500" y="40" width="205" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="40" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="67" text-anchor="middle" font-size="11">System</text>
+        <text x="100" y="67" text-anchor="middle" font-size="11">Rules</text>
+        <text x="185" y="67" text-anchor="middle" font-size="11">Tools</text>
+        <text x="370" y="67" text-anchor="middle" font-size="12">Full history (40 turns)</text>
+        <text x="602" y="67" text-anchor="middle" font-size="12">Whole files and logs</text>
+        <text x="722" y="67" text-anchor="middle" font-size="10" class="t2">free</text>
+        <text x="20" y="104" font-size="11" class="t2">Context rot: the important instruction gets buried; higher cost, slower, worse answers.</text>
+        <!-- Bar 2 -->
+        <text x="20" y="148" font-size="14" font-weight="700">Same agent with managed context · ~45% full</text>
+        <rect x="20" y="160" width="50" height="44" fill="var(--acento)" fill-opacity=".45"/>
+        <rect x="70" y="160" width="45" height="44" fill="var(--acento-2)" fill-opacity=".45"/>
+        <rect x="115" y="160" width="70" height="44" fill="var(--aviso)" fill-opacity=".45"/>
+        <rect x="185" y="160" width="75" height="44" fill="var(--peligro)" fill-opacity=".4"/>
+        <rect x="260" y="160" width="85" height="44" fill="var(--ok)" fill-opacity=".4"/>
+        <rect x="20" y="160" width="720" height="44" rx="6" fill="none" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="45" y="187" text-anchor="middle" font-size="11">System</text>
+        <text x="92" y="187" text-anchor="middle" font-size="11">Rules</text>
+        <text x="150" y="187" text-anchor="middle" font-size="11">Tools</text>
+        <text x="222" y="187" text-anchor="middle" font-size="11">Summary</text>
+        <text x="302" y="187" text-anchor="middle" font-size="11">Just enough</text>
+        <text x="542" y="187" text-anchor="middle" font-size="13" class="t2">free to reason and answer</text>
+        <text x="20" y="226" font-size="11" class="t2">Occasional rules in skills · few tools · compacted history · only the file that is needed</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Technique</th><th>What it does</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><b>Just in time</b></td><td>Keeps lightweight references (paths, queries, URLs) and loads the content with a tool only when it needs it</td><td>Always; instead of pasting the whole repo or documentation</td></tr>
+          <tr><td><b>Compaction</b></td><td>Summarizes the history keeping decisions, open errors and touched files; discards the rest</td><td>Long sessions, close to the limit</td></tr>
+          <tr><td><b>Clearing old results</b></td><td>Deletes tool outputs that have already been used</td><td>Agents with many tool calls</td></tr>
+          <tr><td><b>Notes outside the context</b></td><td>The agent writes its progress to a file (task list, notes) and rereads it when it resumes</td><td>Tasks that take hours or span several sessions</td></tr>
+          <tr><td><b>Subagents</b></td><td>Explore with a clean context and return only a short summary</td><td>Broad searches or parallel research</td></tr>
+          <tr><td><b>Minimal tools</b></td><td>Few, non-overlapping, and returning short results (filtered, paginated)</td><td>When designing the agent</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Putting everything in "just in case"</b>: a large context window is not an invitation to fill it.</li>
+      <li><b>Huge rules that are always loaded</b>: keep in the rules file what always applies and move the occasional stuff to <a href="../skills-agents-md/">on-demand skills</a>.</li>
+      <li><b>Tools that return thousands of lines</b>: a huge log or JSON eats the context in one go. Filter and paginate.</li>
+      <li><b>Compacting carelessly</b>: a summary that loses the key decision or the pending error forces you to redo work.</li>
+      <li><b>One endless conversation for everything</b>: start a new session per task and pass along only a summary.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a><span>The reference article: attention budget, just in time, compaction, notes and subagents</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic · Context windows</a><span>What takes up the context window and how it grows turn by turn</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">Anthropic · Compaction</a><span>How to summarize the history automatically from the API</span></li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic · Prompting best practices</a><span>How to write the system prompt and instructions for agents</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

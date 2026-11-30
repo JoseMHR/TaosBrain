@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reintentos con Spring Retry · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-retry">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Reintentos con <span class="degradado">Spring Retry</span></h1>
+    <p class="lead">Repetir automáticamente una llamada que falló por un problema pasajero, esperando cada vez un poco más.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Con <b><code>@EnableRetry</code></b>, un método con <b><code>@Retryable</code></b> se vuelve a ejecutar si lanza ciertas excepciones, hasta <code>maxAttempts</code> veces. <b><code>@Backoff</code></b> define la espera entre intentos (fija o <b>exponencial</b>: 0,5 s, 1 s, 2 s…) y <b><code>@Recover</code></b> es el plan B cuando se agotan.</p>
+      <p>Solo tiene sentido para <b>errores transitorios</b> (timeout, 503) y en operaciones <b>idempotentes</b>: las que, repetidas, dejan el mismo resultado. Es una pieza de la <a href="../resiliencia/index.html">resiliencia</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Intento 1 falla con timeout, espera 500 ms; intento 2 falla con 503, espera 1 s; intento 3 responde 200 OK. Si el tercero también fallara, se ejecuta @Recover">
+        <defs>
+          <marker id="rt-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="40" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="90" y="66" text-anchor="middle" font-weight="600">Intento 1</text>
+        <text x="90" y="87" text-anchor="middle" font-size="12" fill="var(--peligro)">timeout ✗</text>
+
+        <path d="M162,72 L268,72" stroke="var(--acento)" fill="none" marker-end="url(#rt-f)"/>
+        <text x="215" y="62" text-anchor="middle" class="t2" font-size="12">espera 500 ms</text>
+
+        <rect x="270" y="40" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="340" y="66" text-anchor="middle" font-weight="600">Intento 2</text>
+        <text x="340" y="87" text-anchor="middle" font-size="12" fill="var(--peligro)">503 ✗</text>
+
+        <path d="M412,72 L518,72" stroke="var(--acento)" fill="none" marker-end="url(#rt-f)"/>
+        <text x="465" y="62" text-anchor="middle" class="t2" font-size="12">espera 1 s (×2)</text>
+
+        <rect x="520" y="40" width="180" height="64" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="610" y="66" text-anchor="middle" font-weight="600">Intento 3</text>
+        <text x="610" y="87" text-anchor="middle" font-size="12" fill="var(--ok)">200 OK ✓</text>
+
+        <path d="M610,106 L610,148" stroke="var(--aviso)" fill="none" stroke-dasharray="4 3" marker-end="url(#rt-f)"/>
+        <text x="600" y="132" text-anchor="end" class="t2" font-size="12">si también fallara…</text>
+        <rect x="490" y="150" width="210" height="60" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="595" y="175" text-anchor="middle" font-weight="600">@Recover</text>
+        <text x="595" y="195" text-anchor="middle" class="t2" font-size="12">valor por defecto o error claro</text>
+
+        <rect x="20" y="150" width="390" height="60" rx="10" fill="none" stroke="var(--borde)"/>
+        <text x="215" y="175" text-anchor="middle" font-size="13">400, 401, 404, validación → <tspan fill="var(--peligro)" font-weight="600">no reintentar</tspan></text>
+        <text x="215" y="195" text-anchor="middle" class="t2" font-size="12">repetir no lo arregla: falla a la primera</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Spring Retry">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.retry&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-retry&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;                         &lt;!-- necesita AOP --&gt;
+  &lt;groupId&gt;org.springframework&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-aspects&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        <pre data-archivo="LibroClient.java"><code>@Configuration
+@EnableRetry
+class RetryConfig {}
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LibroClient {
+
+  private final RestClient restClient;
+
+  @Retryable(
+      retryFor = {ResourceAccessException.class,          // timeout, conexión
+                  HttpServerErrorException.ServiceUnavailable.class}, // 503
+      noRetryFor = HttpClientErrorException.class,        // 4xx: no
+      maxAttempts = 3,                                    // 1 + 2 reintentos
+      backoff = @Backoff(delay = 500, multiplier = 2, maxDelay = 4000))
+  public Libro buscar(String isbn) {
+    return restClient.get().uri("/libros/{isbn}", isbn).retrieve().body(Libro.class);
+  }
+
+  // Mismo tipo de retorno; primero la excepción, luego los mismos parámetros
+  @Recover
+  public Libro buscarSinRespuesta(RestClientException e, String isbn) {
+    log.warn("Catálogo sin respuesta tras reintentos. isbn={}", isbn, e);
+    return Libro.desconocido(isbn);
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Spring Framework 7">
+        <p>Desde Spring Framework 7 los reintentos vienen en el propio framework (<code>org.springframework.resilience.annotation</code>) y el proyecto Spring Retry está archivado. En proyectos nuevos, mejor esto:</p>
+        <pre data-archivo="LibroClient.java"><code>@Configuration
+@EnableResilientMethods
+class ResilienciaConfig {}
+
+@Service
+public class LibroClient {
+
+  @Retryable(
+      includes = ResourceAccessException.class,
+      maxRetries = 2,        // OJO: reintentos, sin contar el primer intento
+      delay = 500,
+      multiplier = 2,
+      maxDelay = 4000,
+      jitter = 100)          // aleatoriedad para no reintentar todos a la vez
+  public Libro buscar(String isbn) { /* … */ }
+}</code></pre>
+        <p class="tenue">No hay <code>@Recover</code>: el plan B se hace capturando la excepción en quien llama.</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Error</th><th>¿Reintentar?</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Timeout, conexión rechazada</td><td class="si">Sí</td><td>Suele ser pasajero</td></tr>
+          <tr><td>503 Service Unavailable, 502, 504</td><td class="si">Sí</td><td>El otro lado está saturado o reiniciando</td></tr>
+          <tr><td>429 Too Many Requests</td><td class="parcial">Sí, despacio</td><td>Respeta la cabecera <code>Retry-After</code></td></tr>
+          <tr><td>500 Internal Server Error</td><td class="parcial">Depende</td><td>Muchas veces es un bug: repetir no lo arregla</td></tr>
+          <tr><td>400, 401, 403, 404, 409, 422</td><td class="no">No</td><td>La petición es incorrecta; fallará igual</td></tr>
+          <tr><td>Error de validación o de negocio propio</td><td class="no">No</td><td>Es determinista</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota aviso"><b>Idempotencia.</b> Un <code>GET</code> o un <code>PUT /tareas/7</code> se pueden repetir sin problema. Un <code>POST /tareas</code> que crea una tarea nueva <b>no</b>: si el primer intento llegó pero se perdió la respuesta, el reintento crea una segunda tarea. Para reintentar un <code>POST</code>, manda una <b>clave de idempotencia</b> (una cabecera con un id único por operación) para que el servidor detecte el duplicado.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Reintentar cualquier <code>Exception</code></b>: repites errores que nunca se arreglarán (un 404) y multiplicas la carga. Lista explícitamente lo que se reintenta.</li>
+      <li><b>Reintentos en cascada</b>: si A reintenta 3 veces a B y B reintenta 3 a C, C recibe hasta 9 llamadas. Reintenta en una sola capa.</li>
+      <li><b>Sin backoff ni límite</b>: reintentar al instante y muchas veces remata a un servicio que ya estaba sufriendo. Backoff exponencial + jitter + pocos intentos, y combínalo con un circuit breaker.</li>
+      <li><b>Llamar al método desde la misma clase</b>: igual que <a href="../spring-async/index.html"><code>@Async</code></a>, funciona por proxy; la llamada interna no se reintenta.</li>
+      <li><b><code>@Recover</code> que no se ejecuta</b>: su firma no encaja (tipo de retorno distinto o parámetros en otro orden).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://github.com/spring-projects/spring-retry">Spring Retry (GitHub)</a><span>README con <code>@Retryable</code>, <code>@Backoff</code>, <code>@Recover</code> y aviso de archivo</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/resilience.html">Spring Framework · Resilience Features</a><span><code>@Retryable</code> y <code>@ConcurrencyLimit</code> nativos desde Spring Framework 7</span></li>
+      <li><a href="https://spring.io/blog/2025/09/09/core-spring-resilience-features">Spring Blog · Core Spring Resilience Features</a><span>Presentación de los reintentos integrados y cómo migrar</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clean Code · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="clean-code">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Clean <span class="degradado">Code</span></h1>
+    <p class="lead">Code, den andere auf Anhieb verstehen und ohne Angst ändern können.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p>Code wird viel öfter gelesen als geschrieben. <b>Sauberer Code</b> ist Code, den man mühelos versteht: <b>Namen, die die Absicht zeigen</b>, <b>kleine Funktionen</b>, die <b>nur eine Sache</b> tun, <b>wenige Parameter</b>, <b>keine versteckten Seiteneffekte</b> und keine Duplikate.</p>
+      <p>Es ist keine starre Regelliste, sondern eine Gewohnheit: Jede Datei ein bisschen besser hinterlassen, als du sie vorgefunden hast (<b>Boy-Scout-Regel</b>).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Vorher: kryptische Namen, alles vermischt</span>
+          <pre><code>// berechnet
+double calc(List&lt;Linea&gt; l, boolean f, String c) {
+  double t = 0;
+  for (Linea x : l) {
+    t += x.p * x.q;
+  }
+  if (f) {
+    t = t * 0.9;
+  }
+  if (c != null &amp;&amp; c.equals("SOMMER")) {
+    t = t - 5;
+  }
+  log.info("gesamt " + t);
+  repo.guardarTotal(t);   // versteckter Seiteneffekt!
+  return t;
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Nachher: jede Funktion sagt, was sie tut</span>
+          <pre><code>private static final BigDecimal DESCUENTO_FIEL =
+    new BigDecimal("0.90");
+
+BigDecimal calcularTotal(Pedido pedido) {
+  BigDecimal subtotal = sumarLineas(pedido.lineas());
+  BigDecimal conFidelidad = aplicarFidelidad(
+      subtotal, pedido.cliente());
+  return pedido.cupon()
+      .map(c -&gt; c.aplicarA(conFidelidad))
+      .orElse(conFidelidad);
+}
+
+private BigDecimal sumarLineas(List&lt;Linea&gt; lineas) {
+  return lineas.stream()
+      .map(Linea::importe)
+      .reduce(BigDecimal.ZERO, BigDecimal::add);
+}
+
+private BigDecimal aplicarFidelidad(
+    BigDecimal importe, Cliente cliente) {
+  return cliente.esFiel()
+      ? importe.multiply(DESCUENTO_FIEL)
+      : importe;
+}
+// Speichern ist Aufgabe des Aufrufers.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="rejilla">
+      <div class="caja"><h3>Namen</h3><p><code>diasDesdeUltimoPedido</code> statt <code>d</code>. Booleans als Frage: <code>esFiel</code>, <code>tieneStock</code>.</p></div>
+      <div class="caja"><h3>Funktionen</h3><p>Kurz, eine einzige Abstraktionsebene und <b>0–3 Parameter</b>. Brauchst du mehr, fasse sie in einem Objekt zusammen.</p></div>
+      <div class="caja"><h3>Keine Überraschungen</h3><p>Ein <code>berechnen</code> speichert nichts; ein <code>get</code> verändert nichts. Keine Boolean-Flags, die das Verhalten der Funktion ändern.</p></div>
+      <div class="caja"><h3>DRY mit Augenmaß</h3><p>Entferne doppelte Logik, aber vereine nicht zwei Dinge, die nur <b>ähnlich aussehen</b>: Ändern sie sich aus verschiedenen Gründen, lass sie getrennt.</p></div>
+      <div class="caja"><h3>Kommentare</h3><p>Nur für das <b>Warum</b> (eine Entscheidung, eine Einschränkung). Erklären sie das Was, verbessere den Namen.</p></div>
+      <div class="caja"><h3>Boy Scout</h3><p>Beim Anfassen einer Datei verbessere etwas Kleines: einen Namen, eine lange Methode. Nicht mit großen funktionalen Änderungen vermischen.</p></div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Die häufigsten Code Smells</h2>
+    <ul>
+      <li><b>Lange Methode / große Klasse</b>: macht zu viel. Extrahiere Methoden oder Klassen.</li>
+      <li><b>Lange Parameterliste</b>: führe ein Parameter-Objekt ein.</li>
+      <li><b>Duplizierter Code</b>: extrahiere den gemeinsamen Teil.</li>
+      <li><b>Magische Zahlen und Strings</b>: nutze benannte Konstanten.</li>
+      <li><b>Primitive Obsession</b>: Ein <code>String email</code> überall verlangt nach einem Typ <code>Email</code>.</li>
+      <li><b>Toter und auskommentierter Code</b>: Lösche ihn, dafür gibt es die Versionsverwaltung.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884">R. C. Martin · Clean Code (Buch)</a><span>Der Klassiker: Namen, Funktionen, Kommentare, Smells</span></li>
+      <li><a href="https://refactoring.guru/es/refactoring/smells">Refactoring.Guru · Code Smells</a><span>Katalog der Smells mit ihrer Refaktorisierung (auf Spanisch)</span></li>
+      <li><a href="https://martinfowler.com/books/refactoring.html">M. Fowler · Refactoring</a><span>Wie man das Design in kleinen, sicheren Schritten verbessert</span></li>
+      <li><a href="https://martinfowler.com/bliki/BeckDesignRules.html">M. Fowler · Beck Design Rules</a><span>Die vier Regeln des einfachen Designs</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secrets-Management · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="gestion-secretos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Secrets</span>-Management</h1>
+    <p class="lead">Passwörter, Schlüssel und Tokens gehören nicht in den Code: Sie werden getrennt aufbewahrt und beim Start injiziert.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p>Ein <b>Secret</b> ist jedes Datum, das Zugriff gewährt: Datenbankpasswort, Client Secret, API-Key, privater Schlüssel. Goldene Regel: <b>niemals in Git und niemals in Logs</b>.</p>
+      <p>Die Konfiguration im Repository enthält nur eine <b>Lücke</b> (<code>${DB_PASSWORD}</code> oder ein Placeholder wie <code>REPLACEME</code>); der echte Wert liegt in einem <b>Secret-Speicher</b> und wird <b>beim Start</b> der Anwendung <b>injiziert</b>. So lässt sich <b>rotieren</b>, ohne den Code anzufassen.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 220" role="img" aria-label="Das Repository enthält nur Placeholder; der Secret-Speicher hält die echten Werte; beim Start injiziert die Plattform die Werte als Umgebungsvariablen in die Anwendung">
+        <defs>
+          <marker id="gs-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="10" y="20" width="200" height="80" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="110" y="44">Git-Repository</text>
+          <text x="110" y="66" font-size="11" font-weight="400" class="t2">password: ${DB_PASSWORD}</text>
+          <text x="110" y="84" font-size="11" font-weight="400" class="t2">api-key: REPLACEME</text>
+          <rect x="10" y="130" width="200" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="110" y="154">Secret-Speicher</text>
+          <text x="110" y="174" font-size="11" font-weight="400" class="t2">Vault · Secrets Manager</text>
+          <text x="110" y="190" font-size="11" font-weight="400" class="t2">Key Vault · K8s Secret</text>
+          <rect x="280" y="70" width="170" height="80" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="365" y="98">Start</text>
+          <text x="365" y="118" font-size="11" font-weight="400" class="t2">Pipeline / Plattform</text>
+          <text x="365" y="134" font-size="11" font-weight="400" class="t2">füllt die Lücken</text>
+          <rect x="520" y="70" width="190" height="80" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="615" y="98">Laufende Anwendung</text>
+          <text x="615" y="118" font-size="11" font-weight="400" class="t2">DB_PASSWORD im Speicher</text>
+          <text x="615" y="134" font-size="11" font-weight="400" class="t2">(nie im Log)</text>
+        </g>
+        <g fill="none" stroke-width="1.5" stroke="var(--acento)">
+          <path d="M210,60 L278,95" marker-end="url(#gs-f)"/>
+          <path d="M210,165 L278,128" marker-end="url(#gs-f)" stroke="var(--acento-2)"/>
+          <path d="M450,110 L518,110" marker-end="url(#gs-f)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="11" class="t2" text-anchor="middle">
+          <text x="244" y="58" class="t2">Config</text>
+          <text x="244" y="182" class="t2">Werte</text>
+          <text x="484" y="102" class="t2">env</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="application.yml"><code>spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/tareas
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}      # wird beim Start aus der Umgebungsvariable aufgelöst</code></pre>
+    <pre data-archivo="lokal (außerhalb des Repos)"><code># ~/.secretos/tareas.env  → NIEMALS im Projekt
+DB_USER=ana
+DB_PASSWORD=&lt;tu-contraseña&gt;
+
+# Nur in deinem Terminal laden und starten
+set -a; source ~/.secretos/tareas.env; set +a
+mvn spring-boot:run</code></pre>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Speicher</th><th>Was es ist</th></tr></thead>
+        <tbody>
+          <tr><td>HashiCorp Vault</td><td>Cloud-unabhängiger Speicher; erzeugt auch dynamische Secrets (DB-Credentials, die von allein ablaufen). Spring Cloud Vault liest sie beim Start.</td></tr>
+          <tr><td>AWS Secrets Manager</td><td>Secrets mit planbarer automatischer Rotation.</td></tr>
+          <tr><td>AWS SSM Parameter Store</td><td>Konfigurationsparameter; die vom Typ <code>SecureString</code> sind mit KMS verschlüsselt.</td></tr>
+          <tr><td>Azure Key Vault</td><td>Secrets, Schlüssel und Zertifikate in Azure.</td></tr>
+          <tr><td>Kubernetes / OpenShift Secret</td><td>Cluster-Objekt, das als Umgebungsvariable oder Datei im Pod eingebunden wird (aktiviere die Verschlüsselung im Ruhezustand).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Wenn ein Secret geleakt wird</h3>
+    <ol class="pasos">
+      <li><b>Sofort widerrufen und rotieren</b>: Erzeuge ein neues und deploye. Das ist das Wichtigste; den Commit zu löschen reicht nicht (es ist schon in Historie, Forks und Caches).</li>
+      <li><b>Nutzung prüfen</b>: Zugriffslogs des Systems, zu dem es Zugang gab, seit wann es offen lag.</li>
+      <li><b>Historie bereinigen</b>, falls nötig (<code>git filter-repo</code>), und die Zuständigen informieren.</li>
+      <li><b>Wiederholung verhindern</b>: Secret-Scanning in der Pipeline und Pre-Commit-Hooks (GitHub Secret Scanning, Gitleaks).</li>
+    </ol>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Die <code>.env</code> im Projekt</b>: Früher oder später lädt sie jemand hoch. Wenn du sie nutzt: außerhalb des Repos oder ab dem ersten Commit in der <code>.gitignore</code>.</li>
+      <li><b>Die ganze Konfiguration oder den ganzen Request loggen</b>: <code>Authorization</code>-Header, URLs mit <code>?token=</code>, Objekte mit <code>password</code>. Maskiere sie.</li>
+      <li><b>Dasselbe Secret in allen Umgebungen</b>: eins pro Umgebung und pro Anwendung.</li>
+      <li><b>Secrets, die nie rotiert werden</b>: Plane die Rotation ein und lass die App sie ohne manuelles Redeploy neu laden.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP · Secrets Management Cheat Sheet</a><span>Lebenszyklus, Rotation, Erkennung und Reaktion auf Leaks</span></li>
+      <li><a href="https://developer.hashicorp.com/vault/docs">HashiCorp Vault · Dokumentation</a><span>Secrets-Engines, dynamische Secrets und Policies</span></li>
+      <li><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html">AWS Secrets Manager</a><span>Secrets in AWS speichern, lesen und rotieren</span></li>
+      <li><a href="https://learn.microsoft.com/azure/key-vault/general/overview">Azure Key Vault</a><span>Secrets, Schlüssel und Zertifikate in Azure</span></li>
+    </ul>
+    <p class="tenue">Verwandt: <a href="../tokens-servicio/index.html">Service-Accounts</a> · <a href="../kubernetes/index.html">Kubernetes</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

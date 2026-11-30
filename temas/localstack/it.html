@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalStack · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="localstack">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">LocalStack</span></h1>
+    <p class="lead">Un "AWS finto" in un container Docker per sviluppare e testare senza account né costi.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><b>LocalStack</b> è un <b>emulatore di AWS</b> che gira sulla tua macchina dentro Docker. Espone le stesse API di AWS (S3, SQS, SNS, DynamoDB, Lambda, Parameter Store…) in un unico punto d'ingresso: <b><code>http://localhost:4566</code></b>.</p>
+      <p>Il tuo codice, la CLI o gli SDK cambiano solo l'<b>endpoint</b>: invece di parlare con AWS parlano con LocalStack. Ideale per sviluppo locale e test di integrazione senza toccare il cloud reale.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 240" role="img" aria-label="L'applicazione e la CLI puntano a localhost:4566, dove un container LocalStack emula S3, SQS, DynamoDB e altri servizi; in produzione la stessa app punta ad AWS reale">
+        <defs>
+          <marker id="ls-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="40" width="170" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="95" y="62">La tua app (SDK)</text>
+          <text x="95" y="79" font-size="11" class="t2">profilo locale</text>
+          <rect x="10" y="110" width="170" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="95" y="132">aws CLI / lstk aws</text>
+          <text x="95" y="149" font-size="11" class="t2">--endpoint-url</text>
+
+          <rect x="260" y="20" width="360" height="160" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="440" y="44" font-weight="bold">Container LocalStack · localhost:4566</text>
+          <rect x="280" y="60" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="330" y="85">S3</text>
+          <rect x="390" y="60" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="440" y="85">SQS</text>
+          <rect x="500" y="60" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="550" y="85">SNS</text>
+          <rect x="280" y="115" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="330" y="140">DynamoDB</text>
+          <rect x="390" y="115" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="440" y="140">Lambda</text>
+          <rect x="500" y="115" width="100" height="40" rx="8" fill="var(--panel)" stroke="var(--borde)"/><text x="550" y="140">SSM…</text>
+
+          <rect x="660" y="80" width="130" height="50" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-dasharray="5 3"/>
+          <text x="725" y="102">AWS reale</text>
+          <text x="725" y="119" font-size="11" class="t2">solo nel cloud</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#ls-fl)">
+          <path d="M180,65 L258,80"/>
+          <path d="M180,135 L258,120"/>
+        </g>
+        <text x="440" y="215" font-size="12" text-anchor="middle" class="t2">Stesso codice: in locale punta a LocalStack; deployato, ad AWS (senza endpoint speciale).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Avvio">
+        <pre><code># Con Docker direttamente
+docker run --rm -it \
+  -p 127.0.0.1:4566:4566 \
+  -e LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN} \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  localstack/localstack
+
+# È attivo?
+curl http://localhost:4566/_localstack/health</code></pre>
+        <pre data-archivo="compose.yaml"><code>services:
+  localstack:
+    image: localstack/localstack
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"   # serve a Lambda</code></pre>
+        <p class="tenue">Le versioni attuali chiedono un <b>token di account</b> di LocalStack (c'è un piano gratuito) in <code>LOCALSTACK_AUTH_TOKEN</code>. Esiste anche lo strumento <code>lstk</code>, che avvia il container e gestisce il login per te. Altro su compose in <a href="../docker-compose/index.html">Docker Compose</a>.</p>
+      </div>
+      <div class="tab" data-titulo="S3 e SQS di prova">
+        <pre><code># Credenziali finte: LocalStack ne accetta qualsiasi
+export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
+
+# Opzione 1: aws normale con --endpoint-url
+aws --endpoint-url=http://localhost:4566 s3 mb s3://frutas
+aws --endpoint-url=http://localhost:4566 s3 cp manzana.txt s3://frutas/
+aws --endpoint-url=http://localhost:4566 s3 ls s3://frutas
+
+aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name tareas
+aws --endpoint-url=http://localhost:4566 sqs send-message \
+  --queue-url http://localhost:4566/000000000000/tareas --message-body "comprare il pane"
+aws --endpoint-url=http://localhost:4566 sqs receive-message \
+  --queue-url http://localhost:4566/000000000000/tareas
+
+# Opzione 2: un wrapper che mette l'endpoint per te
+awslocal s3 ls          # script classico (awscli-local), oggi segnato come obsoleto
+lstk aws s3 ls          # il suo sostituto</code></pre>
+        <p class="tenue"><code>000000000000</code> è l'id di account fittizio che LocalStack usa di default.</p>
+      </div>
+      <div class="tab" data-titulo="Profilo locale">
+        <pre data-archivo="~/.aws/config"><code>[profile localstack]
+region = us-east-1
+output = json
+endpoint_url = http://localhost:4566</code></pre>
+        <pre data-archivo="~/.aws/credentials"><code>[localstack]
+aws_access_key_id = test
+aws_secret_access_key = test</code></pre>
+        <pre><code>aws s3 ls --profile localstack   # ormai senza --endpoint-url</code></pre>
+      </div>
+    </div>
+    <p>Nei test Java/Python, <a href="../testcontainers/index.html">Testcontainers</a> ha un modulo LocalStack che avvia e ferma il container per te. Cosa è ogni servizio: <a href="../aws/index.html">AWS: i servizi di base</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Dimenticare l'endpoint</b> e creare il bucket nel tuo account AWS reale. Usa un profilo <code>localstack</code> separato.</li>
+      <li><b>Dare per scontato che sia identico ad AWS</b>: alcuni servizi o dettagli (permessi IAM, limiti) non si emulano allo stesso modo. Prova anche in un ambiente reale.</li>
+      <li><b>Perdere i dati allo stop</b>: di default tutto si cancella; se ti serve, attiva la persistenza o crea le risorse con uno script di avvio.</li>
+      <li><b>Lambda che non parte</b>: manca il mount di <code>/var/run/docker.sock</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.localstack.cloud/">Documentazione di LocalStack</a><span>Servizi supportati, configurazione e integrazioni</span></li>
+      <li><a href="https://docs.localstack.cloud/getting-started/installation/">Installazione</a><span>docker run, compose, lstk e token di accesso</span></li>
+      <li><a href="https://docs.localstack.cloud/aws/connecting/aws-cli/">Usare la AWS CLI con LocalStack</a><span>--endpoint-url, profili e lstk aws</span></li>
+      <li><a href="https://github.com/localstack/awscli-local">awscli-local (awslocal)</a><span>Il wrapper classico della CLI</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

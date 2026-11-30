@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Migrationen mit Flyway · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="flyway">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Migrationen mit <span class="degradado">Flyway</span></h1>
+    <p class="lead">Das Datenbankschema, in Git versioniert wie der restliche Code.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>Flyway</b> führt nummerierte SQL-Skripte (<b>Migrationen</b>) der Reihe nach aus: <code>V1__crear_personas.sql</code>, <code>V2__…</code>. Beim Start prüft es in der Tabelle <b><code>flyway_schema_history</code></b>, welche Versionen schon angewendet wurden, und führt nur die neuen aus.</p>
+      <p>So haben alle Umgebungen (dein Laptop, Test, Produktion) <b>dasselbe Schema</b>, mit Historie und ohne manuelle Schritte. Spring Boot führt es beim Start automatisch aus, wenn Flyway im Classpath liegt.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Die Migrationen V1 und V2 stehen bereits in flyway_schema_history; beim Start wendet Flyway nur V3 an, die neue">
+        <defs><marker id="fw-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <text x="20" y="28" font-weight="700">db/migration/</text>
+        <g font-family="var(--mono)" font-size="12">
+          <rect x="20" y="40" width="270" height="34" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="35" y="62">V1__crear_personas.sql</text>
+          <rect x="20" y="84" width="270" height="34" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="35" y="106">V2__crear_mascotas.sql</text>
+          <rect x="20" y="128" width="270" height="34" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2.5"/>
+          <text x="35" y="150">V3__anadir_email.sql</text>
+          <text x="250" y="150" fill="var(--acento)" font-weight="700">NEU</text>
+        </g>
+        <line x1="295" y1="145" x2="400" y2="145" stroke="var(--acento)" stroke-width="2" marker-end="url(#fw-f)"/>
+        <text x="347" y="136" text-anchor="middle" font-size="12">migrate</text>
+        <rect x="405" y="20" width="295" height="160" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+        <text x="552" y="44" text-anchor="middle" font-weight="700" font-family="var(--mono)" font-size="13">flyway_schema_history</text>
+        <line x1="405" y1="54" x2="700" y2="54" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="12">
+          <text x="420" y="74" class="t2">version  script        checksum</text>
+          <text x="420" y="98">1        V1__crear…    a1f3…</text>
+          <text x="420" y="122">2        V2__crear…    9bc0…</text>
+          <text x="420" y="146" fill="var(--acento)">3        V3__anadir…   77de…</text>
+        </g>
+        <text x="552" y="170" text-anchor="middle" font-size="11" class="t2">checksum = Fingerabdruck der Datei</text>
+        <text x="360" y="212" text-anchor="middle" font-size="13" class="t2">V1 und V2 waren schon angewendet: nur V3 läuft und wird in die Historie eingetragen.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="src/main/resources/db/migration/V1__crear_personas.sql"><code>CREATE TABLE personas (
+  id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  edad   INT
+);</code></pre>
+    <pre data-archivo="src/main/resources/db/migration/V3__anadir_email.sql"><code>ALTER TABLE personas ADD COLUMN email VARCHAR(200);</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  flyway:
+    enabled: true                    # Standard, wenn Flyway im Classpath liegt
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate             # Hibernate prüft nur; das Schema gehört Flyway</code></pre>
+
+    <h3>Dateinamen</h3>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Präfix</th><th>Beispiel</th><th>Wann es läuft</th></tr></thead>
+        <tbody>
+          <tr><td><code>V</code> versioniert</td><td><code>V3__anadir_email.sql</code></td><td><b>Genau einmal</b>, in Versionsreihenfolge. Zwei Unterstriche zwischen Version und Beschreibung.</td></tr>
+          <tr><td><code>R</code> wiederholbar</td><td><code>R__vista_personas_adultas.sql</code></td><td>Jedes Mal, wenn sich der Inhalt ändert (Checksum), nach den versionierten. Nützlich für Views oder Funktionen, die mit <code>CREATE OR REPLACE</code> neu angelegt werden.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Baseline: mit einer bereits existierenden Datenbank starten</h3>
+    <p>Hat die Datenbank schon von Hand erstellte Tabellen, markiert <b>Baseline</b> eine Anfangsversion als „bereits angewendet" und Flyway führt nur die späteren aus:</p>
+    <pre><code>spring.flyway.baseline-on-migrate=true
+spring.flyway.baseline-version=1      # V1 gilt als erledigt; es geht bei V2 los</code></pre>
+
+    <p class="nota">Alternative: <b>Liquibase</b> macht dasselbe, beschreibt die Änderungen aber in <i>Changelogs</i> (XML, YAML, JSON oder SQL) und erlaubt deklarierte Rollbacks. Flyway ist einfacher (reines SQL); Liquibase flexibler.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Eine bereits angewendete Migration bearbeiten</b>: Ihre Checksum ändert sich und Flyway schlägt beim Start fehl (<i>Checksum Mismatch</i>). <b>Niemals</b> anfassen: Erstelle eine neue <code>V4__…</code>, die korrigiert.</li>
+      <li><b>Zwei Branches mit derselben Version</b> (<code>V5</code> in beiden): Konflikt beim Merge. Nummeriere vor dem Integrieren um oder nutze Versionen mit Datum (<code>V20261130_1__…</code>).</li>
+      <li><b>Nur ein Unterstrich</b> (<code>V1_crear.sql</code>): Flyway erkennt sie nicht als Migration.</li>
+      <li><b>Flyway mit <code>ddl-auto: update</code> mischen</b>: zwei Eigentümer des Schemas. Hibernate nur auf <code>validate</code>. Siehe <a href="../jpa-hibernate/index.html">JPA und Hibernate</a>.</li>
+      <li><b>Migrationen, die große Tabellen sperren</b> (eine <code>NOT NULL</code>-Spalte mit Default bei Millionen Zeilen hinzufügen): Teste sie vorher mit Daten in realer Größe.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://documentation.red-gate.com/flyway">Flyway · Dokumentation</a><span>Offizielle Doku: Konzepte, Befehle und Konfiguration</span></li>
+      <li><a href="https://documentation.red-gate.com/fd/migrations-271585107.html">Flyway · Migrations</a><span>Versioniert, wiederholbar und Namensregeln</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/how-to/data-initialization.html">Spring Boot · Database Initialization</a><span>Wie Spring Boot Flyway und Liquibase einbindet</span></li>
+      <li><a href="https://docs.liquibase.com/">Liquibase · Dokumentation</a><span>Die Alternative auf Changelog-Basis</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

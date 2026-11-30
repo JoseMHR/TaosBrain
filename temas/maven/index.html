@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maven · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="maven">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Maven</span></h1>
+    <p class="lead">Construye proyectos Java a partir de un <code>pom.xml</code>: dependencias, fases y plugins.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>Maven</b> es la herramienta de build más extendida en Java. En el <b><code>pom.xml</code></b> declaras las <b>coordenadas</b> del proyecto (<code>groupId:artifactId:version</code>), sus <b>dependencias</b> y sus <b>plugins</b>; Maven descarga lo necesario y ejecuta un <b>ciclo de vida</b> fijo de fases.</p>
+      <p>Pedir una fase ejecuta <b>todas las anteriores</b>: <code>mvn package</code> valida, compila y pasa los tests antes de empaquetar.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Ciclo de vida por defecto de Maven en orden: validate, compile, test, package, verify, install y deploy. Cada fase ejecuta las anteriores. package genera el jar en target, install lo copia al repositorio local ~/.m2 y deploy lo sube al repositorio remoto. clean es un ciclo aparte que borra target">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <text x="20" y="24" font-size="12" class="t2">ciclo aparte</text>
+        <rect x="20" y="34" width="80" height="50" rx="8" fill="var(--peligro)" fill-opacity=".15" stroke="var(--peligro)"/>
+        <text x="60" y="64" text-anchor="middle" font-size="13" font-weight="700">clean</text>
+        <text x="60" y="104" text-anchor="middle" font-size="10" class="t2">borra target/</text>
+        <text x="130" y="24" font-size="12" class="t2">ciclo por defecto (default) →</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="130" y="34" width="78" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="169" y="64">validate</text>
+          <rect x="218" y="34" width="78" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="257" y="64">compile</text>
+          <rect x="306" y="34" width="78" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="345" y="64">test</text>
+          <rect x="394" y="34" width="78" height="50" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/><text x="433" y="64" font-weight="700">package</text>
+          <rect x="482" y="34" width="78" height="50" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="521" y="64">verify</text>
+          <rect x="570" y="34" width="78" height="50" rx="8" fill="var(--acento-2)" fill-opacity=".18" stroke="var(--acento-2)"/><text x="609" y="64" font-weight="700">install</text>
+          <rect x="658" y="34" width="78" height="50" rx="8" fill="var(--ok)" fill-opacity=".15" stroke="var(--ok)"/><text x="697" y="64" font-weight="700">deploy</text>
+        </g>
+        <g font-size="10" text-anchor="middle" class="t2">
+          <text x="169" y="104" class="t2">pom correcto</text>
+          <text x="257" y="104" class="t2">src/main → .class</text>
+          <text x="345" y="104" class="t2">unitarios</text>
+          <text x="433" y="104" class="t2">target/*.jar</text>
+          <text x="521" y="104" class="t2">integración</text>
+          <text x="609" y="104" class="t2">→ ~/.m2 local</text>
+          <text x="697" y="104" class="t2">→ repo remoto</text>
+        </g>
+        <!-- barra de "ejecuta todo lo anterior" -->
+        <line x1="130" y1="140" x2="644" y2="140" stroke="var(--acento)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <text x="390" y="162" text-anchor="middle" font-size="12"><tspan font-weight="700">mvn install</tspan> ejecuta validate → compile → test → package → verify → install</text>
+        <text x="390" y="190" text-anchor="middle" font-size="11" class="t2">Los plugins enganchan sus goals a las fases (p. ej. surefire a test, failsafe a verify, jar a package).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="pom.xml"><code>&lt;project&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;!-- Parent POM: hereda versiones, plugins y configuración --&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;4.0.0&lt;/version&gt;   &lt;!-- la de Spring Boot que uses --&gt;
+  &lt;/parent&gt;
+
+  &lt;!-- Coordenadas --&gt;
+  &lt;groupId&gt;com.ejemplo.tienda&lt;/groupId&gt;
+  &lt;artifactId&gt;pedidos-api&lt;/artifactId&gt;
+  &lt;version&gt;1.4.0-SNAPSHOT&lt;/version&gt;
+
+  &lt;properties&gt;
+    &lt;java.version&gt;21&lt;/java.version&gt;
+    &lt;spring-cloud.version&gt;…&lt;/spring-cloud.version&gt;   &lt;!-- la compatible con tu Boot --&gt;
+  &lt;/properties&gt;
+
+  &lt;!-- Fija versiones sin añadir dependencias; un BOM se importa así --&gt;
+  &lt;dependencyManagement&gt;
+    &lt;dependencies&gt;
+      &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.cloud&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-cloud-dependencies&lt;/artifactId&gt;
+        &lt;version&gt;${spring-cloud.version}&lt;/version&gt;
+        &lt;type&gt;pom&lt;/type&gt;
+        &lt;scope&gt;import&lt;/scope&gt;
+      &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+  &lt;/dependencyManagement&gt;
+
+  &lt;dependencies&gt;
+    &lt;dependency&gt;   &lt;!-- sin &lt;version&gt;: la pone el parent/BOM --&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+      &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+      &lt;scope&gt;provided&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre>
+
+    <div class="tabla-scroll">
+      <table>
+        <tr><th>Scope</th><th>Compila</th><th>Tests</th><th>Va en el jar/runtime</th><th>Ejemplo</th></tr>
+        <tr><td><code>compile</code> (defecto)</td><td class="si">sí</td><td class="si">sí</td><td class="si">sí</td><td>spring-boot-starter-web</td></tr>
+        <tr><td><code>provided</code></td><td class="si">sí</td><td class="si">sí</td><td class="no">no</td><td>lombok, servlet API</td></tr>
+        <tr><td><code>runtime</code></td><td class="no">no</td><td class="si">sí</td><td class="si">sí</td><td>driver JDBC</td></tr>
+        <tr><td><code>test</code></td><td class="no">no</td><td class="si">sí</td><td class="no">no</td><td>junit, mockito</td></tr>
+        <tr><td><code>import</code></td><td colspan="4">solo en <code>dependencyManagement</code> con <code>type pom</code>: importa un BOM</td></tr>
+      </table>
+    </div>
+
+    <pre data-archivo="terminal"><code>mvn clean install                  # build completo y lo instala en ~/.m2
+mvn clean install -DskipTests      # compila los tests pero no los ejecuta
+mvn clean verify                   # como el CI: tests unitarios + integración, sin instalar
+mvn -pl pedidos-core -am install   # solo un módulo (-pl) y los que necesita (-am)
+mvn dependency:tree -Dincludes=com.fasterxml.jackson.core   # ¿quién trae esta dependencia?
+mvn -U clean install               # fuerza a revisar SNAPSHOTs remotos
+mvn help:effective-pom             # el pom final tras heredar del parent</code></pre>
+
+    <div class="nota aviso"><b>¿Por qué siempre <code>clean</code>?</b> Los generadores de código (MapStruct, Lombok, OpenAPI Generator…) escriben en <code>target/generated-sources</code>. Un build incremental puede dejar <b>clases generadas viejas</b> y dar errores falsos como <code>cannot find symbol</code> en ficheros que no has tocado. <code>clean</code> borra <code>target/</code> y lo regenera todo.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Poner versión a dependencias que ya gestiona el parent o un BOM</b>: acabas con versiones desalineadas. Deja que las fije <code>dependencyManagement</code>.</li>
+      <li><b>Confundir <code>dependencyManagement</code> con <code>dependencies</code></b>: el primero solo fija versiones; no añade nada al classpath.</li>
+      <li><b>Conflictos de versiones transitivas</b>: Maven elige la "más cercana" en el árbol. Diagnostica con <code>dependency:tree</code> y fija la versión en <code>dependencyManagement</code>.</li>
+      <li><b><code>-Dmaven.test.skip=true</code> en vez de <code>-DskipTests</code></b>: el primero ni compila los tests y puede romper módulos que dependen de un <code>test-jar</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html">Introduction to the Build Lifecycle</a><span>Ciclos clean/default/site, fases y cómo se enlazan los plugins</span></li>
+      <li><a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html">Introduction to the Dependency Mechanism</a><span>Scopes, transitividad, dependencyManagement y BOM</span></li>
+      <li><a href="https://maven.apache.org/pom.html">POM Reference</a><span>Todos los elementos del pom.xml: parent, módulos, build y perfiles</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

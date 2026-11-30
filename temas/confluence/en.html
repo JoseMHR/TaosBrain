@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confluence · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="confluence">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Confluence</span>, the team wiki</h1>
+    <p class="lead">Spaces, page tree, templates, macros and how to find anything with CQL.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Confluence</b> is the <a href="../atlassian/index.html">Atlassian</a> wiki: a place where the team writes documentation that outlives a ticket (guides, decisions, meeting notes).</p>
+      <p>It is organized in <b>spaces</b> (one per team or topic) and, inside each, a <b>page tree</b>. Every page keeps its <b>version history</b>, can embed <a href="../jira/index.html">Jira</a> tickets and can be searched with <b>CQL</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 290" role="img" aria-label="A DEV space with a home page and a tree: Guides (Local setup, Deployment), Decisions (ADR-001 Use PostgreSQL) and Meeting notes. On the right, space permissions and page restrictions">
+        <g font-size="13">
+          <rect x="20" y="20" width="200" height="44" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="120" y="40" text-anchor="middle" font-weight="700">DEV space</text><text x="120" y="56" text-anchor="middle" font-size="11" class="t2">space key: DEV</text>
+          <g stroke="var(--borde)" stroke-width="2" fill="none">
+            <path d="M50 64 V265"/><path d="M50 90 H70"/><path d="M50 130 H70"/><path d="M50 210 H70"/><path d="M50 265 H70"/>
+            <path d="M100 145 V180"/><path d="M100 160 H120"/><path d="M100 180 H120"/>
+            <path d="M100 225 V235"/><path d="M100 235 H120"/>
+          </g>
+          <rect x="70" y="77" width="150" height="26" rx="6" fill="var(--panel)" stroke="var(--acento)"/><text x="80" y="95">Home</text>
+          <rect x="70" y="117" width="150" height="26" rx="6" fill="var(--panel)" stroke="var(--acento)"/><text x="80" y="135">Guides</text>
+          <text x="125" y="165">Local setup</text><text x="125" y="185">Deployment</text>
+          <rect x="70" y="197" width="150" height="26" rx="6" fill="var(--panel)" stroke="var(--acento)"/><text x="80" y="215">Decisions</text>
+          <text x="125" y="240" font-size="12">ADR-001 Use PostgreSQL</text>
+          <rect x="70" y="252" width="150" height="26" rx="6" fill="var(--panel)" stroke="var(--acento)"/><text x="80" y="270">Meeting notes</text>
+          <text x="240" y="176" font-size="12" class="t2">← child pages</text>
+
+          <rect x="400" y="20" width="300" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="416" y="44" font-weight="700">Permissions</text>
+          <text x="416" y="68" font-size="12">1. Space: who can view, edit and admin</text>
+          <text x="416" y="90" font-size="12">2. Page restrictions: narrow it further</text>
+          <text x="416" y="112" font-size="12" class="t2">A page never grants more than the space</text>
+
+          <rect x="400" y="150" width="300" height="126" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="416" y="174" font-weight="700">Every page has</text>
+          <text x="416" y="198" font-size="12">• History: compare and restore versions</text>
+          <text x="416" y="220" font-size="12">• Comments and mentions (@person)</text>
+          <text x="416" y="242" font-size="12">• Labels to group and search</text>
+          <text x="416" y="264" font-size="12">• A numeric ID in the URL (…/pages/123456)</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Templates">
+        <p>When you create a page you can start from a <b>template</b>. The most useful ones for a development team:</p>
+        <ul>
+          <li><b>Meeting notes</b>: attendees, topics, decisions and action items with an owner.</li>
+          <li><b>Decision</b>: context, options, decision made (equivalent to an ADR, <i>Architecture Decision Record</i>).</li>
+          <li><b>How-to article</b> (<i>how-to</i>): numbered steps for a repeatable task.</li>
+          <li><b>Retrospective</b> and <b>product requirements</b>.</li>
+        </ul>
+        <p>A space admin can create custom templates (e.g. "Service guide").</p>
+      </div>
+      <div class="tab" data-titulo="Useful macros">
+        <p>Macros are inserted by typing <code>/</code> in the editor (Cloud) and add dynamic content.</p>
+        <div class="tabla-scroll"><table>
+          <thead><tr><th>Macro</th><th>What for</th></tr></thead>
+          <tbody>
+            <tr><td><b>Table of contents</b> (<i>Table of contents</i>)</td><td>Automatic table of contents built from the headings</td></tr>
+            <tr><td><b>Status</b> (<i>Status</i>)</td><td>Colored label: <span class="chip">IN PROGRESS</span> <span class="chip">DONE</span></td></tr>
+            <tr><td><b>Jira</b></td><td>Embeds a ticket or a table of tickets from a <a href="../jql/index.html">JQL</a> query; it updates itself</td></tr>
+            <tr><td><b>Code block</b></td><td>Code with syntax highlighting</td></tr>
+            <tr><td><b>Panel</b> info / note / warning</td><td>Highlight a tip or a warning</td></tr>
+            <tr><td><b>Expand</b></td><td>Hide long details behind a collapsible section</td></tr>
+            <tr><td><b>Children display</b> / <b>Page tree</b></td><td>List subpages automatically</td></tr>
+            <tr><td><b>Excerpt</b> + <b>Excerpt include</b></td><td>Write a text once and reuse it on several pages</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="tab" data-titulo="Versions">
+        <ul>
+          <li>Every time you publish, a <b>version</b> is saved. Menu <i>••• → Page history</i>.</li>
+          <li>You can <b>compare</b> two versions (changes highlighted) and <b>restore</b> an earlier one.</li>
+          <li>Add a comment when publishing important changes: it shows up in the history.</li>
+          <li>Several people can edit at the same time (collaborative editing); there is no need to "lock" the page.</li>
+        </ul>
+      </div>
+      <div class="tab" data-titulo="Search with CQL">
+        <p><b>CQL</b> (Confluence Query Language) is Confluence's equivalent of JQL. It is used in advanced search, in some macros and in the REST API.</p>
+<pre><code>space = DEV AND type = page AND title ~ "deployment"
+space = DEV AND text ~ "docker" ORDER BY lastmodified DESC
+ancestor = 123456                     -- everything under that page
+type = page AND label = "onboarding"
+lastmodified &gt;= now("-7d")            -- changed in the last week
+creator = currentUser() AND type = blogpost
+space in (DEV, OPS) AND contributor = currentUser()</code></pre>
+        <ul>
+          <li><code>title ~</code> searches the title; <code>text ~</code> the whole content.</li>
+          <li><code>ancestor</code> uses the page's <b>numeric ID</b> (it is in its URL).</li>
+          <li><code>type</code>: <code>page</code>, <code>blogpost</code>, <code>comment</code>, <code>attachment</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Orphan pages</b> created at the root of the space: move them to their place in the tree so people can find them.</li>
+      <li><b>Copy-pasting</b> the same text into ten pages: use links or the excerpt macro.</li>
+      <li><b>Documentation nobody maintains</b>: add a date or a status macro and an owner; delete or archive what is obsolete.</li>
+      <li><b>Pasting passwords or tokens</b> into a page "because it is private": the history keeps them even if you delete them.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://support.atlassian.com/confluence-cloud/">Confluence Cloud · Documentation</a><span>Spaces, pages, templates, permissions and history</span></li>
+      <li><a href="https://support.atlassian.com/confluence-cloud/docs/what-are-macros/">What are macros</a><span>List of macros and how to insert them</span></li>
+      <li><a href="https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/">Advanced searching using CQL</a><span>CQL fields, operators and functions</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

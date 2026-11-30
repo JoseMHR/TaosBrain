@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .prompt-anotado .parte { display: grid; grid-template-columns: 7.5rem 1fr; gap: .7rem; align-items: start; margin: .45rem 0; padding: .45rem .7rem; border-left: 3px solid var(--acento); border-radius: 6px; background: var(--panel-2); font-size: .9rem; }
+    .prompt-anotado .parte .chip { justify-content: center; font-weight: 600; color: var(--acento); }
+    .prompt-anotado .parte code { background: none; padding: 0; white-space: pre-wrap; }
+    .prompt-malo { padding: .7rem; border-left: 3px solid var(--peligro); border-radius: 6px; background: var(--panel-2); }
+    @media (max-width: 560px) { .prompt-anotado .parte { grid-template-columns: 1fr; gap: .3rem; } }
+  </style>
+</head>
+<body data-tema="prompt-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Prompt <span class="degradado">engineering</span></h1>
+    <p class="lead">Como escrever uma instrução clara: papel, contexto, tarefa, formato e exemplos.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>É a arte de escrever instruções para um LLM de modo a que faça <b>o que quer à primeira</b> e de forma <b>repetível</b>. A regra de ouro: escreva-lhe como a um <b>colega brilhante que acabou de chegar</b> e não sabe nada do seu projeto.</p>
+      <p>Um bom prompt costuma ter <b>papel</b>, <b>contexto</b> (e o porquê), <b>tarefa</b> concreta, <b>formato</b> de saída, <b>exemplos</b> (few-shot) e <b>restrições</b>. Não é preciso usar todos sempre.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <span class="etq tenue">Prompt mau</span>
+      <div class="prompt-malo"><code>Resume estas avaliações.</code>
+        <p class="tenue" style="margin:.4rem 0 0">Para quem? Que comprimento? O que interessa: queixas, elogios, números? O modelo tem de adivinhar.</p>
+      </div>
+      <span class="etq tenue" style="display:block;margin-top:1rem">Prompt bom, anotado por partes</span>
+      <div class="prompt-anotado">
+        <div class="parte"><span class="chip">Papel</span><code>És analista de apoio ao cliente de uma loja online.</code></div>
+        <div class="parte"><span class="chip">Contexto</span><code>Entre &lt;avaliacoes&gt; tens as 40 avaliações do último mês. O resumo será lido pela equipa de produto para decidir o que corrigir primeiro.</code></div>
+        <div class="parte"><span class="chip">Tarefa</span><code>Identifica os 3 problemas mais repetidos e quantas avaliações menciona cada um.</code></div>
+        <div class="parte"><span class="chip">Formato</span><code>Devolve uma tabela Markdown: problema | nº de avaliações | citação literal de exemplo.</code></div>
+        <div class="parte"><span class="chip">Exemplo</span><code>&lt;exemplo&gt;Envio atrasado | 12 | "chegou uma semana tarde"&lt;/exemplo&gt;</code></div>
+        <div class="parte"><span class="chip">Restrições</span><code>Usa só o que as avaliações dizem. Se não houver 3 problemas claros, diz. Nada de texto fora da tabela.</code></div>
+        <div class="parte"><span class="chip">Dados</span><code>&lt;avaliacoes&gt; … &lt;/avaliacoes&gt;</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <ol class="pasos">
+      <li><b>Seja claro e direto.</b> Diga o que quer em positivo («responda em 3 pontos») melhor do que o que não quer («não te enroles»).</li>
+      <li><b>Explique o porquê.</b> «Será lido por um leitor de voz, por isso nada de Markdown» funciona melhor do que uma ordem solta.</li>
+      <li><b>Separe instruções e dados</b> com etiquetas tipo <code>&lt;documento&gt;</code>. Com textos longos, ponha os dados em cima e a pergunta no fim.</li>
+      <li><b>Use 2-5 exemplos variados</b> quando o formato importa: valem mais que mil regras.</li>
+      <li><b>Teste com casos reais</b> e mude uma coisa de cada vez. Um prompt é código: versiona-se e avalia-se.</li>
+    </ol>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Dar como garantido o contexto</b>: o que é óbvio para si (o projeto, o público, o objetivo) o modelo não sabe.</li>
+      <li><b>Exemplos todos iguais</b>: o modelo copia até os detalhes acidentais. Varie-os.</li>
+      <li><b>Misturar dados e instruções sem delimitar</b>: o modelo pode obedecer a texto que vinha nos dados (prompt injection).</li>
+      <li><b>Prompts quilométricos cheios de casos limite</b>: melhor poucas regras claras e exemplos representativos.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic · Prompting best practices</a><span>Clareza, exemplos, etiquetas XML, papel e encadeamento de prompts</span></li>
+      <li><a href="https://platform.openai.com/docs/guides/prompt-engineering">OpenAI · Prompt engineering</a><span>Estratégias gerais, mensagens de sistema e few-shot</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies">Google AI · Prompt design strategies</a><span>Instruções, exemplos, prefixos e formato de resposta</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

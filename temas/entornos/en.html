@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environments: development, QA, pre-production and production · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="entornos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Environments</span></h1>
+    <p class="lead">Local, development, QA, pre-production and production: what each one is for and how a change moves from one to the next.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>An <b>environment</b> is a complete installation of the application with its configuration, its data and its dependencies. Several are chained together, from least to most similar to the real thing, to find bugs <b>before</b> they reach users.</p>
+      <p>The golden rule: you build <b>a single artifact</b> and <b>promote</b> that same one from environment to environment; the only thing that changes is the <b>configuration</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 230" role="img" aria-label="Chain of environments: local, dev, QA, pre and production. The same artifact 1.5.0 is promoted through all of them; the configuration changes and data goes from mocks to real">
+        <g stroke-width="2">
+          <rect x="10" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <rect x="172" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="334" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="496" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <rect x="658" y="60" width="135" height="80" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="15" font-weight="bold" text-anchor="middle">
+          <text x="77" y="90">Local</text>
+          <text x="239" y="90">Dev</text>
+          <text x="401" y="90">QA</text>
+          <text x="563" y="90">Pre / staging</text>
+          <text x="725" y="90">Production</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="77" y="112">your machine</text>
+          <text x="239" y="112">integration</text>
+          <text x="401" y="112">functional testing</text>
+          <text x="563" y="112">copy of production</text>
+          <text x="725" y="112">real users</text>
+          <text x="77" y="128">developer</text>
+          <text x="239" y="128">developers</text>
+          <text x="401" y="128">QA / testers</text>
+          <text x="563" y="128">QA + business</text>
+          <text x="725" y="128">monitoring</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2">
+          <path d="M145,100 L172,100"/><path d="M307,100 L334,100"/><path d="M469,100 L496,100"/><path d="M631,100 L658,100"/>
+        </g>
+        <rect x="172" y="20" width="621" height="26" rx="6" fill="none" stroke="var(--ok)" stroke-width="2"/>
+        <text x="482" y="38" font-size="13" text-anchor="middle" font-weight="bold">same artifact: personas-api 1.5.0 (promote, don't rebuild)</text>
+        <defs>
+          <linearGradient id="g-datos" x1="0" x2="1">
+            <stop offset="0" stop-color="var(--acento-2)"/>
+            <stop offset="1" stop-color="var(--peligro)"/>
+          </linearGradient>
+        </defs>
+        <rect x="10" y="165" width="783" height="10" rx="5" fill="url(#g-datos)"/>
+        <g font-size="12">
+          <text x="10" y="200">mocks · made-up data</text>
+          <text x="401" y="200" text-anchor="middle">test data</text>
+          <text x="793" y="200" text-anchor="end">real data · restricted access</text>
+        </g>
+        <text x="401" y="222" font-size="11" class="t2" text-anchor="middle">the further right, the closer to reality and the stricter the change control</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Environment</th><th>What for</th><th>External dependencies</th><th>Who tests</th></tr></thead>
+        <tbody>
+          <tr><td>Local</td><td>Coding and debugging</td><td>Mocks (e.g. WireMock), containers (<a href="../testcontainers/index.html">Testcontainers</a>)</td><td>You: unit and integration tests</td></tr>
+          <tr><td>Dev</td><td>Checking that your change works alongside everyone else's</td><td>Mocks or dev services, sometimes unstable</td><td>Developers</td></tr>
+          <tr><td>QA / test</td><td>Testing stories and regression</td><td>Real test services, test data</td><td>QA / testers, automated E2E tests</td></tr>
+          <tr><td>Pre / staging</td><td>Dress rehearsal: same infrastructure and versions as production</td><td>Like production, with anonymised data</td><td>QA, business (acceptance), performance tests</td></tr>
+          <tr><td>Production</td><td>Real users</td><td>Real</td><td>Nobody "tests": it is monitored (<a href="../observabilidad/index.html">observability</a>, <a href="../apm/index.html">APM</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Configuration per environment</h3>
+    <p>The code is the same; URLs, credentials and flags change. In Spring Boot, with <b>profiles</b>: one common file and one per environment, chosen at startup. Secrets arrive through environment variables or a secrets manager, never in the file.</p>
+    <pre data-archivo="application.yml (common)"><code>app:
+  saludo: "Hello"
+  libros-url: http://localhost:8081</code></pre>
+    <pre data-archivo="application-qa.yml"><code>app:
+  libros-url: https://libros.qa.ejemplo.com
+  clave-api: ${LIBROS_API_KEY}     # injected by the deployment</code></pre>
+    <pre data-archivo="Startup"><code>java -jar personas-api-1.5.0.jar --spring.profiles.active=qa
+# or in Kubernetes/OpenShift: variable SPRING_PROFILES_ACTIVE=qa + ConfigMap and Secret</code></pre>
+    <p class="tenue">Details in <a href="../spring-boot/index.html">Spring Boot</a> and <a href="../kubernetes/index.html">Kubernetes</a>; the pipeline that promotes, in <a href="../github-actions/index.html">GitHub Actions</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Rebuilding for each environment</b>: what reaches production is not what was tested.</li>
+      <li><b>"It works on my machine"</b>: different versions of Java, database or configuration between environments. Bring local closer to the others with containers.</li>
+      <li><b>Real customer data in lower environments</b>: legal and security risk. Use made-up or anonymised data.</li>
+      <li><b>Testing in production "just for a moment"</b> or changing configuration by hand without leaving a trace.</li>
+      <li><b>Skipping pre</b> with infrastructure or performance changes: that's exactly where they show up.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://12factor.net/es/config">The Twelve-Factor App · Config</a><span>Store config in the environment</span></li>
+      <li><a href="https://12factor.net/es/dev-prod-parity">The Twelve-Factor App · Dev/prod parity</a><span>Keep environments as similar as possible</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Boot · Profiles</a><span>Files and properties per profile</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>Configuration precedence order</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

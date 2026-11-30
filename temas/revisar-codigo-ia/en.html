@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reviewing AI-generated code · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .pasadas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1rem 0; }
+    .pasadas .p { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 1rem; position: relative; }
+    .pasadas .p .n { position: absolute; top: -14px; left: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--acento), var(--acento-2)); }
+    .pasadas .p h4 { margin: .5rem 0 .3rem; }
+    .pasadas .p ul { margin: 0; padding-left: 1.1em; font-size: .9rem; }
+    .radio { display: grid; gap: .4rem; margin: 1rem 0; }
+    .radio div { border-radius: 10px; padding: .55rem .9rem; font-size: .92rem; border: 1px solid var(--borde); background: var(--panel); }
+    .radio b { color: var(--acento); }
+    @media (max-width: 760px) { .pasadas { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="revisar-codigo-ia">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Reviewing <span class="degradado">AI-generated code</span></h1>
+    <p class="lead">When the agent writes in minutes what used to take hours, review becomes the bottleneck. What failures to expect, how to review quickly without missing what matters, and what to rely on.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Reviewing an agent's code</b> means reading its diff with a critical eye before approving it. The agent writes very fast, and almost always code that <b>compiles and looks right</b>, so the failures are subtle: extra changes, edge cases, tests that test nothing, or duplicated logic.</p>
+      <p>The technique: leave the mechanical part to tools and review in <b>three passes</b> (intent, correctness and maintainability). If you sign it, it's yours.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Reviewing an agent's code: the diff first goes through automated checks and then through three human passes (intent, correctness and maintainability) before it is approved.">
+        <defs>
+          <marker id="fl-revisar-codigo-ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="20" y="40" width="150" height="64" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="95" y="68" text-anchor="middle" font-size="14" font-weight="600">Agent's diff</text>
+        <text x="95" y="86" text-anchor="middle" class="t2" font-size="12">compiles, looks fine</text>
+        <path d="M170 72 L208 72" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="210" y="40" width="170" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="295" y="68" text-anchor="middle" font-size="14" font-weight="600">Machines</text>
+        <text x="295" y="86" text-anchor="middle" class="t2" font-size="12">build, tests, analysis</text>
+        <path d="M380 72 L418 72" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="420" y="15" width="320" height="225" rx="12" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="580" y="38" text-anchor="middle" font-size="14" font-weight="600">Your review: three passes</text>
+        <rect x="435" y="52" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="74" text-anchor="middle" font-size="14" font-weight="600">1 · Intent</text>
+        <text x="580" y="92" text-anchor="middle" class="t2" font-size="11">does it solve what was asked, and only that?</text>
+        <rect x="435" y="114" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="136" text-anchor="middle" font-size="14" font-weight="600">2 · Correctness</text>
+        <text x="580" y="154" text-anchor="middle" class="t2" font-size="12">edge cases, contracts, data</text>
+        <rect x="435" y="176" width="290" height="52" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="1.5"/>
+        <text x="580" y="198" text-anchor="middle" font-size="14" font-weight="600">3 · Maintainability</text>
+        <text x="580" y="216" text-anchor="middle" class="t2" font-size="12">conventions, reuse, tests</text>
+        <path d="M420 200 L382 200" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-revisar-codigo-ia)"/>
+        <rect x="20" y="170" width="360" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="200" y="196" text-anchor="middle" font-size="14" font-weight="600">Approve</text>
+        <text x="200" y="214" text-anchor="middle" class="t2" font-size="12">only what you have read: if you sign it, it's yours</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li>An agent's code <b>compiles and looks right</b> almost every time; the failures are subtler: wrong diagnosis, extra changes, tests that test nothing, duplicated logic.</li>
+        <li>Review in <b>three passes</b>: <b>intent</b> (does it solve what was asked, and only that?), <b>correctness</b> (edge cases, contracts, data) and <b>maintainability</b> (conventions, reuse, tests).</li>
+        <li>Leave the mechanical part to machines (build, PMD, Sonar, Devin Review) and spend your attention on what no sensor sees well: <b>was this what needed doing?</b></li>
+        <li>If you sign it, it's yours: a diff you haven't read is not approved or pushed.</li>
+      </ul>
+    </div>
+    <div class="nota hecho">Devin puts it this way in its Devin Review documentation: <i>"As coding agents become more prevalent, the bottleneck shifts from writing code to reviewing it."</i></div>
+  </section>
+
+  <section id="fallos">
+    <h2>Typical agent failures</h2>
+    <p>Birgitta Böckeler (Thoughtworks) classifies them by their <b>blast radius</b>: the further they reach, the later they are discovered.</p>
+    <div class="radio">
+      <div><b>Before the commit</b> — it doesn't work, wrong diagnosis (it goes down the wrong path). You notice quickly: it slows you down, but rarely reaches the PR.</div>
+      <div><b>In the PR / the team</b> — out-of-scope changes, reformatted files, a huge PR, ignoring the repo's conventions. It creates friction in review.</div>
+      <div><b>Long term</b> — duplicated logic instead of reuse, brute-force solutions, over-engineering, brittle or empty tests. This is the most expensive: it is discovered months later.</div>
+    </div>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Failure</th><th>How it shows up in the PR</th></tr></thead>
+      <tbody>
+        <tr><td>Scope creep</td><td>"Fixed the bug" + 6 refactored files nobody asked for</td></tr>
+        <tr><td>Plausible but wrong</td><td>Compiles, looks good, fails with real data (null, empty list, another country)</td></tr>
+        <tr><td>Wrong diagnosis</td><td>Changes the configuration to "fix" something whose cause was elsewhere</td></tr>
+        <tr><td>Duplicating instead of reusing</td><td>A new method that does the same as an existing shared service</td></tr>
+        <tr><td>Tests that don't test</td><td>Asserts on the mock, <code>assertNotNull</code> on everything, tests that pass without the change</td></tr>
+        <tr><td>Made-up verification</td><td>"All tests pass" without having run them</td></tr>
+        <tr><td>Touching what it shouldn't</td><td>Existing tests "adjusted" so they pass, renamed Dto fields</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">According to Böckeler, automated sensors are good at catching structural issues (duplication, complexity, coverage, style), but <b>none reliably detects</b> a wrong diagnosis, unnecessary functionality or a misunderstood instruction. That is where your review is needed.</div>
+  </section>
+
+  <section id="tres-pasadas">
+    <h2>Three-pass review</h2>
+    <div class="pasadas">
+      <div class="p"><span class="n">1</span><h4>Intent</h4><ul>
+        <li>Does it solve the ticket and its acceptance criteria, and nothing more?</li>
+        <li>Does the diagnosis make sense? Ask the agent to explain it.</li>
+        <li><code>git diff --stat</code>: are there files you didn't expect?</li>
+        <li>Does it touch contracts (DTOs, external client models, OpenAPI) in a compatible way?</li></ul></div>
+      <div class="p"><span class="n">2</span><h4>Correctness</h4><ul>
+        <li>Edge cases: null, empty, out-of-range values, several countries or customers.</li>
+        <li>Errors: are exceptions propagated or swallowed without a log?</li>
+        <li>Data: does it log PII? Does it validate inputs with <code>@Pattern</code>?</li>
+        <li>Concurrency: <code>CompletableFuture</code>, caches, shared state.</li></ul></div>
+      <div class="p"><span class="n">3</span><h4>Maintainability</h4><ul>
+        <li>Repo conventions (layers, names, mappers, Javadoc).</li>
+        <li>Does it reuse what already exists?</li>
+        <li>Tests: same style as the class, one per behavior, nothing extra.</li>
+        <li>Formatting only on the lines touched.</li></ul></div>
+    </div>
+    <div class="nota consejo">Order matters: if pass 1 fails (it wasn't what needed doing), don't waste time on the other two.</div>
+  </section>
+
+  <section id="tests">
+    <h2>Red flags in tests</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>A test that tests nothing</h4><pre><code>when(service.find(id)).thenReturn(plan);
+var result = service.find(id);
+assertNotNull(result);   // tests the mock, not your code</code></pre></div>
+      <div class="caja"><h4>A test "adjusted" to pass</h4><pre><code>-  assertEquals(3, result.getBenefits().size());
++  assertFalse(result.getBenefits().isEmpty());</code></pre><p>An existing assert relaxed in a PR is a red flag: ask why.</p></div>
+    </div>
+    <ol class="pasos">
+      <li><b>Does it fail without the change?</b> Mentally (or actually) revert the production line: if the test stays green, it isn't testing the change.</li>
+      <li><b>Does it cover the pass 2 cases?</b> true / false / missing; empty list; client error.</li>
+      <li><b>Did you run it yourself?</b> <code>mvn clean install</code> locally before calling the PR good; don't trust "all of them pass".</li>
+    </ol>
+  </section>
+
+  <section id="equipo">
+    <h2>What reviewers ask for most</h2>
+    <p>Comments that keep coming up in real reviews of Java backend PRs, turned into a pre-PR checklist:</p>
+    <ol class="pasos">
+      <li>Booleans named as questions (<code>is…</code>, <code>has…</code>); avoid unnecessary ternaries.</li>
+      <li>Special mapping rules in a named method (MapStruct <code>@Named</code>), not inline.</li>
+      <li>Required fields with <code>@NotNull</code> <b>and</b> <code>@Schema(requiredMode = REQUIRED)</code>; <code>List&lt;@Valid X&gt;</code>.</li>
+      <li>Tests with the same assertion style as the rest of the class, in the test class of the service they test, with no leftover imports.</li>
+      <li>Reuse the existing shared service instead of creating parallel logic.</li>
+    </ol>
+    <div class="nota empresa">These are exactly the mistakes an agent makes most: inventing instead of reusing, not imitating the file's style and adding too much. Keep your own list of review comments and give it to the agent <b>before</b> it opens the PR; add every new comment that keeps coming back.</div>
+  </section>
+
+  <section id="herramientas">
+    <h2>What to rely on</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Tool</th><th>What it does</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td>Local build + PMD + tests</td><td>The structural, deterministic part</td><td>Every time, before the PR</td></tr>
+        <tr><td>Sonar / CodeQL in CI</td><td>Quality, coverage and vulnerabilities</td><td>On every PR (CI runs it)</td></tr>
+        <tr><td><b>Devin Review</b></td><td>Groups the diff by topic, detects code moves, <i>bug catcher</i> with confidence level, security scan with CWE, chat about the PR</td><td>Large PRs or PRs from an agent: comment <code>/devin review</code> on the PR (if the organization has the repo connected) or paste the URL into <code>app.devin.ai/review</code></td></tr>
+        <tr><td>Asking the agent itself</td><td>"Explain the diff file by file and why each change"; "which edge cases do the tests not cover?"</td><td>Passes 1 and 2</td></tr>
+        <tr><td>Graphify</td><td><code>graphify affected "Clase"</code> to see what depends on what changed</td><td>Changes to widely used classes</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota aviso">An automated reviewer is another <b>inferential sensor</b>: useful, but not deterministic. Devin Review not finding bugs doesn't mean there are none, and approving or merging is still your decision.</div>
+  </section>
+
+  <section id="prevenir">
+    <h2>Better to prevent: PRs that are easy to review</h2>
+    <ul>
+      <li><b>Small, single-topic PR</b>: ask the agent not to mix refactoring with functionality.</li>
+      <li><b>Intent brief</b> before starting (see <a href="../intent-engineering/index.html">intent engineering</a>): goal, "done when", what not to touch.</li>
+      <li><b>A PR description that explains the why</b>, not just the what.</li>
+      <li><b>Every comment that keeps coming back</b> becomes a rule, skill or test (see <a href="../harness-engineering/index.html">harness engineering</a>).</li>
+    </ul>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">Why does the "intent" pass come first?</p>
+      <ol><li>Because if the change doesn't solve what was asked, reviewing style and edge cases is wasted time</li><li>Because it is the fastest</li><li>Because the automated tool already did the other two</li></ol>
+      <p class="explicacion">It is also what no automated sensor detects well.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">In the diff you see an <code>assertEquals(3, …)</code> changed to <code>assertFalse(….isEmpty())</code>. What do you do?</p>
+      <ol><li>Nothing, it still tests something</li><li>Approve if CI is green</li><li>Ask why: a relaxed existing assert often hides a change in behavior</li></ol>
+      <p class="explicacion">Agents tend to adjust tests so they pass.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">What is the most direct check that a new test is useful?</p>
+      <ol><li>That it has many assertions</li><li>That it fails if you remove the production change</li><li>That it raises coverage</li></ol>
+      <p class="explicacion">If it passes with and without the change, it isn't testing it.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/work-with-devin/devin-review">Devin Review</a><span>AI-assisted PR review · accessed 2026-10-30</span></li>
+      <li><a href="https://martinfowler.com/articles/exploring-gen-ai/13-role-of-developer-skills.html">Böckeler · The role of developer skills in agentic coding</a><span>Agent failures by blast radius · 2026-10-30</span></li>
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Böckeler · Harness engineering</a><span>What automated sensors do and don't catch · 2026-10-30</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conception d'API REST · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .familias { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-top: 1rem; }
+    .familias .caja { margin: 0; }
+    .familias .caja h3 { margin: 0 0 .4rem; font-size: 1rem; }
+    .familias .caja ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; }
+    .familias .f2 h3 { color: var(--ok); }
+    .familias .f4 h3 { color: var(--aviso); }
+    .familias .f5 h3 { color: var(--peligro); }
+  </style>
+</head>
+<body data-tema="rest-diseno">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Conception d'API <span class="degradado">REST</span></h1>
+    <p class="lead">Des ressources nommées, des verbes HTTP utilisés selon leur sens et des codes de statut qui disent ce qui s'est passé.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Une API REST expose des <b>ressources</b> (des noms au pluriel : <code>/pedidos</code>, <code>/pedidos/42/lineas</code>) et utilise les <b>verbes HTTP</b> pour agir dessus, au lieu d'inventer des URL comme <code>/crearPedido</code>.</p>
+      <p>La réponse porte un <b>code de statut</b> qui résume le résultat et, en cas d'échec, un corps d'erreur standard (<b><code>application/problem+json</code></b>, RFC 9457). On complète avec le <b>versionnement</b>, la <b>pagination</b> et des <b>filtres</b> dans la query string.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Verbe</th><th>Usage</th><th>Idempotent</th><th>Sûr</th><th>Corps</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET</code></td><td>Lire <code>/pedidos/42</code></td><td class="si">Oui</td><td class="si">Oui</td><td class="no">Non</td></tr>
+            <tr><td><code>POST</code></td><td>Créer dans <code>/pedidos</code></td><td class="no">Non</td><td class="no">Non</td><td class="si">Oui</td></tr>
+            <tr><td><code>PUT</code></td><td>Remplacer entièrement</td><td class="si">Oui</td><td class="no">Non</td><td class="si">Oui</td></tr>
+            <tr><td><code>PATCH</code></td><td>Modifier en partie</td><td class="parcial">Ça dépend</td><td class="no">Non</td><td class="si">Oui</td></tr>
+            <tr><td><code>DELETE</code></td><td>Supprimer</td><td class="si">Oui</td><td class="no">Non</td><td class="parcial">Rare</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tenue"><b>Sûr</b> = ne modifie rien sur le serveur. <b>Idempotent</b> = répéter la requête laisse le même état que la faire une seule fois (indispensable pour pouvoir réessayer).</p>
+
+      <div class="familias">
+        <div class="caja f2"><h3>2xx · Succès</h3><ul>
+          <li><b>200</b> OK, avec corps</li>
+          <li><b>201</b> Created + en-tête <code>Location</code></li>
+          <li><b>204</b> No Content</li></ul></div>
+        <div class="caja f4"><h3>4xx · Faute du client</h3><ul>
+          <li><b>400</b> requête mal formée</li>
+          <li><b>401</b> non authentifié</li>
+          <li><b>403</b> authentifié, sans permission</li>
+          <li><b>404</b> n'existe pas</li>
+          <li><b>409</b> conflit d'état</li>
+          <li><b>412</b> précondition (<code>If-Match</code>) non remplie</li>
+          <li><b>422</b> bien formée, mais invalide côté métier</li></ul></div>
+        <div class="caja f5"><h3>5xx · Faute du serveur</h3><ul>
+          <li><b>500</b> erreur inattendue</li>
+          <li class="tenue">502/503/504 : dépendance tombée ou lente</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="peticiones.http"><code># Lister avec filtres, tri et pagination
+GET /v1/pedidos?estado=PAGADO&amp;sort=-fecha&amp;page=0&amp;size=20
+
+# Créer : 201 + Location
+POST /v1/pedidos            →  201 Created
+                                Location: /v1/pedidos/42
+
+# Erreur standard (RFC 9457)
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://api.ejemplo.com/errores/stock-insuficiente",
+  "title": "Stock insuffisant",
+  "status": 422,
+  "detail": "Il ne reste que 2 unités du produit P-17",
+  "instance": "/v1/pedidos/42"
+}</code></pre>
+    <ul>
+      <li><b>Versionnement</b> : le plus courant est dans le chemin (<code>/v1/</code>) ; autre option, par en-tête ou media type. Les changements compatibles (ajouter des champs) ne nécessitent pas de nouvelle version.</li>
+      <li><b>Pagination</b> : par page (<code>page</code>/<code>size</code>) ou par curseur (<code>?after=…</code>, mieux pour les grandes listes ou celles qui changent).</li>
+      <li>Avec Spring, <code>ProblemDetail</code> et <code>ErrorResponse</code> produisent le format RFC 9457.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Des verbes dans l'URL</b> (<code>POST /pedidos/42/borrar</code>) : utilise <code>DELETE /pedidos/42</code>. Pour de vraies actions, une sous-ressource : <code>POST /pedidos/42/cancelacion</code>.</li>
+      <li><b>Renvoyer 200 avec <code>"error": true</code></b> dans le corps : le code de statut doit dire la vérité.</li>
+      <li><b>Confondre 401 et 403</b> : 401, c'est « je ne sais pas qui tu es » ; 403, c'est « je sais qui tu es et tu n'as pas le droit ».</li>
+      <li><b>Réessayer un <code>POST</code> tel quel</b> : la commande peut être créée deux fois. Utilise une clé d'idempotence (<code>Idempotency-Key</code>).</li>
+      <li><b>Des listes sans limite</b> : fixe toujours une taille de page maximale.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110 · HTTP Semantics</a><span>Définition officielle des méthodes, de la sûreté, de l'idempotence et des codes de statut</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457 · Problem Details for HTTP APIs</a><span>Le format standard <code>application/problem+json</code> pour les erreurs</span></li>
+      <li><a href="https://developer.mozilla.org/es/docs/Web/HTTP/Status">MDN · Codes de statut HTTP</a><span>Chaque code expliqué avec des exemples</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

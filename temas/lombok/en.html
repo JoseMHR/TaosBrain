@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lombok · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="lombok">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Lombok</span></h1>
+    <p class="lead">Annotations that write getters, constructors, builders and loggers for you.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Lombok</b> is an <b>annotation processor</b> that, at compile time, adds to the bytecode the boilerplate you don't want to write: <b>getters/setters, constructors, builders, <code>equals</code>/<code>hashCode</code>/<code>toString</code> and the logger</b>. Your source stays short and the <code>.class</code> has everything.</p>
+      <p>It only acts at compile time (<code>provided</code> dependency) and the IDE needs its plugin to "see" the generated methods.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">What you write</span>
+          <pre data-archivo="Cliente.java"><code>@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Cliente {
+  private String id;
+  private String nombre;
+  private String email;
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">What the compiler generates</span>
+          <pre><code>public class Cliente {
+  private String id; …
+  public Cliente() {}
+  public Cliente(String id, String nombre, String email) { … }
+  public String getId() { … }      // and getNombre, getEmail
+  public void setId(String id) { … } // and the rest of the setters
+  public static ClienteBuilder builder() { … }
+  public static class ClienteBuilder {
+    public ClienteBuilder id(String id) { … }
+    …
+    public Cliente build() { … }
+  }
+}</code></pre>
+        </div>
+      </div>
+      <div class="tabla-scroll">
+        <table>
+          <tr><th>Annotation</th><th>Generates</th></tr>
+          <tr><td><code>@Getter</code> / <code>@Setter</code></td><td>Getters (<code>isX()</code> for <code>boolean</code>) and setters</td></tr>
+          <tr><td><code>@NoArgsConstructor</code></td><td>Empty constructor (required by JPA and Jackson)</td></tr>
+          <tr><td><code>@AllArgsConstructor</code></td><td>Constructor with all fields</td></tr>
+          <tr><td><code>@RequiredArgsConstructor</code></td><td>Constructor with the <code>final</code> fields: dependency injection without <code>@Autowired</code></td></tr>
+          <tr><td><code>@Builder</code></td><td><code>Cliente.builder().id("C-1").nombre("Ana").build()</code></td></tr>
+          <tr><td><code>@Value</code></td><td>Immutable class: <code>private final</code> fields, getters, <code>equals</code>/<code>hashCode</code>/<code>toString</code></td></tr>
+          <tr><td><code>@Slf4j</code></td><td><code>private static final Logger log = LoggerFactory.getLogger(…)</code></td></tr>
+          <tr><td><code>@Data</code></td><td>Getters + setters + <code>@RequiredArgsConstructor</code> + <code>equals</code>/<code>hashCode</code>/<code>toString</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="CrearPedidoUsecase.java"><code>@Slf4j
+@Service
+@RequiredArgsConstructor
+public class CrearPedidoUsecase {
+
+  private final PedidoRepository pedidoRepository;   // injected through the constructor
+  private final PagoClient pagoClient;
+
+  public Pedido crear(Pedido pedido) {
+    log.info("Creating order {} for customer {}", pedido.getId(), pedido.getClienteId());
+    …
+  }
+}</code></pre>
+    <div class="nota consejo"><b>Record or Lombok?</b> For <b>immutable</b> data (response DTOs, events, value objects) use a <b><code>record</code></b>: it's standard Java, with no dependencies. Lombok is still useful for what a record doesn't cover: <b>JPA entities</b> (they need an empty constructor and setters), <b>builders</b> with many optional fields, <code>@RequiredArgsConstructor</code> in beans and <code>@Slf4j</code>.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b><code>@Data</code> on JPA entities</b>: its <code>equals</code>/<code>hashCode</code> uses every field (they change when persisted and break <code>Set</code>s) and its <code>toString</code> walks <i>lazy</i> relationships → extra queries, <code>LazyInitializationException</code> or infinite loops. On entities: <code>@Getter @Setter</code> and hand-written <code>equals</code>/<code>hashCode</code> based on the id.</li>
+      <li><b><code>@EqualsAndHashCode</code> on classes with inheritance</b>: by default it ignores the parent's fields; use <code>callSuper = true</code> or avoid the annotation.</li>
+      <li><b><code>@Builder</code> without <code>@NoArgsConstructor</code>/<code>@AllArgsConstructor</code></b>: the builder leaves the class without an empty constructor and Jackson/JPA fail to deserialize.</li>
+      <li><b>Ignored default values</b>: with <code>@Builder</code>, <code>private List&lt;Linea&gt; lineas = new ArrayList&lt;&gt;()</code> ends up <code>null</code> unless you add <code>@Builder.Default</code>.</li>
+      <li><b>Processor order with MapStruct</b>: Lombok must come first (together with <code>lombok-mapstruct-binding</code>) or MapStruct won't see the getters.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://projectlombok.org/features/">Project Lombok · Features</a><span>Every annotation with the equivalent code "with and without Lombok"</span></li>
+      <li><a href="https://projectlombok.org/features/Builder">@Builder</a><span>Builder, @Builder.Default, toBuilder and @Singular</span></li>
+      <li><a href="https://projectlombok.org/features/Data">@Data</a><span>What exactly it includes and its options</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

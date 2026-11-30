@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Boot: autoconfiguración y perfiles · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-boot">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring Boot: <span class="degradado">autoconfiguración</span> y perfiles</h1>
+    <p class="lead">Añades un starter, Boot configura lo necesario y tú solo ajustas propiedades.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>Spring Boot</b> arranca una aplicación Spring con valores sensatos por defecto. Los <b>starters</b> (<code>spring-boot-starter-webmvc</code>, <code>-data-jpa</code>…) traen las dependencias, y la <b>autoconfiguración</b> crea los beans típicos <b>solo si se cumplen condiciones</b>: la clase está en el classpath, falta un bean propio, hay una propiedad…</p>
+      <p>Todo se ajusta con <b>propiedades</b> (<code>application.yml</code>, variables de entorno, argumentos) y <b>perfiles</b> (<code>dev</code>, <code>prod</code>) que activan configuración distinta por entorno sin tocar código.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · main()</b><code>SpringApplication.run</code></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Environment</b>lee propiedades y perfiles activos</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Escaneo</b>tus <code>@Component</code> y <code>@Configuration</code></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · Autoconfig</b>beans <code>@ConditionalOn…</code> que falten</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Listo</b>servidor embebido escuchando</div>
+      </div>
+      <svg viewBox="0 0 760 250" role="img" aria-label="Capas de configuración: de abajo arriba, valores por defecto, application.yml dentro del jar, application-perfil.yml dentro del jar, ficheros fuera del jar, variables de entorno, propiedades de sistema y argumentos de línea de comandos; la capa superior gana" style="margin-top:1rem">
+        <text x="10" y="18" font-size="13" font-weight="700">Precedencia de propiedades: la capa de arriba gana</text>
+        <g font-size="13">
+          <rect x="60" y="30" width="560" height="26" rx="6" fill="var(--acento)" opacity=".9"/><text x="75" y="48">Argumentos: --server.port=9090</text>
+          <rect x="60" y="60" width="560" height="26" rx="6" fill="var(--acento)" opacity=".75"/><text x="75" y="78">Propiedades de sistema: -Dserver.port=9090</text>
+          <rect x="60" y="90" width="560" height="26" rx="6" fill="var(--acento)" opacity=".6"/><text x="75" y="108">Variables de entorno: SERVER_PORT=9090</text>
+          <rect x="60" y="120" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".55"/><text x="75" y="138">Fuera del jar: config/application-{perfil}.yml, luego application.yml</text>
+          <rect x="60" y="150" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".4"/><text x="75" y="168">Dentro del jar: application-{perfil}.yml</text>
+          <rect x="60" y="180" width="560" height="26" rx="6" fill="var(--acento-2)" opacity=".3"/><text x="75" y="198">Dentro del jar: application.yml</text>
+          <rect x="60" y="210" width="560" height="26" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/><text x="75" y="228" class="t2">Valores por defecto de la autoconfiguración</text>
+        </g>
+        <line x1="650" y1="230" x2="650" y2="40" stroke="var(--ok)" stroke-width="3"/>
+        <path d="M642,48 L650,32 L658,48 z" fill="var(--ok)"/>
+        <text x="665" y="140" font-size="12" class="t2">más</text><text x="665" y="156" font-size="12" class="t2">prioridad</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <pre data-archivo="TiendaApplication.java"><code>package com.ejemplo.tienda;
+
+// = @Configuration + @EnableAutoConfiguration + @ComponentScan
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class TiendaApplication {
+
+  public static void main(String[] args) {
+    SpringApplication.run(TiendaApplication.class, args);
+  }
+}</code></pre>
+        <pre data-archivo="EnviosProperties.java"><code>// Propiedades tipadas y validadas
+@Validated
+@ConfigurationProperties(prefix = "tienda.envios")
+public record EnviosProperties(
+    @NotNull BigDecimal gratisDesde,
+    Duration timeout,
+    List&lt;String&gt; paises) {}</code></pre>
+      </div>
+      <div>
+        <pre data-archivo="application.yml"><code>spring:
+  application:
+    name: tienda
+  profiles:
+    active: dev            # por defecto en local
+server:
+  port: 8080
+tienda:
+  envios:
+    gratis-desde: 50
+    timeout: 2s
+    paises: [ES, PT]
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    password: ${DB_PASSWORD}</code></pre>
+        <pre><code># Activar perfil al arrancar
+java -jar tienda.jar --spring.profiles.active=prod
+SPRING_PROFILES_ACTIVE=prod java -jar tienda.jar</code></pre>
+      </div>
+    </div>
+    <ul>
+      <li><b>Condiciones habituales</b>: <code>@ConditionalOnClass</code>, <code>@ConditionalOnMissingBean</code> (si defines tu bean, Boot no crea el suyo), <code>@ConditionalOnProperty</code>.</li>
+      <li><b>Ver qué se ha autoconfigurado</b>: arranca con <code>--debug</code> (informe de condiciones) o el endpoint <code>/actuator/conditions</code>.</li>
+      <li><b>Bean solo en un perfil</b>: <code>@Profile("dev")</code> sobre la clase o el método <code>@Bean</code>.</li>
+      <li><b>Nombres flexibles</b> (relaxed binding): <code>gratis-desde</code>, <code>gratisDesde</code> y <code>TIENDA_ENVIOS_GRATISDESDE</code> apuntan a la misma propiedad.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Secretos en <code>application.yml</code></b>: van en variables de entorno o un gestor de secretos; en el fichero, solo <code>${VAR}</code>.</li>
+      <li><b>Repetir <code>@Value("${...}")</code> por todo el código</b>: agrupa en una clase <code>@ConfigurationProperties</code>, tipada y validable.</li>
+      <li><b>No entender por qué gana un valor</b>: revisa el orden de precedencia; una variable de entorno olvidada pisa el YAML.</li>
+      <li><b>Excluir autoconfiguración a ciegas</b>: casi siempre basta con definir tu propio bean (<code>@ConditionalOnMissingBean</code> hace el resto).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/external-config.html">Spring Boot · Externalized Configuration</a><span>Orden exacto de precedencia, YAML y @ConfigurationProperties</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/profiles.html">Spring Boot · Profiles</a><span>Activar perfiles, grupos y ficheros por perfil</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/using/auto-configuration.html">Spring Boot · Auto-configuration</a><span>Cómo funciona, cómo sustituirla y cómo excluirla</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/using/build-systems.html">Spring Boot · Build Systems y Starters</a><span>Lista oficial de starters</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PMD, Checkstyle e formatadores · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="analisis-estatico">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>PMD, Checkstyle e <span class="degradado">formatadores</span></h1>
+    <p class="lead">Revisores automáticos que leem o seu código sem o executar e quebram o build se algo não cumprir.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>A <b>análise estática</b> revê o código <b>sem o executar</b> à procura de erros prováveis e faltas de estilo. Em Java os clássicos são <b>Checkstyle</b> (estilo), <b>PMD</b> (más práticas), <b>SpotBugs</b> (bugs no bytecode) e um <b>formatador</b> (google-java-format, normalmente através do Spotless).</p>
+      <p>Ligam-se ao Maven/Gradle e <b>falham o build</b> se houver infrações, por isso o que não passa em local também não passa no pipeline. Poupam discussões de estilo nas revisões.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Quatro ferramentas e o que cada uma analisa: o formatador corrige espaços e importações no código-fonte; o Checkstyle verifica convenções de estilo no fonte; o PMD procura más práticas no fonte; o SpotBugs procura bugs prováveis no bytecode compilado. Todas são executadas no build e, se falharem, o build pára.">
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="97" y="46" font-weight="700">Formatador</text>
+          <text x="97" y="66" font-size="11" class="t2">google-java-format</text>
+          <text x="97" y="90" font-size="11">indentação, espaços,</text>
+          <text x="97" y="106" font-size="11">ordem dos imports</text>
+          <text x="97" y="128" font-size="11" class="t2">CORRIGE sozinho</text>
+          <rect x="197" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="284" y="46" font-weight="700">Checkstyle</text>
+          <text x="284" y="66" font-size="11" class="t2">fonte .java</text>
+          <text x="284" y="90" font-size="11">nomes, comprimento,</text>
+          <text x="284" y="106" font-size="11">Javadoc, imports *</text>
+          <text x="284" y="128" font-size="11" class="t2">avisa: estilo</text>
+          <rect x="384" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="471" y="46" font-weight="700">PMD</text>
+          <text x="471" y="66" font-size="11" class="t2">fonte .java</text>
+          <text x="471" y="90" font-size="11">variáveis por usar,</text>
+          <text x="471" y="106" font-size="11">complexidade, catch vazio</text>
+          <text x="471" y="128" font-size="11" class="t2">avisa: más práticas</text>
+          <rect x="571" y="20" width="175" height="120" rx="10" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2"/>
+          <text x="658" y="46" font-weight="700">SpotBugs</text>
+          <text x="658" y="66" font-size="11" class="t2">bytecode .class</text>
+          <text x="658" y="90" font-size="11">null possíveis,</text>
+          <text x="658" y="106" font-size="11">equals sem hashCode</text>
+          <text x="658" y="128" font-size="11" class="t2">avisa: bugs prováveis</text>
+          <rect x="10" y="165" width="736" height="40" rx="10" fill="var(--panel)" stroke="var(--borde)"/>
+          <text x="378" y="190">mvn verify → se algum encontrar infrações: BUILD FAILURE</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <p>Antes de fazer push, execute em local o mesmo que o pipeline:</p>
+<pre><code># Formatar (Spotless com google-java-format) e verificar
+mvn spotless:apply        # reescreve os ficheiros com o formato correto
+mvn spotless:check        # só verifica (o que o pipeline faz)
+# Alternativa habitual: fmt-maven-plugin → mvn fmt:format / mvn fmt:check
+
+# Analisadores
+mvn checkstyle:check
+mvn pmd:check
+mvn pmd:cpd-check         # CPD: detetor de código copiado e colado
+mvn spotbugs:check
+
+# Tudo junto, como em CI
+mvn clean verify</code></pre>
+<pre data-archivo="pom.xml (fragmento)"><code>&lt;plugin&gt;
+  &lt;groupId&gt;com.diffplug.spotless&lt;/groupId&gt;
+  &lt;artifactId&gt;spotless-maven-plugin&lt;/artifactId&gt;
+  &lt;configuration&gt;
+    &lt;java&gt;
+      &lt;googleJavaFormat/&gt;
+      &lt;removeUnusedImports/&gt;
+    &lt;/java&gt;
+  &lt;/configuration&gt;
+  &lt;executions&gt;
+    &lt;execution&gt;&lt;goals&gt;&lt;goal&gt;check&lt;/goal&gt;&lt;/goals&gt;&lt;/execution&gt;
+  &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+    <h3>Suprimir uma regra (só se for justificado)</h3>
+    <p>Por vezes a regra não se aplica. Suprime-se <b>o mais localmente possível</b> e <b>explicando porquê</b>; nunca se desativa para todo o projeto só para despachar.</p>
+<pre data-archivo="Ejemplos.java"><code>// PMD: num método concreto
+@SuppressWarnings("PMD.AvoidCatchingGenericException") // a biblioteca só lança Exception
+public void cargar() { … }
+
+// PMD: numa linha
+System.out.println("Olá, Ana"); // NOPMD - app de consola: a saída é a interface
+
+// Checkstyle (requer SuppressWarningsHolder + SuppressWarningsFilter)
+@SuppressWarnings("checkstyle:MagicNumber")
+
+// SpotBugs (anotação de spotbugs-annotations)
+@SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "lista imutável")</code></pre>
+    <div class="nota consejo">Formate <b>apenas o que toca</b> num PR com alterações funcionais: reformatar ficheiros inteiros mistura centenas de linhas de ruído com a alteração real e complica a revisão. Se for preciso, um PR à parte só de formato.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Fazer push sem executar em local</b> e descobrir no pipeline (10 minutos depois) um import por usar.</li>
+      <li><b>Formatador do IDE diferente do build</b>: configure o IDE com o mesmo (há plugin do google-java-format para IntelliJ e Eclipse) ou execute <code>spotless:apply</code> antes do commit.</li>
+      <li><b><code>@SuppressWarnings</code> sem motivo</b> ou ao nível da classe inteira: esconde problemas reais.</li>
+      <li><b>Corrigir o aviso, não a causa</b>: renomear uma variável para o PMD não a detetar em vez de eliminar o código morto.</li>
+    </ul>
+    <p>Para métricas globais, dívida e quality gate ver <a href="../sonarqube/index.html">SonarQube</a>; para regras de arquitetura (camadas, dependências) ver <a href="../archunit/index.html">ArchUnit</a>.</p>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://checkstyle.org/">Checkstyle</a><span>Regras disponíveis, configurações da Google e da Sun, filtros de supressão</span></li>
+      <li><a href="https://pmd.github.io/">PMD</a><span>Catálogo de regras por linguagem e CPD</span></li>
+      <li><a href="https://spotbugs.github.io/">SpotBugs</a><span>Descrição dos padrões de bugs e plugin de Maven</span></li>
+      <li><a href="https://github.com/google/google-java-format">google-java-format</a><span>O formatador e os seus plugins de IDE</span></li>
+      <li><a href="https://github.com/diffplug/spotless">Spotless</a><span>Plugin de Maven/Gradle para aplicar e verificar formato</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

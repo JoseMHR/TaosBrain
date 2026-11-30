@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design patterns essentiels · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="patrones-diseno">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Design patterns <span class="degradado">essentiels</span></h1>
+    <p class="lead">Des solutions nommées à des problèmes récurrents : les sept que vous croiserez chaque semaine.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Un <b>design pattern</b> (patron de conception) est une solution éprouvée à un problème récurrent, avec un <b>nom</b> que toute l'équipe comprend (« mets un strategy ici »). Les classiques viennent du livre du <b>Gang of Four</b> (1994) et se répartissent en patterns de <b>création</b>, de <b>structure</b> et de <b>comportement</b>.</p>
+      <p>Inutile de mémoriser les 23 : avec ces sept-là, vous reconnaissez presque tout ce qu'il y a dans Java et Spring.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Pattern</th><th>Problème résolu</th><th>Exemple courant</th><th>En Java / Spring</th></tr></thead>
+          <tbody>
+            <tr><td><b>Strategy</b> <span class="etq tenue">comport.</span></td><td>Choisir un algorithme à l'exécution sans <code>if</code>/<code>switch</code></td><td>Calculer une livraison standard, express ou en point de retrait</td><td><code>Comparator</code>, injecter une <code>List&lt;Estrategia&gt;</code></td></tr>
+            <tr><td><b>Factory</b> <span class="etq tenue">création</span></td><td>Créer des objets sans que l'appelant connaisse la classe concrète</td><td>Créer le moyen de paiement selon son type</td><td><code>List.of()</code>, <code>BeanFactory</code>, méthodes <code>@Bean</code></td></tr>
+            <tr><td><b>Builder</b> <span class="etq tenue">création</span></td><td>Construire de façon lisible des objets avec beaucoup de champs facultatifs</td><td>Assembler une commande étape par étape</td><td><code>StringBuilder</code>, <code>HttpRequest.newBuilder()</code>, Lombok <code>@Builder</code></td></tr>
+            <tr><td><b>Adapter</b> <span class="etq tenue">struct.</span></td><td>Faire correspondre une interface incompatible à celle que vous attendez</td><td>Envelopper l'API d'un transporteur externe</td><td><code>InputStreamReader</code>, <code>HandlerAdapter</code> de Spring MVC</td></tr>
+            <tr><td><b>Decorator</b> <span class="etq tenue">struct.</span></td><td>Ajouter un comportement à un objet sans modifier sa classe</td><td>Ajouter du cache ou des logs à un service de catalogue</td><td><code>BufferedInputStream</code>, proxies de <code>@Transactional</code>/<code>@Cacheable</code></td></tr>
+            <tr><td><b>Observer</b> <span class="etq tenue">comport.</span></td><td>Prévenir plusieurs intéressés quand quelque chose se produit, sans les coupler</td><td>À la confirmation d'une commande : email, stock et points</td><td><code>ApplicationEventPublisher</code> + <code>@EventListener</code></td></tr>
+            <tr><td><b>Template method</b> <span class="etq tenue">comport.</span></td><td>Fixer les étapes d'un algorithme et laisser les sous-classes en compléter certaines</td><td>Importer des fichiers : lire → valider → enregistrer</td><td><code>JdbcTemplate</code>, <code>AbstractList</code>, <code>OncePerRequestFilter</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <p>Le plus utile avec Spring : un <b>strategy</b> avec toutes les implémentations injectées.</p>
+    <pre data-archivo="CalculadoraEnvio.java"><code>public interface MetodoEnvio {
+  TipoEnvio tipo();
+
+  BigDecimal coste(Pedido pedido);
+}
+
+@Component
+class EnvioExpres implements MetodoEnvio {
+  public TipoEnvio tipo() { return TipoEnvio.EXPRES; }
+
+  public BigDecimal coste(Pedido pedido) { return new BigDecimal("9.95"); }
+}
+
+@Service
+class CalculadoraEnvio {
+  private final Map&lt;TipoEnvio, MetodoEnvio&gt; metodos;
+
+  CalculadoraEnvio(List&lt;MetodoEnvio&gt; metodos) {   // Spring les injecte toutes
+    this.metodos = metodos.stream()
+        .collect(Collectors.toMap(MetodoEnvio::tipo, m -&gt; m));
+  }
+
+  BigDecimal calcular(Pedido pedido) {
+    return metodos.get(pedido.tipoEnvio()).coste(pedido);
+  }
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Le pattern qui cherche un problème</b> : si un simple <code>if</code> suffit, n'ajoutez pas de strategy.</li>
+      <li><b>Factory de factories</b> : des couches d'indirection que personne ne comprend. Une factory statique suffit souvent.</li>
+      <li><b>Confondre decorator et héritage</b> : le decorator enveloppe un objet et se combine à l'exécution.</li>
+      <li><b>Observer avec des effets critiques</b> : si le listener échoue, l'email est-il perdu ? Décidez s'il est synchrone, asynchrone ou transactionnel.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://refactoring.guru/es/design-patterns">Refactoring.Guru · Patrones de diseño</a><span>Chaque pattern avec diagramme, analogie et code (en espagnol)</span></li>
+      <li><a href="https://refactoring.guru/design-patterns/catalog">Refactoring.Guru · Catalogue</a><span>Les 22 patterns classiques regroupés par type</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/introduction.html">Spring Framework · IoC container</a><span>Comment Spring crée et injecte les beans (factory, proxies)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pull request e code review · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="pull-requests">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Pull request e <span class="degradado">revisione</span></h1>
+    <p class="lead">Come aprire una PR che venga revisionata in fretta e come revisionare quelle degli altri con criterio.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Una <b>pull request</b> (PR, o merge request su GitLab) è la richiesta di integrare un branch in un altro, di solito in <code>main</code>. È il punto in cui la <b>CI</b> verifica la modifica e altre persone la <b>revisionano</b> prima del merge.</p>
+      <p>Una buona PR è <b>piccola</b>, fa <b>una sola cosa</b>, spiega il perché e dimostra che funziona. Più è facile da revisionare, prima viene approvata e meno bug passano.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 210" role="img" aria-label="Ciclo di una pull request: apertura della PR, check di CI, revisione con commenti, correzioni e approvazione, e merge su main">
+        <g stroke-width="2">
+          <rect x="10" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="175" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+          <rect x="340" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <rect x="505" y="60" width="140" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="670" y="60" width="120" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="14" font-weight="bold" text-anchor="middle">
+          <text x="80" y="90">1 · Aprire PR</text>
+          <text x="245" y="90">2 · Check CI</text>
+          <text x="410" y="90">3 · Revisione</text>
+          <text x="575" y="90">4 · Approvazione</text>
+          <text x="730" y="90">5 · Merge</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="80" y="112">titolo + descrizione</text>
+          <text x="245" y="112">build · test · analisi</text>
+          <text x="410" y="112">commenti</text>
+          <text x="575" y="112">CODEOWNERS ok</text>
+          <text x="730" y="112">su main</text>
+        </g>
+        <g stroke="var(--borde)" stroke-width="2" fill="none">
+          <path d="M150,95 L175,95"/><path d="M315,95 L340,95"/><path d="M480,95 L505,95"/><path d="M645,95 L670,95"/>
+        </g>
+        <path d="M410,130 C410,185 245,185 245,132" stroke="var(--peligro)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+        <text x="327" y="195" font-size="12" text-anchor="middle" fill="var(--peligro)">richiesta modifiche → nuovi commit → di nuovo CI</text>
+        <text x="400" y="35" font-size="13" text-anchor="middle" class="t2">Obiettivo: PR piccola (idealmente &lt; 400 righe), revisionata in ore, non in giorni</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Aprire una PR">
+        <ul>
+          <li><b>Titolo chiaro</b>: cosa cambia, non "modifiche" né il nome del branch. Se il team versiona in base al titolo, includi la parola (<code>PATCH</code>/<code>MINOR</code>/<code>MAJOR</code>, vedi <a href="../versionado-semantico/index.html">semver</a>).</li>
+          <li><b>Descrizione</b>: cosa e <b>perché</b>, come provarlo e link al task.</li>
+          <li><b>Prova reale</b>: incolla la richiesta e la risposta che hai ottenuto.</li>
+          <li><b>CI verde</b> prima di chiedere la revisione. Se fallisce, sistemala prima tu.</li>
+          <li><b>Non mescolare</b> refactoring o riformattazione con funzionalità: apri due PR.</li>
+          <li>Rivedi tu stesso il diff prima di chiedere dei revisori.</li>
+        </ul>
+        <pre data-archivo="Descrizione della PR"><code>## Cosa
+Aggiunge il campo opzionale `edad` alla risposta di GET /personas/{id}.
+
+## Perché
+La schermata del profilo deve mostrare l'età.
+
+## Come l'ho provato
+curl -s http://localhost:8080/personas/1
+
+{ "id": 1, "nombre": "Ana", "edad": 30 }
+
+- Nuovi test unitari in PersonaMapperTest
+- Nessuna modifica incompatibile: il campo è nuovo e opzionale</code></pre>
+      </div>
+      <div class="tab" data-titulo="Revisionare">
+        <ul>
+          <li>Prima il <b>perché</b> (descrizione), poi il design, poi i dettagli.</li>
+          <li>Cerca: logica errata, casi limite senza test, errori ignorati, dati sensibili nei log, modifiche incompatibili nell'API.</li>
+          <li>Commenta il <b>codice, non la persona</b>, e spiega il motivo.</li>
+          <li>Segnala ciò che è opzionale: prefisso <code>nit:</code> (dettaglio minore) o "suggerimento". Ciò che blocca, dillo chiaramente.</li>
+          <li><b>Approve</b> se si può fare il merge (anche se restano dei nit); <b>Request changes</b> solo se qualcosa deve cambiare; <b>Comment</b> per i dubbi.</li>
+        </ul>
+        <pre data-archivo="Commenti di revisione"><code>✗ "Questo è sbagliato."
+✓ "Se la lista di frutti arriva vuota, `get(0)` lancia un'eccezione.
+   Restituiamo Optional.empty()? Aggiungerei un test per questo caso."
+✓ "nit: `x` → `edad` si leggerebbe meglio."</code></pre>
+      </div>
+      <div class="tab" data-titulo="CODEOWNERS">
+        <p>Il file <code>CODEOWNERS</code> (in <code>.github/</code>, nella root o in <code>docs/</code>) assegna <b>revisori automatici</b> per percorso. Con la protezione del branch "Require review from Code Owners", la loro approvazione è obbligatoria.</p>
+        <pre data-archivo=".github/CODEOWNERS"><code># Vince l'ultima regola che corrisponde
+*                 @ejemplo/equipo-backend
+/docs/            @ejemplo/redaccion
+/.github/workflows/ @ejemplo/plataforma
+pom.xml           @ejemplo/equipo-backend @ana</code></pre>
+      </div>
+    </div>
+    <p class="tenue">I check li lancia la CI (<a href="../github-actions/index.html">GitHub Actions</a>). Per revisionare codice generato dall'IA, vedi <a href="../revisar-codigo-ia/index.html">Revisionare codice dell'IA</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>PR gigante</b> (migliaia di righe): nessuno la revisiona davvero. Dividila in passi che compilino da soli.</li>
+      <li><b>Chiedere la revisione con la CI rossa</b>: fai perdere tempo al revisore.</li>
+      <li><b>Mescolare riformattazione e logica</b>: il diff si riempie di rumore e la modifica reale si nasconde.</li>
+      <li><b>Approvare senza leggere</b> ("LGTM" automatico) o bloccare per gusti personali.</li>
+      <li><b>Discutere 20 commenti per iscritto</b>: oltre un certo punto, una breve chiamata risolve prima.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.github.com/en/pull-requests">GitHub · Pull requests</a><span>Creare, revisionare e fare il merge delle PR</span></li>
+      <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews">GitHub · About pull request reviews</a><span>Comment, Approve e Request changes</span></li>
+      <li><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub · About code owners</a><span>Sintassi e posizione di CODEOWNERS</span></li>
+      <li><a href="https://google.github.io/eng-practices/review/">Google Engineering Practices · Code Review</a><span>Guida per autori e revisori</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

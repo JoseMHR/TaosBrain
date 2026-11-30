@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantische Versionierung · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="versionado-semantico">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Semantische <span class="degradado">Versionierung</span></h1>
+    <p class="lead">MAJOR.MINOR.PATCH: Die Versionsnummer sagt deinen Nutzern, ob sie gefahrlos aktualisieren können.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>SemVer</b> ist eine Konvention, um Versionen als <b>MAJOR.MINOR.PATCH</b> zu nummerieren (z. B. <code>2.4.1</code>). Du erhöhst <b>PATCH</b>, wenn du einen Fehler behebst, ohne die API zu ändern, <b>MINOR</b>, wenn du etwas Abwärtskompatibles hinzufügst, und <b>MAJOR</b>, wenn du etwas brichst, das andere benutzt haben.</p>
+      <p>So weiß jeder, der von deiner Bibliothek abhängt, dass der Schritt von <code>2.4.1</code> auf <code>2.5.0</code> sicher ist und dass er für <code>3.0.0</code> seinen Code prüfen muss.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="Version 2.4.1 zerlegt in MAJOR, MINOR und PATCH, mit welcher Änderung jede Zahl steigt und wie die übrigen zurückgesetzt werden">
+        <g font-size="44" font-weight="bold" text-anchor="middle">
+          <text x="150" y="70" fill="var(--peligro)">2</text>
+          <text x="265" y="70">.</text>
+          <text x="380" y="70" fill="var(--acento)">4</text>
+          <text x="495" y="70">.</text>
+          <text x="610" y="70" fill="var(--ok)">1</text>
+          <text x="695" y="66" font-size="22" class="t2">-rc.1</text>
+        </g>
+        <g font-size="13" text-anchor="middle" font-weight="bold">
+          <text x="150" y="98">MAJOR</text>
+          <text x="380" y="98">MINOR</text>
+          <text x="610" y="98">PATCH</text>
+          <text x="700" y="98" font-size="11" font-weight="normal" class="t2">Pre-Release</text>
+        </g>
+        <g stroke-width="2">
+          <rect x="40" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <rect x="270" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="500" y="125" width="220" height="125" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        </g>
+        <g font-size="13" text-anchor="middle">
+          <text x="150" y="150" font-weight="bold">Du brichst die Kompatibilität</text>
+          <text x="150" y="175" class="t2">entfernst eine Methode oder benennst sie um</text>
+          <text x="150" y="195" class="t2">änderst ein Pflichtfeld</text>
+          <text x="150" y="232" font-weight="bold">2.4.1 → 3.0.0</text>
+
+          <text x="380" y="150" font-weight="bold">Du fügst etwas Kompatibles hinzu</text>
+          <text x="380" y="175" class="t2">neuer Endpoint oder Methode</text>
+          <text x="380" y="195" class="t2">neues optionales Feld</text>
+          <text x="380" y="232" font-weight="bold">2.4.1 → 2.5.0</text>
+
+          <text x="610" y="150" font-weight="bold">Du behebst einen Fehler</text>
+          <text x="610" y="175" class="t2">ohne die API zu ändern</text>
+          <text x="610" y="195" class="t2">oder das erwartete Verhalten</text>
+          <text x="610" y="232" font-weight="bold">2.4.1 → 2.4.2</text>
+        </g>
+      </svg>
+      <p class="tenue">Wenn eine Zahl steigt, gehen alle rechts davon auf 0 zurück.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Version</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>0.y.z</code></td><td>Anfangs­entwicklung: Alles kann sich ändern, die API ist noch nicht stabil.</td></tr>
+          <tr><td><code>1.0.0</code></td><td>Erste stabile öffentliche API. Ab hier gelten die Regeln.</td></tr>
+          <tr><td><code>1.3.0-rc.1</code></td><td><b>Release Candidate</b>: fast fertig, zum Testen vor der Veröffentlichung von <code>1.3.0</code>.</td></tr>
+          <tr><td><code>1.3.0-SNAPSHOT</code></td><td><b>Maven</b>-Konvention: Entwicklungsversion, kann erneut veröffentlicht werden und ändert sich täglich. Geht nie nach Produktion.</td></tr>
+          <tr><td><code>1.3.0+build.42</code></td><td>Build-Metadaten: Zählen nicht beim Versionsvergleich.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Rangfolge: <code>1.3.0-rc.1</code> &lt; <code>1.3.0</code> &lt; <code>1.3.1</code> &lt; <code>1.4.0</code> &lt; <code>2.0.0</code>.</p>
+
+    <h3>Die Version über den PR-Titel bestimmen</h3>
+    <p>Viele Teams ändern die Nummer nicht von Hand: Der <b>Titel des Pull Requests</b> enthält ein Schlüsselwort (<code>PATCH</code>, <code>MINOR</code> oder <code>MAJOR</code>), und beim Merge auf <code>main</code> berechnet das <b>CI</b> die nächste Version aus dem letzten Tag, veröffentlicht sie und erstellt den <b>Git-Tag</b>.</p>
+    <pre data-archivo="Ablauf"><code>Letzter Tag:  v1.4.2
+PR:           "MINOR: optionales Feld edad für Persona ergänzen"
+Merge → CI:   1.4.2 + MINOR = 1.5.0
+              git tag v1.5.0 &amp;&amp; git push origin v1.5.0
+              veröffentlicht die Bibliothek 1.5.0 im Artefakt-Repository</code></pre>
+    <p>Eine andere Variante leitet sie aus den Commit-Messages ab, mit <a href="../conventional-commits/index.html">Conventional Commits</a> (<code>fix</code> → PATCH, <code>feat</code> → MINOR, <code>BREAKING CHANGE</code> → MAJOR). Siehe auch <a href="../github-actions/index.html">CI mit GitHub Actions</a> und <a href="../repositorio-artefactos/index.html">Artefakt-Repositories</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Etwas in einem PATCH oder MINOR brechen</b>: Ein Feld aus einer Antwort zu entfernen oder ein optionales zum Pflichtfeld zu machen ist MAJOR, auch wenn die Änderung nur eine Zeile ist.</li>
+      <li><b>Dieselbe Version erneut veröffentlichen</b>: Eine veröffentlichte Version ist unveränderlich. War sie fehlerhaft, veröffentliche die nächste.</li>
+      <li><b>Ein <code>-SNAPSHOT</code> nach Produktion bringen</b>: Sein Inhalt ändert sich ohne Vorwarnung; es ist nicht reproduzierbar.</li>
+      <li><b>Zurücksetzen vergessen</b>: Von <code>1.4.2</code> geht es mit MINOR auf <code>1.5.0</code>, nicht auf <code>1.5.2</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://semver.org/lang/es/">Semantic Versioning 2.0.0 (es)</a><span>Die offizielle Spezifikation, mit häufigen Fragen</span></li>
+      <li><a href="https://maven.apache.org/guides/getting-started/index.html#What_is_a_SNAPSHOT_version.3F">Maven · Was ist eine SNAPSHOT-Version?</a><span>Wie Maven Entwicklungsversionen behandelt</span></li>
+      <li><a href="https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases">GitHub · About releases</a><span>Tags und Releases, veröffentlicht aus einem Repository</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

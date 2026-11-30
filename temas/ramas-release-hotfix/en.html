@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Releases, hotfixes and backports · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="ramas-release-hotfix">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Releases, hotfixes and <span class="degradado">backports</span></h1>
+    <p class="lead">Keep several versions alive at once and bring the same fix to all of them.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>When several versions are in use (R1.2 in production, R1.3 in testing…), each one has its own <b>maintenance branch</b> (e.g. <code>hotfix/R1.2</code>) created from <code>main</code> at release time.</p>
+      <p>A fix is made <b>first on <code>main</code></b> and then copied with <b><code>git cherry-pick</code></b> to every maintained branch that needs it: that's a <b>backport</b>. This way no future version "forgets" the fix.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 300" role="img" aria-label="Main branch with two maintenance branches, hotfix/R1.2 and hotfix/R1.3. A fix is made on main and cherry-picked to each branch, producing versions 1.2.1 and 1.3.1">
+        <g font-size="13" class="t2">
+          <text x="10" y="64">main</text>
+          <text x="10" y="154">hotfix/R1.3</text>
+          <text x="10" y="244">hotfix/R1.2</text>
+        </g>
+        <g stroke-width="3" fill="none">
+          <path d="M100,60 L790,60" stroke="var(--ok)"/>
+          <path d="M150,60 L180,240 L790,240" stroke="var(--acento-2)"/>
+          <path d="M330,60 L360,150 L790,150" stroke="var(--acento)"/>
+        </g>
+        <g stroke="var(--peligro)" stroke-width="2" stroke-dasharray="6 4" fill="none">
+          <path d="M520,66 L600,144"/>
+          <path d="M520,66 L660,234"/>
+        </g>
+        <g fill="var(--panel-2)" stroke-width="2">
+          <circle cx="150" cy="60" r="6" stroke="var(--ok)"/>
+          <circle cx="330" cy="60" r="6" stroke="var(--ok)"/>
+          <circle cx="430" cy="60" r="6" stroke="var(--ok)"/>
+          <circle cx="520" cy="60" r="8" stroke="var(--peligro)"/>
+          <circle cx="680" cy="60" r="6" stroke="var(--ok)"/>
+          <circle cx="600" cy="150" r="8" stroke="var(--peligro)"/>
+          <circle cx="660" cy="240" r="8" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="150" y="42">R1.2 cut</text>
+          <text x="330" y="42">R1.3 cut</text>
+          <text x="520" y="35" font-weight="bold">fix on main</text>
+          <text x="520" y="50" class="t2">(PR 1)</text>
+          <text x="600" y="178" font-weight="bold">cherry-pick → 1.3.1</text>
+          <text x="600" y="194" class="t2">(PR 2)</text>
+          <text x="660" y="268" font-weight="bold">cherry-pick → 1.2.1</text>
+          <text x="660" y="284" class="t2">(PR 3)</text>
+        </g>
+        <text x="545" y="110" font-size="12" class="t2" text-anchor="end">backport</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <ol class="pasos">
+      <li><b>Fix it on <code>main</code></b> with its PR, tests and green CI. Note down the hash of the merge commit.</li>
+      <li><b>For each maintained branch</b>, create a branch from it, apply the commit and open <b>a PR against that branch</b> (one PR per branch).</li>
+      <li>On merge, CI publishes the new PATCH version of that line (<code>1.2.0 → 1.2.1</code>).</li>
+      <li>If the fix is in a <b>library</b>, every service that uses it does a <b>bump</b>: it raises the dependency version on its own maintenance branch and deploys.</li>
+    </ol>
+    <pre data-archivo="Backport to hotfix/R1.2"><code>git fetch origin
+git switch -c fix/edad-negativa-R1.2 origin/hotfix/R1.2
+git cherry-pick -x a1b2c3d        # -x adds "cherry picked from commit a1b2c3d"
+# on conflicts: resolve, git add …, git cherry-pick --continue
+git push -u origin fix/edad-negativa-R1.2
+# open PR: base = hotfix/R1.2</code></pre>
+    <pre data-archivo="pom.xml of the service (branch hotfix/R1.2) · bump"><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+  &lt;artifactId&gt;personas-lib&lt;/artifactId&gt;
+  &lt;version&gt;1.2.1&lt;/version&gt;   &lt;!-- previously 1.2.0 --&gt;
+&lt;/dependency&gt;</code></pre>
+    <p class="tenue">Branching basics and strategies in <a href="../git-ramas/index.html">Git branches</a>; commands in the <a href="../git-chuleta/index.html">Git cheat sheet</a>; how to number versions in <a href="../versionado-semantico/index.html">semantic versioning</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Fixing only on the hotfix branch</b>: the next release from <code>main</code> brings the bug back (regression).</li>
+      <li><b>Merging all of <code>main</code> into the maintenance branch</b>: you drag new features into a version that should only receive fixes. Cherry-pick the specific commit instead.</li>
+      <li><b>One PR for several branches</b>: impossible; each base branch needs its own PR and CI.</li>
+      <li><b>Forgetting the bump</b>: the library is fixed and published, but the service still uses the old version.</li>
+      <li><b>Maintaining too many branches</b>: each one multiplies the work; agree on how many versions are supported.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://git-scm.com/docs/git-cherry-pick">git cherry-pick</a><span>Official documentation of the command and its options</span></li>
+      <li><a href="https://git-scm.com/book/es/v2">Pro Git (es)</a><span>Official book: branches, workflows and maintenance</span></li>
+      <li><a href="https://semver.org/lang/es/">Semantic Versioning (es)</a><span>Why a backport is a PATCH</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

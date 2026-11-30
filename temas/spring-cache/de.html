@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cache in Spring · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-cache">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Cache in <span class="degradado">Spring</span></h1>
+    <p class="lead">Das Ergebnis einer Methode speichern, um die Arbeit nicht zu wiederholen – mit einer Annotation.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Springs <b>Cache-Abstraktion</b>: mit <b><code>@EnableCaching</code></b> prüft eine Methode mit <b><code>@Cacheable("libros")</code></b> zuerst den Cache und nutzt ihre Parameter als <b>Schlüssel</b>; bei einem Treffer gibt sie das Ergebnis zurück, ohne die Methode auszuführen; sonst führt sie sie aus und speichert das Ergebnis.</p>
+      <p><b><code>@CacheEvict</code></b> löscht einen Eintrag und <b><code>@CachePut</code></b> aktualisiert ihn. Der Speicher wird separat gewählt (Heap, Caffeine, <a href="../redis-cache/index.html">Redis</a>…), ohne den Code zu ändern; mit Redis kann jeder Cache eine eigene <b>TTL</b> (Lebensdauer) haben.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Beim Aufruf von buscar mit isbn 42 fragt der Spring-Proxy den Cache libros mit dem Schlüssel 42 ab. Bei einem Hit gibt er das Ergebnis zurück, ohne die Methode auszuführen; sonst führt er die Methode aus, fragt die Datenbank ab und speichert das Ergebnis mit TTL">
+        <defs>
+          <marker id="sc-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="95" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="85" y="120" text-anchor="middle" font-weight="600">Aufrufer</text>
+        <text x="85" y="140" text-anchor="middle" class="t2" font-size="12">buscar("42")</text>
+
+        <rect x="200" y="85" width="150" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="275" y="115" text-anchor="middle" font-weight="600">Spring-Proxy</text>
+        <text x="275" y="135" text-anchor="middle" class="t2" font-size="12">@Cacheable("libros")</text>
+        <text x="275" y="152" text-anchor="middle" class="t2" font-size="12">Schlüssel = "42"</text>
+
+        <rect x="420" y="15" width="280" height="64" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="560" y="40" text-anchor="middle" font-weight="600">Cache "libros" (Redis)</text>
+        <text x="560" y="62" text-anchor="middle" class="t2" font-size="12">libros::42 → {titulo…} · TTL 10 min</text>
+
+        <rect x="420" y="170" width="280" height="64" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="560" y="195" text-anchor="middle" font-weight="600">Echte Methode</text>
+        <text x="560" y="217" text-anchor="middle" class="t2" font-size="12">fragt die Datenbank ab (langsam)</text>
+
+        <path d="M152,125 L198,125" stroke="var(--acento)" fill="none" marker-end="url(#sc-f)"/>
+        <path d="M352,105 L418,55" stroke="var(--ok)" fill="none" marker-end="url(#sc-f)"/>
+        <text x="372" y="66" fill="var(--ok)" font-size="12" font-weight="600">HIT</text>
+        <path d="M352,145 L418,195" stroke="var(--aviso)" fill="none" marker-end="url(#sc-f)"/>
+        <text x="360" y="195" fill="var(--aviso)" font-size="12" font-weight="600">MISS</text>
+        <path d="M640,168 L640,81" stroke="var(--aviso)" fill="none" stroke-dasharray="4 3" marker-end="url(#sc-f)"/>
+        <text x="648" y="130" font-size="12">speichern</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Annotationen">
+        <pre data-archivo="LibroService.java"><code>@Service
+@RequiredArgsConstructor
+public class LibroService {
+
+  private final LibroRepository repo;
+
+  @Cacheable(cacheNames = "libros", key = "#isbn", unless = "#result == null")
+  public Libro buscar(String isbn) {             // läuft nur bei einem MISS
+    return repo.findByIsbn(isbn).orElse(null);
+  }
+
+  @CachePut(cacheNames = "libros", key = "#libro.isbn")
+  public Libro actualizar(Libro libro) {         // läuft immer und frischt den Cache auf
+    return repo.save(libro);
+  }
+
+  @CacheEvict(cacheNames = "libros", key = "#isbn")
+  public void borrar(String isbn) {              // entfernt nur diesen Eintrag
+    repo.deleteByIsbn(isbn);
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Aktivieren">
+        <pre data-archivo="CacheConfig.java"><code>@Configuration
+@EnableCaching
+public class CacheConfig {
+
+  // Eigene TTL pro Cache (Redis)
+  @Bean
+  RedisCacheManagerBuilderCustomizer ttlPorCache() {
+    return builder -&gt; builder
+        .withCacheConfiguration("libros",
+            RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofMinutes(10)))
+        .withCacheConfiguration("autores",
+            RedisCacheConfiguration.defaultCacheConfig().entryTtl(Duration.ofHours(1)));
+  }
+}</code></pre>
+        <pre data-archivo="application.yml"><code>spring:
+  cache:
+    type: redis
+    redis:
+      time-to-live: 5m          # Standard-TTL für die übrigen Caches
+      key-prefix: "biblioteca:" # vermeidet Konflikte, wenn mehrere Apps Redis teilen
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      password: ${REDIS_PASSWORD}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Schlüssel">
+        <pre><code>@Cacheable("libros")                          // Schlüssel = der einzige Parameter
+@Cacheable(value = "notas", key = "#alumnoId + ':' + #curso")  // zusammengesetzt
+@Cacheable(value = "libros", key = "#filtro.isbn")             // Feld eines Objekts
+@Cacheable(value = "libros", condition = "#isbn.length() == 13") // nur wenn erfüllt</code></pre>
+        <p class="tenue">Die Ausdrücke sind SpEL (Springs Expression Language): <code>#name</code> ist ein Parameter, <code>#result</code> das, was die Methode zurückgibt.</p>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Annotation</th><th>Führt die Methode aus?</th><th>Wirkung auf den Cache</th></tr></thead>
+        <tbody>
+          <tr><td><code>@Cacheable</code></td><td>Nur wenn nicht vorhanden</td><td>Liest; speichert bei Fehlen</td></tr>
+          <tr><td><code>@CachePut</code></td><td>Immer</td><td>Speichert/überschreibt das Ergebnis</td></tr>
+          <tr><td><code>@CacheEvict</code></td><td>Immer</td><td>Löscht den Eintrag (oder alle mit <code>allEntries</code>)</td></tr>
+          <tr><td><code>@Caching</code></td><td>—</td><td>Kombiniert mehrere der obigen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Aufruf aus derselben Klasse</b>: <code>this.buscar(isbn)</code> läuft nicht über den Proxy und nutzt den Cache nicht (genau wie <a href="../spring-async/index.html"><code>@Async</code></a>).</li>
+      <li><b>Ohne TTL</b>: alte Daten bleiben für immer und Redis wächst unbegrenzt. Vergib immer eine TTL; meist besser als manuelles Löschen.</li>
+      <li><b><code>@CacheEvict(allEntries = true)</code> mit Redis</b>: muss alle Schlüssel des Caches durchgehen; bei großen Caches langsam. Lösche pro Schlüssel und lass die TTL den Rest erledigen.</li>
+      <li><b>Unvollständiger Schlüssel</b>: hängt das Ergebnis von Sprache oder Benutzer ab und fehlen sie im Schlüssel, sieht einer die Daten eines anderen.</li>
+      <li><b>Nicht serialisierbare Objekte oder solche, die ihre Form ändern</b>: mit Redis werden die Werte serialisiert; nutze einen JSON-Serializer (siehe <a href="../jackson/index.html">Jackson</a>) und überlege, was mit alten Einträgen passiert, wenn sich die Klasse ändert.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/integration/cache.html">Spring Framework · Cache Abstraction</a><span>Annotationen, SpEL-Schlüssel, Bedingungen und Proxys</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/io/caching.html">Spring Boot · Caching</a><span>Unterstützte Provider sowie Konfiguration von Redis und TTL</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

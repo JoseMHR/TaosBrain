@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM models: which to use and what they cost · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .familia { border-top: 4px solid var(--f); }
+    .familia .etq { color: var(--f); }
+    .familia ul { padding-left: 1.1em; margin: .4rem 0 0; }
+    .familia li { font-size: .92rem; }
+    .precio { font-family: var(--mono); font-size: .85rem; color: var(--texto-2); white-space: nowrap; }
+    .decision td:first-child { font-weight: 600; }
+    .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .6rem; margin: .8rem 0; }
+    .calc label { font-size: .82rem; color: var(--texto-2); display: grid; gap: .2rem; }
+    .calc input { padding: .45rem .6rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--panel-2); color: var(--texto); font: inherit; }
+  </style>
+</head>
+<body data-tema="modelos-llm">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>LLM models: <span class="degradado">which to use and what they cost</span></h1>
+    <p class="lead">Which models you can pick today in Devin, what each family is good at, how you pay for a model, and a practical guide for choosing without overthinking it.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>An <b>LLM</b> (large language model) is the "brain" that reads text and writes text: the one an agent uses to understand your request and write code. There are many, from several providers, and they differ in <b>quality, speed and price</b>.</p>
+      <p>You pay for <b>tokens</b> (chunks of text): input, output and cache. Picking the right model for each task, rather than always the most powerful one, saves time and money.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 680 292" role="img" aria-label="Three tiers of models: fast and cheap, workhorses and frontier; more capability means higher price and slower responses. You pay for input, output and cache tokens.">
+        <defs>
+          <marker id="fl-modelos-llm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <line x1="30" y1="240" x2="650" y2="240" stroke="var(--borde)" stroke-width="2"/>
+        <rect x="40" y="170" width="180" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="130" y="201" text-anchor="middle" font-size="14" font-weight="600">Fast and cheap</text>
+        <text x="130" y="219" text-anchor="middle" class="t2" font-size="12">simple tasks, high volume</text>
+        <rect x="250" y="110" width="180" height="130" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="340" y="171" text-anchor="middle" font-size="14" font-weight="600">Workhorses</text>
+        <text x="340" y="189" text-anchor="middle" class="t2" font-size="12">everyday work</text>
+        <rect x="460" y="50" width="180" height="190" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="550" y="141" text-anchor="middle" font-size="14" font-weight="600">Frontier</text>
+        <text x="550" y="159" text-anchor="middle" class="t2" font-size="12">the hard stuff: design, odd bugs</text>
+        <path d="M40 262 L640 262" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-modelos-llm)"/>
+        <text x="340" y="282" text-anchor="middle" class="t2" font-size="12">more capability · higher price per token · slower</text>
+        <text x="40" y="40" class="t2" font-size="12">You pay per token: input, output (~5× pricier) and cache (very cheap)</text>
+        <text x="40" y="60" class="t2" font-size="12">What matters is the cost of the whole task</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minute">In one minute</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li>There are <b>three tiers</b>: <b>fast and cheap</b> (SWE-1.6 Fast, SWE-1.7 Lightning, GPT-6 Luna, Gemini Flash), <b>workhorses</b> (SWE-2, Sonnet 5, GPT-6 Sol, Opus 5.5) and <b>frontier</b> (Claude Fable 5.1, GPT-6 Astra, Gemini 4 Argon).</li>
+        <li>If you don't want to choose: <b>Fusion</b> (a frontier model leads and a cheap one executes; Cognition recommends <b>Fable 5.1 + SWE-2</b>) or <b>Adaptive</b> (a router picks for you on every message).</li>
+        <li>What really costs money is <b>the task</b>, not the token: a cheap model that goes round in circles 3 times can end up pricier than a good one that gets it right first time.</li>
+        <li><b>Output</b> costs ~5 times more than input, and the <b>cache</b> makes repeated input much cheaper.</li>
+      </ul>
+    </div>
+    <div class="nota aviso">This topic goes stale quickly: new models come out every few weeks and several prices are <b>time-limited promotions</b> (see below). Always check the verification date at the top.</div>
+  </section>
+
+  <section id="conceptos">
+    <h2>Concepts for understanding any model table</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">Unit</span><h4>Token</h4><p>A chunk of text (~¾ of a word in English; a bit less in Spanish and in code). You pay per <b>million tokens (MTok)</b>.</p></div>
+      <div class="caja"><span class="etq">Price</span><h4>Input vs output</h4><p><b>Input</b>: what the model reads (your prompt, files, history). <b>Output</b>: what it writes, including its "thinking". Output usually costs 5×.</p></div>
+      <div class="caja"><span class="etq">Savings</span><h4>Cache</h4><p>If the start of the prompt repeats (rules, files already read), it's billed at the cache price: between 90 and 98% cheaper.</p></div>
+      <div class="caja"><span class="etq">Memory</span><h4>Context window</h4><p>How much fits in one conversation. Current models from the big three are around <b>1M tokens</b>.</p></div>
+      <div class="caja"><span class="etq">Quality</span><h4>Effort / reasoning</h4><p>Levels <code>low</code>… <code>max</code>: more effort = more thinking = better on hard problems, but slower and pricier. In Devin you change it with <code>Opt+T</code>.</p></div>
+      <div class="caja"><span class="etq">Agents</span><h4>Cost per task</h4><p>An agent makes dozens of calls per task. What matters is <b>how many loops</b> it goes through and how much it re-reads: that's where the money goes.</p></div>
+    </div>
+    <div class="nota empresa">On an Enterprise plan, Devin converts each model's tokens into <b>ACUs</b> at that model's rate. Picking an expensive model for a trivial task burns ACUs just as it would burn dollars.</div>
+  </section>
+
+  <section id="catalogo">
+    <h2>Which models Devin offers (families)</h2>
+    <p>Devin offers models from <b>Anthropic, OpenAI, Google, Cognition</b> and <b>open</b> models (DeepSeek, Kimi, GLM). The short aliases (<code>opus</code>, <code>sonnet</code>, <code>swe</code>, <code>codex</code>, <code>gemini</code>) always point to the latest in their family.</p>
+    <div class="rejilla dos">
+      <div class="caja familia" style="--f:#d97757"><span class="etq">Anthropic · Claude</span><h3>Fable · Opus · Sonnet · Haiku</h3>
+        <ul>
+          <li><b>Fable 5.1</b>: demanding reasoning and very long agentic work. <span class="precio">$10 / $50</span></li>
+          <li><b>Opus 5.5</b>: long agentic coding and knowledge work; Anthropic recommends it as the starting point. <span class="precio">$4 / $20</span></li>
+          <li><b>Sonnet 5 / 5.5</b>: best balance of speed and intelligence. <span class="precio">$2 / $10</span></li>
+          <li><b>Haiku 5.5</b>: high volume and low latency (classifying, extracting). <span class="precio">$0.10 / $0.50</span></li>
+        </ul></div>
+      <div class="caja familia" style="--f:#10a37f"><span class="etq">OpenAI · GPT</span><h3>Astra · Sol · Terra · Luna</h3>
+        <ul>
+          <li><b>GPT-6 Astra</b>: the most capable, complex reasoning and code. <span class="precio">$10 / $50</span></li>
+          <li><b>GPT-6 / 6.1 Sol</b>: nearly Astra at a fraction of the cost. <span class="precio">$2 / $10</span></li>
+          <li><b>GPT-5.6 Sol</b>: previous generation, still available. <span class="precio">$4 / $20</span></li>
+          <li><b>GPT-6.1 Terra</b>: vision, computer use, good writing. <span class="precio">$1 / $5</span></li>
+          <li><b>GPT-6 Luna</b>: narrow, high-volume tasks. <span class="precio">$0.10 / $0.50</span></li>
+        </ul></div>
+      <div class="caja familia" style="--f:#4c8bf5"><span class="etq">Google · Gemini</span><h3>Argon · Flash</h3>
+        <ul>
+          <li><b>Gemini 4 Argon</b>: flagship; complex engineering, maths, multi-step agents, responses of up to 1M tokens. <span class="precio">$2 / $10 promo → $4 / $20 from 1 Dec 2026</span></li>
+          <li><b>Gemini 3.7 / 3.8 Flash</b>: fast and cheap. <span class="precio">$0.75 / $3.75 promo → $1.50 / $7.50 from 2027</span></li>
+        </ul></div>
+      <div class="caja familia" style="--f:#7c5cff"><span class="etq">Cognition · Devin's own</span><h3>SWE-2 · SWE-1.7 · SWE-1.6</h3>
+        <ul>
+          <li><b>SWE-2</b> (medium / high / max): trained for software engineering; in Cognition's benchmark it comes within 1 point of Fable 5.1 while being 64% cheaper. <span class="precio">$3 / $15 (list)</span></li>
+          <li><b>SWE-1.7</b> and <b>SWE-1.7 Lightning</b> (served on Cerebras, very fast).</li>
+          <li><b>SWE-1.6 / 1.6 Fast</b>: the default model for exploration subagents.</li>
+          <li>Internal: <code>swe-grep</code> (context search, Fast Context), <code>swe-check</code> (quick review), <code>SWE-1-mini</code> (Tab autocomplete).</li>
+        </ul></div>
+      <div class="caja familia" style="--f:#9aa3b5"><span class="etq">Open models</span><h3>DeepSeek · Kimi · GLM</h3>
+        <ul>
+          <li>DeepSeek V4 (Flash / Pro), GLM-5.3, Kimi.</li>
+          <li>Good value for money; Cognition's SWE models are trained on top of Kimi (SWE-1.7 from K2.7, SWE-2 from K3).</li>
+        </ul></div>
+      <div class="caja familia destacada" style="--f:#e0559b"><span class="etq">Devin combinations</span><h3>Fusion · Adaptive</h3>
+        <ul>
+          <li><b>Fusion</b>: a frontier <b>leader</b> plans, reasons and reviews; a cheap <b>sidekick</b> writes code, builds and tests. Each model is billed at its own rate. Paid plans only (not legacy credits).</li>
+          <li><b>Adaptive</b>: a router that picks the model for each message.</li>
+        </ul></div>
+    </div>
+    <p class="tenue">Prices = provider list price in USD per million tokens, input / output, checked on 2026-10-30. What you see available depends on your plan and what the admin allows: check with <code>/model</code>.</p>
+  </section>
+
+  <section id="cloud">
+    <h2>What Devin Cloud uses</h2>
+    <p>In the Devin web app you don't pick an individual model, but an <b>agent</b>:</p>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Agent (Cloud)</th><th>What for</th><th>Relative cost</th></tr></thead>
+      <tbody>
+        <tr><td><b>Lite</b></td><td>Simple, well-scoped tasks</td><td>Lowest</td></tr>
+        <tr><td><b>Normal</b> (default)</td><td>Everyday work: balances cost and capability</td><td>Medium</td></tr>
+        <tr><td><b>Ultra</b></td><td>The hardest things: deep planning, ambiguous work across many files</td><td>Considerably more expensive</td></tr>
+        <tr><td><b>Fusion</b></td><td>Frontier results for less (leader + sidekick)</td><td>Medium-high</td></tr>
+        <tr><td><b>SWE-2</b> (research preview)</td><td>Cognition's own model; medium, high or max effort</td><td>Low-medium</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">When you open a cloud session from the CLI (<code>devin --cloud</code>), <code>/model</code> lets you choose a model and the documentation <b>recommends SWE-2</b>. If you link your ChatGPT plan, the Cloud Normal/Lite/Ultra/Fusion agents switch to GPT models.</div>
+    <div class="nota inferencia">Cognition doesn't publish exactly which model is behind Lite, Normal and Ultra, and it may change it. Think of them as "capability tiers", not as specific models.</div>
+  </section>
+
+  <section id="eleccion">
+    <h2>Which model should I use for what?</h2>
+    <div class="tabla-scroll">
+    <table class="decision">
+      <thead><tr><th>Situation</th><th>First choice</th><th>Alternatives</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Quick question, explaining code, renaming, trivial tweak</td><td>SWE-1.7 Lightning / SWE-1.6 Fast (<code>/fast</code>)</td><td>Sonnet 5, GPT-6 Luna, Gemini Flash</td><td>Minimal speed and cost; little reasoning needed</td></tr>
+        <tr><td>Normal feature in a Spring microservice (endpoint, mapper, tests)</td><td>SWE-2 medium/high</td><td>Sonnet 5, GPT-6 Sol, Opus 5.5</td><td>Good coding level at a mid-range price</td></tr>
+        <tr><td>Analysing an ambiguous ticket, design, refactoring many files</td><td>Opus 5.5 or Fusion (Fable 5.1 + SWE-2)</td><td>GPT-6 Astra, Gemini 4 Argon, Fable 5.1</td><td>Better judgement, less back-and-forth</td></tr>
+        <tr><td>Hard bug, concurrency, something other models can't crack</td><td>Fable 5.1 or GPT-6 Astra with high effort</td><td>Gemini 4 Argon</td><td>Paying more pays off if it saves hours</td></tr>
+        <tr><td>Long, autonomous task in the cloud</td><td>Cloud with SWE-2 or Normal</td><td>Ultra if it's very complex; Fusion</td><td>What the documentation recommends</td></tr>
+        <tr><td>Reading huge documents / generating very long outputs</td><td>Gemini 4 Argon</td><td>Opus 5.5, GPT-6 Sol</td><td>Argon supports responses of up to 1M tokens</td></tr>
+        <tr><td>Not sure / don't want to think about it</td><td>Adaptive</td><td>Fusion</td><td>The router decides for you</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota consejo">Practical strategy: <b>start cheap and move up</b> if you see it going round in circles. And the other way round: use a good model to plan (Plan mode with Opus/Fable) and a cheaper one to execute the plan (which is exactly what Fusion automates).</div>
+    <div class="nota inferencia">The "specialities" in the table come from what the vendors themselves say and from Cognition's benchmark. Devin's own documentation warns that each person gets better results with different models: <b>try at least <code>swe</code>, <code>gpt</code> and <code>opus</code></b> on your real tasks.</div>
+  </section>
+
+  <section id="coste">
+    <h2>Cost: an example with numbers</h2>
+    <p>A typical agentic task (illustrative): <b>2M input tokens</b> (<b>80% of them cached</b>) and <b>60K output tokens</b>. Cost at list price:</p>
+    <div class="barras">
+      <div class="fila"><span>GPT-6 Astra</span><div class="pista"><div class="relleno" style="--v:100"></div></div><span class="valor">$8.60</span></div>
+      <div class="fila"><span>Claude Fable 5.1</span><div class="pista"><div class="relleno" style="--v:86"></div></div><span class="valor">$7.40</span></div>
+      <div class="fila"><span>GPT-5.6 Sol</span><div class="pista"><div class="relleno" style="--v:40"></div></div><span class="valor">$3.44</span></div>
+      <div class="fila"><span>Claude Opus 5.5</span><div class="pista"><div class="relleno" style="--v:36"></div></div><span class="valor">$3.12</span></div>
+      <div class="fila"><span>Gemini 4 Argon (Dec)</span><div class="pista"><div class="relleno" style="--v:36"></div></div><span class="valor">$3.12</span></div>
+      <div class="fila"><span>SWE-2 (list)</span><div class="pista"><div class="relleno" style="--v:30"></div></div><span class="valor">$2.58</span></div>
+      <div class="fila"><span>Claude Sonnet 5</span><div class="pista"><div class="relleno" style="--v:20"></div></div><span class="valor">$1.72</span></div>
+      <div class="fila"><span>Gemini 4 Argon (promo)</span><div class="pista"><div class="relleno" style="--v:18"></div></div><span class="valor">$1.56</span></div>
+      <div class="fila"><span>GPT-6 Luna</span><div class="pista"><div class="relleno" style="--v:1"></div></div><span class="valor">$0.09</span></div>
+    </div>
+    <p class="tenue">Formula: uncached input × input price + cached input × cache price + output × output price. Doesn't include cache writes or long-context surcharges.</p>
+
+    <h3>Work it out yourself</h3>
+    <div class="calc">
+      <label>Total input (thousands of tokens)<input type="number" id="c-in" value="2000" min="0"></label>
+      <label>% cached<input type="number" id="c-cache" value="80" min="0" max="100"></label>
+      <label>Output (thousands of tokens)<input type="number" id="c-out" value="60" min="0"></label>
+    </div>
+    <div class="barras" id="c-res"></div>
+    <div class="nota inferencia">This calculation compares <b>the same number of tokens</b>, and real life isn't like that: a smarter model usually takes <b>fewer steps</b>. Cognition measures, for example, that SWE-2 medium takes 58% fewer steps than SWE-1.7. Compare cost <b>per completed task</b> with <code>/session-stats</code>.</div>
+  </section>
+
+  <section id="benchmarks">
+    <h2>How to read a benchmark</h2>
+    <p>Cognition's data (SWE-2 announcement, Sept 2026), % success rate:</p>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Benchmark</th><th>SWE-2</th><th>Fable 5.1</th><th>GPT-6 Astra</th><th>GPT-5.6 Sol</th><th>SWE-1.7</th></tr></thead>
+      <tbody>
+        <tr><td>FrontierCode 1.1 Main</td><td>50.0</td><td>50.9</td><td><b>53.3</b></td><td>47.5</td><td>42.0</td></tr>
+        <tr><td>DeepSWE 1.1</td><td>73.0</td><td>67.4</td><td><b>74.1</b></td><td>72.7</td><td>37.7</td></tr>
+        <tr><td>Terminal-Bench 2.1</td><td><b>92.8</b></td><td>91.4</td><td>89.9</td><td>88.8</td><td>81.5</td></tr>
+        <tr><td>Terminal-Bench 4.0</td><td>27.3</td><td>55.8</td><td><b>57.9</b></td><td>37.3</td><td>7.6</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota inferencia">Reading: on "normal" coding tasks the frontier models and SWE-2 are close; on the <b>hardest ones</b> (Terminal-Bench 4.0) Fable and Astra pull far ahead. Bear in mind it's a benchmark <b>published by the maker of SWE-2</b>: use it as guidance, not as absolute truth.</div>
+  </section>
+
+  <section id="promos">
+    <h2>Prices with an expiry date</h2>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Model</th><th>Condition</th><th>Until</th></tr></thead>
+      <tbody>
+        <tr><td>SWE-2</td><td>Free in Desktop and CLI for individual/team plans (not in Cloud)</td><td>30 Nov 2026</td></tr>
+        <tr><td>SWE-2</td><td>75% discount on Enterprise (ACU)</td><td>31 Dec 2026</td></tr>
+        <tr><td>Gemini 4 Argon</td><td>Launch price $2 / $10 (then $4 / $20)</td><td>30 Nov 2026</td></tr>
+        <tr><td>Gemini 3.7 / 3.8 Flash</td><td>$0.75 / $3.75 (then $1.50 / $7.50)</td><td>31 Dec 2026</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Self-assessment</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">What does Fusion do?</p>
+      <ol><li>Picks a different model for each message</li><li>A frontier model plans and reviews, and a cheaper one executes the plan</li><li>Combines the answers of three models and votes</li></ol>
+      <p class="explicacion">That's Fusion (leader + sidekick). Option 1 is <b>Adaptive</b>.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Why does the cache matter so much for an agent?</p>
+      <ol><li>Because it reduces output</li><li>Because it improves quality</li><li>Because the agent resends the same context at every step and the cache bills it 90 to 98% cheaper</li></ol>
+      <p class="explicacion">Every call includes rules, history and files already read: most of the input repeats.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">You need to analyse an ambiguous ticket that touches 4 microservices. Where do you start?</p>
+      <ol><li>Plan mode with a strong model (Opus 5.5, Fable 5.1) or Fusion</li><li>SWE-1.6 Fast, because it's cheaper</li><li>Haiku, because it has a 1M context</li></ol>
+      <p class="explicacion">What's really expensive is getting the analysis wrong. To execute the plan you can then drop down a model.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/desktop/models">Devin · AI Models</a><span>SWE family and promotions · accessed 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/cli/models">Devin CLI · Models</a><span>Picker models and aliases · 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/cli/fusion">Devin CLI · Fusion</a><span>One model leads and another executes · 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/cli/adaptive">Devin CLI · Adaptive</a><span>Router that picks a model for each message · 2026-10-30</span></li>
+      <li><a href="https://devin.ai/cli">devin.ai/cli</a><span>List of picker models · 2026-10-30</span></li>
+      <li><a href="https://docs.devin.ai/get-started/first-run">Devin · Your First Session</a><span>Lite/Normal/Ultra/Fusion/SWE-2 agents · 2026-10-30</span></li>
+      <li><a href="https://cognition.com/blog/swe-2">Cognition · Introducing SWE-2</a><span>Announcement of 10 Sep 2026 · 2026-10-30</span></li>
+      <li><a href="https://cognition.com/blog/swe-1-7">Cognition · SWE-1.7</a><span>Model announcement · 2026-10-30</span></li>
+      <li><a href="https://platform.claude.com/docs/en/models/overview">Anthropic · Models overview</a><span>Claude models and context windows · 2026-10-30</span></li>
+      <li><a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic · Pricing</a><span>Prices per million tokens · 2026-10-30</span></li>
+      <li><a href="https://developers.openai.com/api/docs/models">OpenAI · Models</a><span>Model catalogue · 2026-10-30</span></li>
+      <li><a href="https://developers.openai.com/api/docs/pricing">OpenAI · Pricing</a><span>Prices per million tokens · 2026-10-30</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/pricing">Google · Gemini API pricing</a><span>Gemini prices · 2026-10-30</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/latest-model">Google · Gemini 4 Argon</a><span>Latest Gemini model · 2026-10-30</span></li>
+    </ul>
+  </section>
+
+</main>
+<script>
+  (function () {
+    // [name, input $/MTok, cache $/MTok, output $/MTok] — list prices 2026-10-30
+    var M = [['GPT-6 Astra', 10, 1, 50], ['Claude Fable 5.1', 10, .25, 50], ['GPT-5.6 Sol', 4, .4, 20], ['Claude Opus 5.5', 4, .2, 20],
+      ['Gemini 4 Argon (Dec)', 4, .2, 20], ['SWE-2 (list)', 3, .3, 15], ['Claude Sonnet 5', 2, .2, 10], ['GPT-6 Sol', 2, .2, 10],
+      ['Gemini 4 Argon (promo)', 2, .1, 10], ['GPT-6 Luna', .1, .01, .5]];
+    var ids = ['c-in', 'c-cache', 'c-out'];
+    function calc() {
+      var e = +document.getElementById('c-in').value / 1000, pc = Math.min(100, Math.max(0, +document.getElementById('c-cache').value)) / 100,
+        s = +document.getElementById('c-out').value / 1000;
+      var r = M.map(function (m) { return [m[0], e * (1 - pc) * m[1] + e * pc * m[2] + s * m[3]]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var max = r[0][1] || 1;
+      document.getElementById('c-res').innerHTML = r.map(function (x) {
+        return '<div class="fila"><span>' + x[0] + '</span><div class="pista"><div class="relleno" style="--v:' + Math.max(1, x[1] / max * 100) +
+          '"></div></div><span class="valor">$' + x[1].toFixed(2) + '</span></div>';
+      }).join('');
+    }
+    ids.forEach(function (i) { document.getElementById(i).addEventListener('input', calc); });
+    calc();
+  })();
+</script>
+</body>
+</html>

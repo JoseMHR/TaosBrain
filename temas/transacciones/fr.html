@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions et ACID · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="transacciones">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Transactions et <span class="degradado">ACID</span></h1>
+    <p class="lead">Plusieurs opérations qui réussissent toutes ou aucune, même en cas de panne ou d'utilisateurs simultanés.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Une <b>transaction</b> regroupe plusieurs opérations en une seule unité : créer la commande <b>et</b> décrémenter le stock. Elle respecte <b>ACID</b> : <b>Atomicité</b> (tout ou rien), <b>Cohérence</b> (passer d'un état valide à un autre en respectant les contraintes), <b>Isolation</b> (les transactions concurrentes ne se marchent pas dessus) et <b>Durabilité</b> (après le <code>COMMIT</code>, les données survivent à une panne).</p>
+      <p>L'isolation a des <b>niveaux</b> : plus d'isolation, moins d'anomalies, mais moins de concurrence.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Niveau d'isolation</th><th>Lecture sale</th><th>Lecture non répétable</th><th>Lecture fantôme</th></tr></thead>
+          <tbody>
+            <tr><td><code>READ UNCOMMITTED</code></td><td class="no">Possible</td><td class="no">Possible</td><td class="no">Possible</td></tr>
+            <tr><td><code>READ COMMITTED</code> <span class="chip">par défaut dans PostgreSQL</span></td><td class="si">Évitée</td><td class="no">Possible</td><td class="no">Possible</td></tr>
+            <tr><td><code>REPEATABLE READ</code> <span class="chip">par défaut dans MySQL/InnoDB</span></td><td class="si">Évitée</td><td class="si">Évitée</td><td class="parcial">Selon le moteur</td></tr>
+            <tr><td><code>SERIALIZABLE</code></td><td class="si">Évitée</td><td class="si">Évitée</td><td class="si">Évitée</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>Lecture sale</b> : vous lisez une modification qu'une autre transaction n'a pas encore validée (et qu'elle annulera peut-être).</li>
+        <li><b>Non répétable</b> : vous lisez deux fois la même commande et son état a changé entre-temps.</li>
+        <li><b>Fantôme</b> : vous relancez « commandes du jour » et de nouvelles lignes, tout juste insérées par quelqu'un d'autre, apparaissent.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="CrearPedidoService.java"><code>@Service
+@RequiredArgsConstructor
+public class CrearPedidoService {
+
+  private final PedidoRepository pedidos;
+  private final StockRepository stock;
+
+  @Transactional   // public ; rollback automatique sur RuntimeException
+  public Pedido crear(Pedido pedido) {
+    stock.descontar(pedido.lineas());   // si ça échoue ici...
+    return pedidos.save(pedido);        // ...ceci n'est pas enregistré non plus
+  }
+
+  @Transactional(readOnly = true)
+  public List&lt;Pedido&gt; deCliente(long clienteId) { return pedidos.findByClienteId(clienteId); }
+
+  @Transactional(propagation = Propagation.REQUIRES_NEW)   // transaction propre, indépendante
+  public void auditar(String evento) { /* enregistré même si la transaction externe fait un rollback */ }
+}</code></pre>
+    <div class="rejilla dos" style="margin:0">
+      <div class="caja">
+        <h3>Verrouillage optimiste</h3>
+        <pre><code>@Entity
+public class Producto {
+  @Id private Long id;
+  @Version private long version;
+  private int stock;
+}
+// UPDATE ... WHERE id = ? AND version = ?
+// 0 ligne → OptimisticLockException</code></pre>
+        <p>Ne verrouille rien : détecte le conflit à l'enregistrement. Idéal quand les collisions sont rares (modifier la fiche d'un produit).</p>
+      </div>
+      <div class="caja">
+        <h3>Verrouillage pessimiste</h3>
+        <pre><code>@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("select p from Producto p where p.id = :id")
+Optional&lt;Producto&gt; bloquear(Long id);
+// SELECT ... FOR UPDATE</code></pre>
+        <p>Verrouille la ligne jusqu'à la fin de la transaction. Pour les collisions fréquentes et critiques (décrémenter le dernier article en stock).</p>
+      </div>
+    </div>
+    <ul>
+      <li><b>Propagation</b> : <code>REQUIRED</code> (par défaut : rejoint la transaction existante ou en crée une), <code>REQUIRES_NEW</code> (toujours une nouvelle, suspend l'actuelle), <code>MANDATORY</code>, <code>SUPPORTS</code>, <code>NOT_SUPPORTED</code>, <code>NEVER</code>, <code>NESTED</code>.</li>
+      <li><b>Isolation</b> : <code>@Transactional(isolation = Isolation.REPEATABLE_READ)</code> ; par défaut, celle de la base de données.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b><code>@Transactional</code> sur une méthode privée</b> ou appelée depuis la même classe (<code>this.metodo()</code>) : l'appel ne passe pas par le proxy Spring et <b>il n'y a pas de transaction</b>.</li>
+      <li><b>Attendre un rollback sur une checked exception</b> : par défaut, Spring n'annule que sur <code>RuntimeException</code> et <code>Error</code>. Utilisez <code>rollbackFor = Exception.class</code> si besoin.</li>
+      <li><b>Attraper et avaler l'exception</b> dans la méthode : Spring n'en sait rien et fait le commit.</li>
+      <li><b>Transactions longues</b> contenant des appels HTTP ou des files de messages : elles gardent connexions et verrous ouverts. Faites les appels externes en dehors.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">Spring · Using @Transactional</a><span>Attributs, visibilité des méthodes, proxies et règles de rollback</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">Spring · Transaction Propagation</a><span>REQUIRED, REQUIRES_NEW et NESTED avec des schémas</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL · Transaction Isolation</a><span>Niveaux d'isolation et anomalies, avec le comportement réel de PostgreSQL</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

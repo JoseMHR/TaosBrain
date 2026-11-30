@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen de lo básico: HTML, CSS y JS · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="web-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>HTML, CSS y JS: <span class="degradado">lo básico</span></h1>
+    <p class="lead">La página para cuando no recuerdas cómo se hacía algo sencillo en HTML, CSS o JavaScript.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>HTML</b> dice qué hay en la página (un título, un párrafo, un botón), <b>CSS</b> cómo se ve (colores, tamaños, posición) y <b>JavaScript</b> qué hace (reaccionar a un clic, cambiar un texto, pedir datos).</p>
+      <p>Lo que se usa a diario en las tres, con los ejemplos más simples posibles: un título, un párrafo, un botón y una lista de frutas.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 520 300" role="img" aria-label="Modelo de caja de CSS: margin por fuera, luego border, padding y el contenido en el centro">
+        <rect x="10" y="10" width="500" height="280" rx="8" fill="none" stroke="var(--aviso)" stroke-dasharray="6 4"/>
+        <text x="24" y="34">margin</text>
+        <text x="24" y="52" class="t2">espacio por fuera del borde</text>
+        <rect x="70" y="64" width="380" height="200" rx="6" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="4"/>
+        <text x="84" y="88">border</text>
+        <rect x="100" y="100" width="320" height="140" rx="4" fill="none" stroke="var(--acento-2)" stroke-dasharray="4 3"/>
+        <text x="112" y="122">padding</text>
+        <text x="112" y="138" class="t2">espacio por dentro</text>
+        <rect x="170" y="150" width="180" height="70" rx="4" fill="var(--acento)" fill-opacity=".25" stroke="var(--acento)"/>
+        <text x="260" y="182" text-anchor="middle">contenido</text>
+        <text x="260" y="202" text-anchor="middle" class="t2">"Hola" · width × height</text>
+      </svg>
+      <p class="tenue">Todo elemento HTML es una caja así. Con <code>box-sizing: border-box</code>, el <code>width</code> ya incluye el padding y el borde (más fácil de calcular).</p>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Chuleta</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Página HTML mínima</h3><pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport"
+    content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Mi página&lt;/title&gt;
+  &lt;link rel="stylesheet" href="estilos.css"&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hola&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><ul><li><code>&lt;head&gt;</code>: datos de la página (no se ven). <code>&lt;body&gt;</code>: lo que se ve.</li><li><code>defer</code>: el JS se ejecuta cuando el HTML ya está cargado.</li></ul></div>
+
+      <div class="caja"><h3>Etiquetas básicas</h3><pre><code>&lt;h1&gt;Título&lt;/h1&gt;  &lt;h2&gt;Subtítulo&lt;/h2&gt;
+&lt;p&gt;Un párrafo con &lt;b&gt;negrita&lt;/b&gt;.&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Manzana&lt;/li&gt;
+  &lt;li&gt;Banana&lt;/li&gt;
+  &lt;li&gt;Naranja&lt;/li&gt;
+&lt;/ul&gt;                    &lt;!-- &lt;ol&gt; = numerada --&gt;
+&lt;a href="otra.html"&gt;Ir a otra página&lt;/a&gt;
+&lt;img src="gato.jpg" alt="Un gato"&gt;
+&lt;button&gt;Pulsar&lt;/button&gt;
+&lt;br&gt;  &lt;!-- salto de línea --&gt;</code></pre><ul><li>Casi todas se abren y se cierran (<code>&lt;p&gt;…&lt;/p&gt;</code>); <code>&lt;img&gt;</code> y <code>&lt;br&gt;</code> no.</li></ul></div>
+
+      <div class="caja"><h3>Estructura de la página</h3><pre><code>&lt;header&gt;cabecera&lt;/header&gt;
+&lt;nav&gt;menú&lt;/nav&gt;
+&lt;main&gt;
+  &lt;section&gt;una sección&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;pie&lt;/footer&gt;
+
+&lt;div&gt;caja genérica&lt;/div&gt;
+&lt;span&gt;trozo de texto&lt;/span&gt;</code></pre><ul><li>Usa la etiqueta con significado si existe; <code>&lt;div&gt;</code> y <code>&lt;span&gt;</code> solo si no.</li><li>Un solo <code>&lt;h1&gt;</code> por página.</li></ul></div>
+
+      <div class="caja"><h3>Atributos</h3><pre><code>&lt;p id="saludo"&gt;Hola&lt;/p&gt;          &lt;!-- único --&gt;
+&lt;p class="aviso grande"&gt;Ojo&lt;/p&gt;   &lt;!-- reutilizable --&gt;
+&lt;img src="gato.jpg" alt="Un gato"&gt;
+&lt;a href="https://ejemplo.com" target="_blank"&gt;Web&lt;/a&gt;
+&lt;button disabled&gt;No disponible&lt;/button&gt;
+&lt;li data-color="rojo"&gt;Manzana&lt;/li&gt;</code></pre><ul><li><code>alt</code> describe la imagen para quien no la ve (siempre ponlo).</li><li><code>data-*</code>: datos propios; en JS, <code>li.dataset.color</code> → <code>"rojo"</code>.</li></ul></div>
+
+      <div class="caja"><h3>Formularios</h3><pre><code>&lt;form&gt;
+  &lt;label for="nombre"&gt;Nombre&lt;/label&gt;
+  &lt;input id="nombre" type="text" required&gt;
+
+  &lt;input type="email" placeholder="ana@correo.es"&gt;
+  &lt;input type="number" min="0"&gt;
+  &lt;input type="checkbox"&gt; Acepto
+
+  &lt;select&gt;
+    &lt;option&gt;Manzana&lt;/option&gt;
+    &lt;option&gt;Banana&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;textarea&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Enviar&lt;/button&gt;
+&lt;/form&gt;</code></pre><ul><li>Cada campo con su <code>&lt;label&gt;</code> (el <code>for</code> apunta al <code>id</code>).</li><li><code>required</code>: el navegador no deja enviar si está vacío.</li></ul></div>
+
+      <div class="caja"><h3>CSS: reglas y selectores</h3><pre><code>h1 { color: blue; }           /* todas las h1 */
+.aviso { color: red; }        /* class="aviso" */
+#saludo { font-size: 20px; }  /* id="saludo" */
+ul li { margin: 4px; }        /* li dentro de ul */
+h1, h2 { font-family: sans-serif; }
+button:hover { background: yellow; }  /* ratón encima */
+li:first-child { font-weight: bold; } /* el primero */</code></pre><ul><li>Si dos reglas chocan gana la más concreta (<code>#id</code> &gt; <code>.clase</code> &gt; etiqueta); si empatan, la última.</li></ul></div>
+
+      <div class="caja"><h3>Colores y texto</h3><pre><code>p {
+  color: #333;                 /* color del texto */
+  background-color: #f5f5f5;   /* fondo */
+  font-size: 16px;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  text-align: center;          /* left, right */
+  line-height: 1.5;
+}
+/* colores: red  #ff0000  rgb(255, 0, 0) */</code></pre></div>
+
+      <div class="caja"><h3>Modelo de caja</h3><pre><code>* { box-sizing: border-box; }
+.caja {
+  width: 300px;
+  padding: 16px;           /* espacio por dentro */
+  border: 1px solid #ccc;
+  border-radius: 8px;      /* esquinas redondeadas */
+  margin: 16px auto;       /* por fuera; auto = centrar */
+}</code></pre><ul><li><code>margin: 8px 16px</code> = 8 arriba/abajo y 16 a los lados.</li></ul></div>
+
+      <div class="caja"><h3>display y flex</h3><pre><code>display: block;    /* ocupa toda la línea (p, div) */
+display: inline;   /* va en la línea (span, a) */
+display: none;     /* oculto */
+
+.fila {
+  display: flex;               /* hijos en fila */
+  gap: 10px;                   /* separación */
+  justify-content: center;     /* en horizontal */
+  align-items: center;         /* en vertical */
+}
+.columna { display: flex; flex-direction: column; }</code></pre><ul><li>Más en <a href="../flexbox-grid/index.html">Flexbox y Grid</a>.</li></ul></div>
+
+      <div class="caja"><h3>Unidades y móvil</h3><pre><code>width: 300px;     /* fijo */
+width: 50%;       /* mitad del contenedor */
+font-size: 1.5rem;  /* 1.5 veces la letra base */
+height: 100vh;    /* todo el alto de la ventana */
+
+/* en pantallas de 768px o más */
+@media (min-width: 768px) {
+  h1 { font-size: 40px; }
+}</code></pre><ul><li><code>@media</code> aplica estilos solo según el tamaño de pantalla.</li></ul></div>
+
+      <div class="caja"><h3>JS: variables y tipos</h3><pre><code>const nombre = "Ana";    // texto (no cambia)
+let edad = 30;           // número (puede cambiar)
+edad = 31;
+const activo = true;     // boolean
+let nada = null;         // vacío a propósito
+let x;                   // undefined (sin valor)
+typeof nombre;           // "string"
+Number("5");             // 5
+String(5);               // "5"</code></pre><ul><li>Usa <code>const</code> siempre que puedas y <code>let</code> si vas a cambiarla. Olvida <code>var</code>.</li></ul></div>
+
+      <div class="caja"><h3>Operadores y condiciones</h3><pre><code>5 + 3;       // 8
+7 % 2;       // 1 (resto)
+"Hola " + nombre;   // "Hola Ana"
+5 === 5;     // true
+5 === "5";   // false (tipo distinto)
+&amp;&amp; (y)   || (o)   ! (no)
+
+if (edad &gt;= 18) {
+  console.log("Adulto");
+} else {
+  console.log("Menor");
+}
+const tipo = edad &gt;= 18 ? "adulto" : "menor";</code></pre><ul><li>Compara siempre con <code>===</code> y <code>!==</code> (nunca <code>==</code>).</li></ul></div>
+
+      <div class="caja"><h3>Textos</h3><pre><code>const s = "Hola mundo";
+s.length;                 // 10
+s.toUpperCase();          // "HOLA MUNDO"
+s.includes("mundo");      // true
+s.slice(0, 4);            // "Hola"
+s.split(" ");             // ["Hola", "mundo"]
+s.trim();                 // quita espacios de los lados
+`${nombre} tiene ${edad} años`;   // "Ana tiene 30 años"</code></pre><ul><li>Con comillas invertidas (<code>`</code>) metes variables con <code>${…}</code>.</li></ul></div>
+
+      <div class="caja"><h3>Arrays</h3><pre><code>const frutas = ["Manzana", "Banana", "Naranja"];
+frutas[0];                // "Manzana"
+frutas.length;            // 3
+frutas.push("Pera");      // añade al final
+frutas.includes("Banana");  // true
+frutas.indexOf("Naranja");  // 2
+frutas.join(", ");        // "Manzana, Banana, Naranja, Pera"
+
+const numeros = [1, 2, 3, 4];
+numeros.map(n =&gt; n * 2);         // [2, 4, 6, 8]
+numeros.filter(n =&gt; n &gt; 2);      // [3, 4]
+numeros.find(n =&gt; n &gt; 2);        // 3</code></pre></div>
+
+      <div class="caja"><h3>Objetos</h3><pre><code>const persona = { nombre: "Ana", edad: 30 };
+persona.nombre;           // "Ana"
+persona.edad = 31;        // cambiar
+persona.ciudad = "Madrid";  // añadir
+const { nombre, edad } = persona;   // sacar en variables
+Object.keys(persona);     // ["nombre", "edad", "ciudad"]
+
+const personas = [
+  { nombre: "Ana", edad: 30 },
+  { nombre: "Luis", edad: 25 },
+];
+personas[1].nombre;       // "Luis"</code></pre></div>
+
+      <div class="caja"><h3>Bucles y funciones</h3><pre><code>for (const fruta of frutas) {
+  console.log(fruta);     // Manzana, Banana, Naranja
+}
+for (let i = 0; i &lt; 3; i++) {
+  console.log(i);         // 0 1 2
+}
+
+function sumar(a, b) {
+  return a + b;
+}
+const restar = (a, b) =&gt; a - b;   // función flecha
+sumar(2, 3);              // 5
+restar(5, 2);             // 3</code></pre></div>
+
+      <div class="caja"><h3>DOM y eventos</h3><pre><code>&lt;h1 id="titulo"&gt;Hola&lt;/h1&gt;
+&lt;button id="boton"&gt;Pulsar&lt;/button&gt;
+&lt;ul id="lista"&gt;&lt;/ul&gt;
+
+const titulo = document.querySelector("#titulo");
+const boton = document.querySelector("#boton");
+
+boton.addEventListener("click", () =&gt; {
+  titulo.textContent = "¡Pulsado!";
+  titulo.classList.add("rojo");   // remove, toggle
+});
+
+const li = document.createElement("li");
+li.textContent = "Manzana";
+document.querySelector("#lista").append(li);</code></pre><ul><li><code>querySelector</code> usa los mismos selectores que CSS; <code>querySelectorAll</code> devuelve todos.</li><li>Con texto del usuario usa <code>textContent</code>, no <code>innerHTML</code> (evita que inyecten código).</li></ul></div>
+
+      <div class="caja"><h3>fetch y JSON</h3><pre><code>async function cargar() {
+  const resp = await fetch("frutas.json");
+  if (!resp.ok) throw new Error("Error " + resp.status);
+  const frutas = await resp.json();   // ["Manzana", …]
+  console.log(frutas);
+}
+
+JSON.stringify({ nombre: "Ana" });  // '{"nombre":"Ana"}'
+JSON.parse('{"nombre":"Ana"}');     // { nombre: "Ana" }</code></pre><ul><li><code>fetch</code> pide datos al servidor; <code>await</code> espera la respuesta sin bloquear la página.</li><li>Un 404 o 500 no lanza error: comprueba <code>resp.ok</code>.</li></ul></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://developer.mozilla.org/es/docs/Learn_web_development">MDN · Aprende desarrollo web</a><span>Curso completo de HTML, CSS y JS desde cero</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN · HTML</a><span>Referencia de todas las etiquetas y atributos</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS">MDN · CSS</a><span>Propiedades, selectores, unidades y guías</span></li>
+      <li><a href="https://web.dev/learn/accessibility">web.dev · Learn Accessibility</a><span>Accesibilidad práctica: alt, label, ARIA, foco</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

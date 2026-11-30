@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validação com Jakarta Validation · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-validacion">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Validação com <span class="degradado">Jakarta Validation</span></h1>
+    <p class="lead">Anote o que é um dado correto e deixe o Spring rejeitar com um 400 tudo o que não o cumpre, antes de chegar à sua lógica.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p><b>Jakarta Validation</b> (antes "Bean Validation", <code>javax.validation</code>) é o padrão de Java para declarar regras com anotações: <code>@NotBlank</code>, <code>@Size</code>, <code>@Pattern</code>, <code>@Min</code>… A sua implementação habitual é o <b>Hibernate Validator</b>.</p>
+      <p>No Spring, adiciona <code>spring-boot-starter-validation</code>, marca o corpo com <b><code>@Valid</code></b> e, se algo não cumprir, o Spring responde <b>400 Bad Request</b> sem executar o controller. Toda a entrada que chega de fora deve ser validada: é a primeira defesa contra dados lixo e injeções.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Um pedido com JSON chega ao controller. Antes, o Spring valida o objeto com as anotações. Se tudo estiver correto, executa-se o método do controller. Se algo falhar, lança-se MethodArgumentNotValidException e devolve-se um 400 com a lista de erros por campo.">
+        <defs><marker id="flecha-val" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13">
+          <rect x="15" y="70" width="180" height="96" rx="10" fill="var(--panel)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="105" y="92" text-anchor="middle" font-weight="700">POST /personas</text>
+          <g font-family="var(--mono)" font-size="11">
+            <text x="30" y="115">{ "nombre": "",</text>
+            <text x="30" y="132">  "edad": 200 }</text>
+          </g>
+          <text x="105" y="155" text-anchor="middle" font-size="11" class="t2">JSON de entrada</text>
+          <line x1="195" y1="118" x2="243" y2="118" stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-val)"/>
+
+          <rect x="245" y="60" width="200" height="116" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="345" y="84" text-anchor="middle" font-weight="700">@Valid → Validator</text>
+          <g font-family="var(--mono)" font-size="11">
+            <text x="262" y="108">@NotBlank nombre</text>
+            <text x="262" y="126">@Min(0) @Max(150) edad</text>
+            <text x="262" y="144">@Email email</text>
+          </g>
+          <text x="345" y="166" text-anchor="middle" font-size="11" class="t2">Hibernate Validator</text>
+
+          <path d="M445,95 C480,95 480,55 505,55" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#flecha-val)"/>
+          <path d="M445,145 C480,145 480,185 505,185" fill="none" stroke="var(--peligro)" stroke-width="2" marker-end="url(#flecha-val)"/>
+          <text x="470" y="72" text-anchor="middle" font-size="11" fill="var(--ok)">OK</text>
+          <text x="470" y="178" text-anchor="middle" font-size="11" fill="var(--peligro)">falha</text>
+
+          <rect x="507" y="25" width="200" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="607" y="50" text-anchor="middle" font-weight="700">Controller</text>
+          <text x="607" y="70" text-anchor="middle" font-size="11" class="t2">recebe dados já válidos</text>
+
+          <rect x="507" y="140" width="200" height="96" rx="10" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="2"/>
+          <text x="607" y="162" text-anchor="middle" font-weight="700">400 Bad Request</text>
+          <g font-family="var(--mono)" font-size="11">
+            <text x="520" y="186">nombre: não deve estar</text>
+            <text x="520" y="201">        vazio</text>
+            <text x="520" y="220">edad: deve ser ≤ 150</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="anotaciones" class="ficha-bloque">
+    <h2>As anotações do dia a dia</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Anotação</th><th>O que verifica</th><th>Exemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>@NotNull</code></td><td>Não é <code>null</code> (pode estar vazio)</td><td><code>@NotNull Integer edad</code></td></tr>
+        <tr><td><code>@NotEmpty</code></td><td>Não é <code>null</code> nem vazio (String, coleção, mapa)</td><td><code>@NotEmpty List&lt;String&gt; frutas</code></td></tr>
+        <tr><td><code>@NotBlank</code></td><td>Texto não <code>null</code> e com algum caráter que não seja espaço</td><td><code>@NotBlank String nombre</code></td></tr>
+        <tr><td><code>@Size(min, max)</code></td><td>Comprimento de texto ou tamanho de coleção</td><td><code>@Size(max = 50) String nombre</code></td></tr>
+        <tr><td><code>@Min</code> · <code>@Max</code> · <code>@Positive</code> · <code>@PositiveOrZero</code></td><td>Intervalo de números</td><td><code>@Min(0) @Max(150) Integer edad</code></td></tr>
+        <tr><td><code>@Pattern(regexp)</code></td><td>O texto cumpre uma expressão regular</td><td><code>@Pattern(regexp = "^[0-9]{5}$") String codigoPostal</code></td></tr>
+        <tr><td><code>@Email</code></td><td>Formato de e-mail</td><td><code>@Email String email</code></td></tr>
+        <tr><td><code>@Past</code> · <code>@Future</code> · <code>@PastOrPresent</code></td><td>Datas</td><td><code>@Past LocalDate nacimiento</code></td></tr>
+        <tr><td><code>@Valid</code></td><td><b>Valida também por dentro</b> um objeto aninhado ou os elementos de uma lista</td><td><code>@Valid Direccion direccion</code>, <code>List&lt;@Valid Libro&gt; libros</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Todas menos <code>@NotNull</code>/<code>@NotEmpty</code>/<code>@NotBlank</code> consideram <b>válido o <code>null</code></b>: se o campo é obrigatório, combine (<code>@NotNull @Pattern(…)</code>).</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="DTO + controller">
+<pre data-archivo="PersonaRequest.java"><code>public record PersonaRequest(
+    @NotBlank
+    @Size(max = 50)
+    @Pattern(regexp = "^[\\p{L} '-]{1,50}$")   // só letras, espaço, ' e -: sem quebras de linha nem tabuladores
+    String nombre,
+
+    @NotNull @Min(0) @Max(150)
+    Integer edad,                               // Integer, não int: um int nunca é null
+
+    @Email
+    String email,
+
+    @Size(max = 10)
+    List&lt;@NotBlank @Size(max = 30) String&gt; aficiones,
+
+    @Valid                                      // sem isto, o endereço não é validado
+    DireccionRequest direccion) {}
+
+public record DireccionRequest(
+    @NotBlank String calle,
+    @NotNull @Pattern(regexp = "^[0-9]{5}$") String codigoPostal) {}</code></pre>
+<pre data-archivo="PersonaController.java"><code>@RestController
+@RequestMapping("/personas")
+@RequiredArgsConstructor
+public class PersonaController {
+  private final PersonaService service;
+
+  @PostMapping
+  public ResponseEntity&lt;PersonaResponse&gt; crear(@Valid @RequestBody PersonaRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(request));
+  }
+
+  @GetMapping("/{id}")
+  public PersonaResponse obtener(
+      @PathVariable @Pattern(regexp = "^[0-9a-f-]{36}$") String id) {   // um UUID
+    return service.obtener(id);
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Que exceção salta">
+        <div class="tabla-scroll"><table>
+          <thead><tr><th>O que falha</th><th>Exceção</th></tr></thead>
+          <tbody>
+            <tr><td><code>@Valid @RequestBody</code> (o corpo)</td><td><code>MethodArgumentNotValidException</code></td></tr>
+            <tr><td>Restrições em <code>@PathVariable</code>, <code>@RequestParam</code>, <code>@RequestHeader</code> (Spring 6.1+, validação integrada do MVC)</td><td><code>HandlerMethodValidationException</code></td></tr>
+            <tr><td>Classe anotada com <code>@Validated</code> (validação por proxy AOP; também em services)</td><td><code>ConstraintViolationException</code></td></tr>
+          </tbody>
+        </table></div>
+        <p>As duas primeiras já se convertem num 400 por defeito. <code>ConstraintViolationException</code> não: sem handler acaba em 500. Por isso a documentação do Spring desaconselha pôr <code>@Validated</code> nos controllers (seria validado duas vezes) e recomenda deixar o MVC fazê-lo sozinho.</p>
+      </div>
+      <div class="tab" data-titulo="Resposta de erro">
+<pre data-archivo="ErroresHandler.java"><code>@RestControllerAdvice
+public class ErroresHandler {
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ProblemDetail validacion(MethodArgumentNotValidException ex) {
+    ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+        HttpStatus.BAD_REQUEST, "O pedido tem campos não válidos");
+    Map&lt;String, String&gt; errores = ex.getBindingResult().getFieldErrors().stream()
+        .collect(Collectors.toMap(FieldError::getField,
+            e -&gt; Objects.requireNonNullElse(e.getDefaultMessage(), "não válido"),
+            (a, b) -&gt; a));
+    problema.setProperty("errores", errores);
+    return problema;
+  }
+}
+// {"status":400,"detail":"O pedido tem campos não válidos",
+//  "errores":{"nombre":"não deve estar vazio","edad":"deve ser menor ou igual a 150"}}</code></pre>
+        <p><code>ProblemDetail</code> é o formato padrão de erro HTTP (RFC 9457). Mais em <a href="../spring-rest/index.html">API REST com Spring MVC</a>.</p>
+      </div>
+      <div class="tab" data-titulo="Validador próprio">
+<pre data-archivo="CodigoPostal.java"><code>@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = CodigoPostalValidator.class)
+public @interface CodigoPostal {
+  String message() default "código postal inválido";
+  Class&lt;?&gt;[] groups() default {};
+  Class&lt;? extends Payload&gt;[] payload() default {};
+}</code></pre>
+<pre data-archivo="CodigoPostalValidator.java"><code>public class CodigoPostalValidator implements ConstraintValidator&lt;CodigoPostal, String&gt; {
+  private static final Pattern FORMATO = Pattern.compile("^[0-9]{5}$");
+  private static final int PROVINCIA_MAX = 52;
+
+  @Override
+  public boolean isValid(String valor, ConstraintValidatorContext ctx) {
+    if (valor == null) {
+      return true;                                   // o null é decidido pelo @NotNull
+    }
+    if (!FORMATO.matcher(valor).matches()) {
+      return false;
+    }
+    int provincia = Integer.parseInt(valor.substring(0, 2));
+    return provincia &gt;= 1 &amp;&amp; provincia &lt;= PROVINCIA_MAX;  // 01-52 em Espanha
+  }
+}
+
+// Uso: @NotNull @CodigoPostal String codigoPostal</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros comuns</h2>
+    <ul>
+      <li><b>Não valida nada</b>: falta <code>spring-boot-starter-validation</code> ou falta <code>@Valid</code> antes de <code>@RequestBody</code>.</li>
+      <li><b>O objeto aninhado não é validado</b>: tem de marcá-lo com <code>@Valid</code> (também em listas: <code>List&lt;@Valid Libro&gt;</code>).</li>
+      <li><b><code>@Pattern</code> sem <code>@NotNull</code></b> num campo obrigatório: o <code>null</code> passa como válido.</li>
+      <li><b>Textos sem limite nem padrão</b>: um <code>String</code> livre aceita 10 MB ou quebras de linha que depois sujam os logs (injeção em logs). Ponha sempre <code>@Size</code> e um <code>@Pattern</code> restritivo. Ver <a href="../owasp-top10/index.html">OWASP Top 10</a>.</li>
+      <li><b>Usar <code>int</code> com <code>@NotNull</code></b>: um primitivo nunca é <code>null</code>; se faltar no JSON vale 0 e passa. Use <code>Integer</code>.</li>
+      <li><b>Importar <code>javax.validation</code></b> em projetos com Spring Boot 3 ou 4: agora é <code>jakarta.validation</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://jakarta.ee/specifications/bean-validation/3.1/">Jakarta Validation 3.1</a><span>A especificação e todas as restrições padrão</span></li>
+      <li><a href="https://docs.jboss.org/hibernate/validator/8.0/reference/en-US/html_single/">Hibernate Validator · Reference Guide</a><span>Guia da implementação: validadores próprios, grupos, mensagens</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html">Spring Framework · Validation em MVC</a><span>Que exceção salta em cada caso e porque não usar @Validated em controllers</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/io/validation.html">Spring Boot · Validation</a><span>O starter e a validação de métodos</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../spring-rest/index.html">API REST</a> · <a href="../java-records/index.html">records</a> · <a href="../openapi/index.html">OpenAPI</a> · <a href="../spring-configuracion/index.html">configuração</a> (também se valida com <code>@Validated</code>).</p>
+  </section>
+
+</main>
+</body>
+</html>

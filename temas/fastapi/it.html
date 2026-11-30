@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastAPI · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="fastapi">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">FastAPI</span></h1>
+    <p class="lead">API REST con validazione e documentazione OpenAPI che escono da sole dai type hint.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>FastAPI è un framework web per creare <b>API</b> in Python. Ogni rotta è una <b>funzione decorata</b> (<code>@app.get</code>, <code>@app.post</code>…) e i suoi <b>parametri tipati</b> dicono da dove arriva ogni dato: path, query o body (un modello <b>Pydantic</b>).</p>
+      <p>Con queste informazioni <b>valida</b> l'input (422 se non torna), <b>serializza</b> l'output in JSON e genera la <b>documentazione</b> interattiva su <code>/docs</code>. Gira con un server ASGI come <b>uvicorn</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · Richiesta</b><code>POST /pedidos?urgente=true</code><br>corpo JSON</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Validazione</b>path, query e corpo contro i type hint e il modello Pydantic<br><span style="color:var(--peligro)">se falla → 422</span></div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Depends</b>inietta ciò che serve alla funzione (sessione DB, utente…)</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · La tua funzione</b>riceve oggetti Python già validati</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Risposta</b>ciò che restituisci → JSON (filtrato da <code>response_model</code>)</div>
+      </div>
+      <div class="nota consejo">Tutto quanto sopra appare automaticamente su <b>/docs</b> (Swagger UI, si può provare dal browser), su <b>/redoc</b> e come schema su <b>/openapi.json</b>.</div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <pre data-archivo="main.py"><code>from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Negozio")
+
+class PedidoIn(BaseModel):
+    cliente: str
+    producto_id: int
+    cantidad: int = Field(ge=1)
+
+class PedidoOut(BaseModel):
+    id: int
+    cliente: str
+    cantidad: int
+
+PEDIDOS: dict[int, PedidoOut] = {}
+
+def repo() -&gt; dict[int, PedidoOut]:          # dipendenza
+    return PEDIDOS
+
+@app.get("/pedidos/{pedido_id}", response_model=PedidoOut)
+def leer(pedido_id: int, db: Annotated[dict, Depends(repo)]):   # path param
+    if pedido_id not in db:
+        raise HTTPException(status_code=404, detail="Ordine non trovato")
+    return db[pedido_id]
+
+@app.get("/pedidos")
+def listar(limite: Annotated[int, Query(le=100)] = 10, cliente: str | None = None):  # query params
+    return [p for p in PEDIDOS.values() if cliente in (None, p.cliente)][:limite]
+
+@app.post("/pedidos", response_model=PedidoOut, status_code=201)
+async def crear(pedido: PedidoIn, db: Annotated[dict, Depends(repo)]):   # corpo JSON
+    nuevo = PedidoOut(id=len(db) + 1, cliente=pedido.cliente, cantidad=pedido.cantidad)
+    db[nuevo.id] = nuevo
+    return nuevo</code></pre>
+    <pre data-archivo="terminal"><code>uv add "fastapi[standard]"
+fastapi dev main.py                 # sviluppo con ricarica → http://127.0.0.1:8000/docs
+uvicorn main:app --reload           # equivalente con uvicorn direttamente
+uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4   # produzione</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Codice bloccante in <code>async def</code></b> (requests, driver sincroni): congela il server. Usa librerie async o dichiara la rotta con <code>def</code> normale.</li>
+      <li><b>Restituire il modello interno</b> con campi sensibili: definisci un <code>response_model</code> di output diverso da quello di input.</li>
+      <li><b>Confondere query e corpo</b>: un parametro semplice (<code>int</code>, <code>str</code>) è query; un modello Pydantic è corpo.</li>
+      <li><b>Ordine delle rotte</b>: <code>/pedidos/{id}</code> prima di <code>/pedidos/recientes</code> cattura "recientes" come id; dichiara prima quella fissa.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://fastapi.tiangolo.com/tutorial/">FastAPI · Tutorial - User Guide</a><span>Passo passo: rotte, parametri, corpo, risposte</span></li>
+      <li><a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI · Request Body</a><span>Ricevere modelli Pydantic nel corpo</span></li>
+      <li><a href="https://fastapi.tiangolo.com/tutorial/dependencies/">FastAPI · Dependencies</a><span>Come funziona <code>Depends</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

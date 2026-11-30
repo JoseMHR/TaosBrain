@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kafka · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="kafka">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Apache <span class="degradado">Kafka</span></h1>
+    <p class="lead">Um registo distribuído de eventos: uns escrevem, outros leem ao seu ritmo, e nada se apaga ao ler.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Kafka é uma plataforma de <b>streaming de eventos</b>. Os <b>produtores</b> publicam eventos num <b>topic</b>, que se divide em <b>partições</b> repartidas por vários servidores (<b>brokers</b>). Cada partição é um log ordenado onde cada evento tem a sua posição, o <b>offset</b>.</p>
+      <p>Os <b>consumidores</b> leem e guardam o seu offset; dentro de um <b>consumer group</b> cada partição é lida por um só consumidor. Os eventos <b>não se apagam ao serem consumidos</b>: conservam-se segundo a <b>retenção</b> do topic.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Um produtor escreve num topic com três partições; um grupo de dois consumidores reparte as partições">
+        <defs>
+          <marker id="kf-flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <!-- Produtor -->
+        <rect x="10" y="115" width="130" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="75" y="145" text-anchor="middle" font-weight="600">Produtor</text>
+        <text x="75" y="165" text-anchor="middle" class="t2" font-size="12">servicio-pedidos</text>
+        <!-- Topic -->
+        <rect x="190" y="30" width="300" height="240" rx="12" fill="none" stroke="var(--borde)" stroke-dasharray="5 4"/>
+        <text x="340" y="52" text-anchor="middle" font-weight="600">topic: pedidos</text>
+        <g font-size="12">
+          <rect x="205" y="70" width="270" height="50" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="215" y="100">P0</text>
+          <rect x="245" y="80" width="34" height="30" rx="4" fill="var(--acento)" opacity=".35"/><text x="262" y="100" text-anchor="middle">0</text>
+          <rect x="283" y="80" width="34" height="30" rx="4" fill="var(--acento)" opacity=".35"/><text x="300" y="100" text-anchor="middle">1</text>
+          <rect x="321" y="80" width="34" height="30" rx="4" fill="var(--acento)" opacity=".35"/><text x="338" y="100" text-anchor="middle">2</text>
+          <rect x="359" y="80" width="34" height="30" rx="4" fill="var(--acento)" opacity=".35"/><text x="376" y="100" text-anchor="middle">3</text>
+
+          <rect x="205" y="135" width="270" height="50" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="215" y="165">P1</text>
+          <rect x="245" y="145" width="34" height="30" rx="4" fill="var(--acento-2)" opacity=".35"/><text x="262" y="165" text-anchor="middle">0</text>
+          <rect x="283" y="145" width="34" height="30" rx="4" fill="var(--acento-2)" opacity=".35"/><text x="300" y="165" text-anchor="middle">1</text>
+
+          <rect x="205" y="200" width="270" height="50" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="215" y="230">P2</text>
+          <rect x="245" y="210" width="34" height="30" rx="4" fill="var(--ok)" opacity=".35"/><text x="262" y="230" text-anchor="middle">0</text>
+          <rect x="283" y="210" width="34" height="30" rx="4" fill="var(--ok)" opacity=".35"/><text x="300" y="230" text-anchor="middle">1</text>
+          <rect x="321" y="210" width="34" height="30" rx="4" fill="var(--ok)" opacity=".35"/><text x="338" y="230" text-anchor="middle">2</text>
+          <text x="420" y="168" text-anchor="middle" class="t2">offset →</text>
+        </g>
+        <!-- Setas produtor -> partições -->
+        <path d="M140,140 L203,95" stroke="var(--acento)" fill="none" marker-end="url(#kf-flecha)"/>
+        <path d="M140,150 L203,160" stroke="var(--acento)" fill="none" marker-end="url(#kf-flecha)"/>
+        <path d="M140,160 L203,225" stroke="var(--acento)" fill="none" marker-end="url(#kf-flecha)"/>
+        <text x="150" y="215" class="t2" font-size="11">hash(clave)</text>
+        <!-- Grupo de consumidores -->
+        <rect x="540" y="30" width="170" height="240" rx="12" fill="none" stroke="var(--borde)" stroke-dasharray="5 4"/>
+        <text x="625" y="52" text-anchor="middle" font-weight="600">grupo: facturacion</text>
+        <rect x="560" y="85" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="625" y="112" text-anchor="middle">Consumidor 1</text>
+        <text x="625" y="130" text-anchor="middle" class="t2" font-size="12">lê P0 e P1</text>
+        <rect x="560" y="185" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="625" y="212" text-anchor="middle">Consumidor 2</text>
+        <text x="625" y="230" text-anchor="middle" class="t2" font-size="12">lê P2</text>
+        <path d="M475,95 L558,108" stroke="var(--acento)" fill="none" marker-end="url(#kf-flecha)"/>
+        <path d="M475,160 L558,122" stroke="var(--acento-2)" fill="none" marker-end="url(#kf-flecha)"/>
+        <path d="M475,225 L558,215" stroke="var(--ok)" fill="none" marker-end="url(#kf-flecha)"/>
+      </svg>
+      <p class="tenue">A mesma <b>key</b> (p. ex. o id do pedido) → mesma partição → <b>ordem garantida</b> para esse pedido. A ordem só existe dentro de uma partição, não em todo o topic.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Produtor (Spring Kafka)</span>
+        <pre data-archivo="PedidoPublisher.java"><code>// chave = idPedido: todos os seus eventos, em ordem
+kafkaTemplate.send("pedidos", pedido.id(), evento);</code></pre>
+        <pre data-archivo="application.yml"><code>spring.kafka.producer:
+  acks: all
+  properties:
+    enable.idempotence: true   # sem duplicados por retentativas</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Consumidor</span>
+        <pre data-archivo="FacturaListener.java"><code>@KafkaListener(topics = "pedidos", groupId = "facturacion")
+public void onPedido(PedidoCreado evento) {
+  // idempotente: se este pedido já foi faturado, ignorar
+  if (facturas.existePara(evento.idPedido())) return;
+  facturas.crear(evento);
+}  // o offset confirma-se após processar</code></pre>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Kafka</th><th>Fila clássica (RabbitMQ, JMS…)</th></tr></thead>
+        <tbody>
+          <tr><td>Ao ler</td><td>O evento <b>fica</b> (retenção por tempo/tamanho)</td><td>A mensagem é eliminada ao confirmá-la</td></tr>
+          <tr><td>Vários leitores</td><td>Cada grupo lê <b>todo</b> o topic, ao seu ritmo</td><td>Há que montar filas ou exchanges por leitor</td></tr>
+          <tr><td>Reler</td><td>Sim, movendo o offset</td><td>Não</td></tr>
+          <tr><td>Use-o para</td><td>Eventos de domínio, alto volume, histórico, vários subscritores</td><td>Tarefas/comandos ponto a ponto, encaminhamento flexível, prioridades</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Assumir "exatamente uma vez"</b>: o normal é <b>at-least-once</b>; um evento pode chegar duas vezes. Faça o consumidor <b>idempotente</b>.</li>
+      <li><b>Enviar sem chave</b> quando a ordem importa: os eventos do mesmo pedido acabam em partições diferentes e são processados fora de ordem.</li>
+      <li><b>Mais consumidores do que partições</b>: os que sobram ficam parados. As partições marcam o paralelismo máximo do grupo.</li>
+      <li><b>Confirmar o offset antes de processar</b>: se o processo falhar, o evento perde-se.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://kafka.apache.org/intro">Apache Kafka · Introduction</a><span>Conceitos-chave: eventos, topics, partições e réplicas</span></li>
+      <li><a href="https://kafka.apache.org/documentation/#design">Apache Kafka · Design</a><span>Garantias de entrega, idempotência do produtor e grupos de consumidores</span></li>
+      <li><a href="https://docs.spring.io/spring-kafka/reference/">Spring for Apache Kafka</a><span>KafkaTemplate, @KafkaListener e gestão de offsets</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

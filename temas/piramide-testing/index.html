@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pirámide de tests · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="piramide-testing">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Pirámide de <span class="degradado">tests</span></h1>
+    <p class="lead">Muchos tests rápidos y baratos abajo, pocos lentos y caros arriba.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>La <b>pirámide de tests</b> es una guía de proporciones: una base ancha de <b>tests unitarios</b> (milisegundos, sin infraestructura), una capa de <b>integración</b> y <b>contrato</b>, y una punta estrecha de <b>end-to-end</b> (lentos, frágiles y caros).</p>
+      <p>Cuanto más arriba, más confianza da cada test, pero <b>más cuesta</b> escribirlo, ejecutarlo y mantenerlo. Lo que se puede probar abajo, se prueba abajo.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Pirámide de tests: base ancha de unitarios, encima integración, después contrato y en la punta end-to-end. Una flecha indica que hacia arriba aumentan el coste, la lentitud y la confianza por test, y hacia abajo aumentan la cantidad y la velocidad">
+        <defs>
+          <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--aviso)"/></marker>
+          <marker id="pf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+        </defs>
+        <!-- capas: vértice (300,20), base y=280 entre 60 y 540 -->
+        <polygon points="240,80 360,80 300,20" fill="var(--peligro)" opacity=".75"/>
+        <polygon points="195,140 405,140 360,80 240,80" fill="var(--aviso)" opacity=".75"/>
+        <polygon points="135,210 465,210 405,140 195,140" fill="var(--acento-2)" opacity=".75"/>
+        <polygon points="60,280 540,280 465,210 135,210" fill="var(--ok)" opacity=".75"/>
+        <g text-anchor="middle" font-weight="700" font-size="14">
+          <text x="300" y="68">E2E</text>
+          <text x="300" y="116">Contrato</text>
+          <text x="300" y="181">Integración</text>
+          <text x="300" y="252">Unitarios</text>
+        </g>
+        <g font-size="12" class="t2">
+          <text x="375" y="55" class="t2">pocos · minutos</text>
+          <text x="420" y="115" class="t2">acuerdos entre servicios</text>
+          <text x="480" y="180" class="t2">BD, HTTP, Spring real</text>
+          <text x="545" y="250" class="t2">muchos · milisegundos</text>
+        </g>
+        <line x1="680" y1="270" x2="680" y2="30" stroke="var(--aviso)" stroke-width="3" marker-end="url(#pf)"/>
+        <text x="670" y="25" text-anchor="end" font-size="12" fill="var(--aviso)">+ coste, + lentitud, + fragilidad</text>
+        <line x1="720" y1="30" x2="720" y2="270" stroke="var(--ok)" stroke-width="3" marker-end="url(#pf2)"/>
+        <text x="745" y="290" text-anchor="end" font-size="12" fill="var(--ok)">+ cantidad, + velocidad</text>
+      </svg>
+      <p class="tenue">Proporción orientativa: decenas de unitarios por cada test de integración y muy pocos E2E, solo para los recorridos críticos (comprar, reservar, pagar).</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Nivel</th><th>Qué prueba</th><th>Herramientas Java típicas</th></tr></thead>
+        <tbody>
+          <tr><td><b>Unitario</b></td><td>Una clase o función aislada, dependencias simuladas</td><td>JUnit 5, Mockito, AssertJ</td></tr>
+          <tr><td><b>Integración</b></td><td>Tu código con piezas reales: BD, colas, contexto de Spring</td><td><code>@SpringBootTest</code>, <code>@DataJpaTest</code>, Testcontainers</td></tr>
+          <tr><td><b>Contrato</b></td><td>Que consumidor y proveedor de una API siguen de acuerdo, sin levantarlos juntos</td><td>Pact, Spring Cloud Contract</td></tr>
+          <tr><td><b>End-to-end</b></td><td>El sistema completo como lo usa el usuario</td><td>Playwright, Selenium</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Anti-patrón: cono de helado</h3><p>La pirámide invertida: muchos tests E2E y manuales, pocos unitarios. Suites de horas, fallos aleatorios y nadie sabe qué se ha roto.</p></div>
+      <div class="caja"><h3>Tests de mutación</h3><p>Una herramienta introduce pequeños errores (cambia <code>&gt;</code> por <code>&gt;=</code>, borra una línea) y comprueba si algún test falla. Los <b>mutantes que sobreviven</b> revelan tests que no comprueban nada. Mejor medida que la cobertura de líneas. En Java: <b>PIT</b>.</p></div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Perseguir el 100 % de cobertura</b>: se puede tener cobertura alta con tests sin aserciones útiles.</li>
+      <li><b>Probar con E2E reglas de negocio</b> que un unitario cubre en milisegundos.</li>
+      <li><b>Mockear todo</b>, incluso la BD en tests de repositorio: usa una BD real con Testcontainers.</li>
+      <li><b>Tolerar tests intermitentes</b>: un test que falla "a veces" acaba ignorado. Arréglalo o bórralo.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/bliki/TestPyramid.html">M. Fowler · TestPyramid</a><span>El concepto original en una página</span></li>
+      <li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">The Practical Test Pyramid</a><span>Guía completa con ejemplos de cada nivel, incluido contrato</span></li>
+      <li><a href="https://martinfowler.com/bliki/ContractTest.html">M. Fowler · ContractTest</a><span>Qué es un test de contrato</span></li>
+      <li><a href="https://pitest.org/">PIT · Mutation testing</a><span>Tests de mutación para Java (Maven/Gradle)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

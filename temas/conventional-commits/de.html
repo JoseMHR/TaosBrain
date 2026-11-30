@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conventional Commits · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="conventional-commits">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Conventional <span class="degradado">Commits</span></h1>
+    <p class="lead">Ein festes Format für Commit-Messages, das Menschen und Tools verstehen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>Conventional Commits</b> ist eine Konvention für Commit-Messages in der Form <code>typ(bereich): beschreibung</code>. Der <b>Typ</b> sagt, welche Art von Änderung es ist (<code>feat</code>, <code>fix</code>…).</p>
+      <p>Weil das Format vorhersehbar ist, kann ein Tool den Verlauf lesen und daraus <b>die nächste Version berechnen</b> (<a href="../versionado-semantico/index.html">semver</a>) und <b>das Changelog erzeugen</b> (die Liste der Änderungen je Version) — ganz ohne Handarbeit.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Anatomie einer Commit-Message: Typ, optionaler Bereich, Beschreibung, Body und Footer, und wie jeder Typ in PATCH, MINOR oder MAJOR übersetzt wird">
+        <rect x="20" y="20" width="720" height="110" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <g font-family="monospace" font-size="17">
+          <text x="40" y="55"><tspan fill="var(--acento)" font-weight="bold">feat</tspan><tspan fill="var(--acento-2)">(aufgaben)</tspan><tspan>: </tspan><tspan>optionales Fälligkeitsdatum hinzufügen</tspan></text>
+          <text x="40" y="85" class="t2" font-size="14">Erlaubt das Speichern eines Fälligkeitsdatums pro Aufgabe.</text>
+          <text x="40" y="112" class="t2" font-size="14">Refs: #42</text>
+        </g>
+        <g font-size="12" class="t2">
+          <text x="600" y="55">← Header</text>
+          <text x="600" y="85">← Body (optional)</text>
+          <text x="600" y="112">← Footer (optional)</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="62" y="148" fill="var(--acento)">Typ</text>
+          <text x="140" y="148" fill="var(--acento-2)">Bereich (optional)</text>
+          <text x="330" y="148" class="t2">kurze Beschreibung im Imperativ</text>
+        </g>
+        <g stroke-width="2">
+          <rect x="20" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <rect x="265" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="510" y="170" width="230" height="60" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        </g>
+        <g font-size="14" text-anchor="middle">
+          <text x="135" y="195" font-family="monospace" font-weight="bold">fix:</text>
+          <text x="135" y="217" class="t2">→ erhöht PATCH</text>
+          <text x="380" y="195" font-family="monospace" font-weight="bold">feat:</text>
+          <text x="380" y="217" class="t2">→ erhöht MINOR</text>
+          <text x="625" y="195" font-family="monospace" font-weight="bold">feat!: / BREAKING CHANGE</text>
+          <text x="625" y="217" class="t2">→ erhöht MAJOR</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Typ</th><th>Wann</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td><code>feat</code></td><td>Neue Funktionalität</td><td><code>feat: Büchersuche nach Autor hinzufügen</code></td></tr>
+          <tr><td><code>fix</code></td><td>Fehlerbehebung</td><td><code>fix: negatives Alter von Person korrigieren</code></td></tr>
+          <tr><td><code>docs</code></td><td>Nur Dokumentation</td><td><code>docs: erklären, wie man lokal startet</code></td></tr>
+          <tr><td><code>refactor</code></td><td>Code umorganisieren ohne Verhaltensänderung</td><td><code>refactor: Berechnung der Durchschnittsnote auslagern</code></td></tr>
+          <tr><td><code>test</code></td><td>Tests hinzufügen oder korrigieren</td><td><code>test: leere Obstliste abdecken</code></td></tr>
+          <tr><td><code>chore</code></td><td>Wartung ohne Produktänderung (Abhängigkeiten, Skripte)</td><td><code>chore: Test-Abhängigkeiten aktualisieren</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Weitere übliche Typen (aus der Angular-Konvention): <code>build</code>, <code>ci</code>, <code>perf</code>, <code>style</code>. Nur <code>feat</code>, <code>fix</code> und Breaking Changes wirken auf die Version.</p>
+    <pre data-archivo="Breaking Change (MAJOR)"><code>feat(api)!: Alter als Zahl zurückgeben
+
+BREAKING CHANGE: das Feld "edad" von /personas wechselt von "30" (Text) zu 30 (Zahl).</code></pre>
+    <pre data-archivo="CHANGELOG.md (generiert)"><code>## 2.0.0
+### ⚠ BREAKING CHANGES
+- api: das Feld "edad" von /personas wechselt von Text zu Zahl
+### Features
+- aufgaben: optionales Fälligkeitsdatum hinzufügen
+### Bug Fixes
+- negatives Alter von Person korrigiert</code></pre>
+    <p class="tenue">Tools wie semantic-release oder release-please lesen diese Messages, erstellen den Tag und schreiben das Changelog. Git-Befehle in der <a href="../git-chuleta/index.html">Git-Spickzettel</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Vage Messages</b> (<code>fix: Zeug</code>, <code>feat: Änderungen</code>): die Beschreibung muss sagen, was sich ändert.</li>
+      <li><b>Ein Commit mit mehreren Typen</b> (Fix + Refactor + Feature): trenne sie, sonst lügt das Changelog.</li>
+      <li><b>Das <code>!</code> oder den <code>BREAKING CHANGE</code> vergessen</b>: das Tool veröffentlicht ein MINOR, das deine Consumers bricht.</li>
+      <li><b><code>feat</code> für alles verwenden</b>: bläht die Versionen auf und versteckt die Fixes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits 1.0.0 (en)</a><span>Die vollständige Spezifikation mit Beispielen</span></li>
+      <li><a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog (en)</a><span>Wie ein gutes Changelog aussehen sollte</span></li>
+      <li><a href="https://github.com/semantic-release/semantic-release">semantic-release</a><span>Tool, das aus den Commits versioniert und veröffentlicht</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

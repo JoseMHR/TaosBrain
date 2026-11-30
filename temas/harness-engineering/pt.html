@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .anillos { position: relative; width: min(420px, 100%); aspect-ratio: 1; margin: 1.5rem auto; }
+    .anillos div { position: absolute; border-radius: 50%; display: grid; place-items: start center; text-align: center; font-size: .85rem; padding-top: 6%; border: 1px solid var(--borde); }
+    .anillos .a3 { inset: 0; background: color-mix(in srgb, #18b8c2 16%, var(--panel)); }
+    .anillos .a2 { inset: 17%; background: color-mix(in srgb, #7c5cff 20%, var(--panel)); }
+    .anillos .a1 { inset: 36%; place-items: center; padding: 0; background: linear-gradient(135deg, var(--acento), var(--acento-2)); color: #fff; font-weight: 700; border: 0; }
+    .anillos b { display: block; }
+    .matriz { display: grid; grid-template-columns: 120px 1fr 1fr; gap: .5rem; margin: 1rem 0; }
+    .matriz > div { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .8rem; font-size: .9rem; }
+    .matriz .cab { background: none; border: 0; font-weight: 700; color: var(--acento); text-align: center; align-self: end; }
+    .matriz .lat { background: none; border: 0; font-weight: 700; color: var(--texto-2); align-self: center; }
+    .matriz ul { margin: .2rem 0 0; padding-left: 1.1em; }
+    .escalera { display: flex; gap: .4rem; align-items: flex-end; margin: 1.2rem 0; }
+    .escalera div { flex: 1; border-radius: 10px 10px 0 0; padding: .6rem; text-align: center; font-size: .85rem; color: #fff; }
+    .escalera small { display: block; opacity: .85; }
+    @media (max-width: 700px) { .matriz { grid-template-columns: 1fr; } .matriz .cab, .matriz .lat { text-align: left; } }
+  </style>
+</head>
+<body data-tema="harness-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Harness <span class="degradado">engineering</span></h1>
+    <p class="lead">O modelo é o motor; o <b>arnês</b> é todo o resto. Como desenhar o ambiente de um agente para que faça bem o trabalho à primeira e se corrija sozinho antes de chegar aos teus olhos.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um agente de código é <b>modelo + arnês</b> (<i>harness</i>). O arnês é tudo o que não é o modelo: prompt de
+        sistema, ferramentas, contexto, regras, permissões, testes e linters.</p>
+      <p><b>Harness engineering</b> é desenhar esse ambiente de propósito com <b>guias</b> (antes de atuar:
+        <code>AGENTS.md</code>, skills) e <b>sensores</b> (depois: testes, linters, revisões) que devolvem sinais ao
+        agente. Se um erro se repete, não insistes no chat: <b>melhoras uma guia ou um sensor</b>.
+      </p>
+    </div>
+  </section>
+  
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 640 280" role="img"
+        aria-label="Três anéis: o modelo no centro, o arnês do fabricante à volta e o teu arnês por fora. À direita, as guias atuam antes do agente e os sensores depois, e o sinal dos sensores volta ao agente para que se corrija">
+        <defs>
+          <marker id="fl-he" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)" />
+          </marker>
+        </defs>
+        <circle cx="150" cy="140" r="120" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2" />
+        <circle cx="150" cy="140" r="80" fill="var(--panel)" stroke="var(--acento)" stroke-width="2" />
+        <circle cx="150" cy="140" r="40" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="3" />
+        <text x="150" y="145" text-anchor="middle" font-size="14" font-weight="700">Modelo</text>
+        <text x="150" y="86" text-anchor="middle" font-size="12">Fabricante</text>
+        <text x="150" y="44" text-anchor="middle" font-size="13" font-weight="700">O teu arnês</text>
+        <text x="150" y="204" text-anchor="middle" class="t2" font-size="11">prompt, tools</text>
+        <text x="150" y="238" text-anchor="middle" class="t2" font-size="11">regras, skills, testes</text>
+  
+        <rect x="330" y="20" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--acento)"
+          stroke-width="2" />
+        <text x="450" y="43" text-anchor="middle" font-size="14">Guias · antes de atuar</text>
+        <text x="450" y="63" text-anchor="middle" class="t2" font-size="12">AGENTS.md · skills · templates</text>
+        <path d="M450 76 L450 110" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-he)" />
+  
+        <rect x="330" y="112" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2" />
+        <text x="450" y="136" text-anchor="middle" font-size="14" font-weight="700">Agente</text>
+        <text x="450" y="156" text-anchor="middle" class="t2" font-size="12">edita, compila, executa</text>
+        <path d="M450 168 L450 202" stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#fl-he)" />
+  
+        <rect x="330" y="204" width="240" height="56" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"
+          stroke-width="2" />
+        <text x="450" y="227" text-anchor="middle" font-size="14">Sensores · depois</text>
+        <text x="450" y="247" text-anchor="middle" class="t2" font-size="12">testes · linters · revisão</text>
+  
+        <path d="M570 232 Q630 186 574 142" stroke="var(--aviso)" stroke-width="2" stroke-dasharray="5 4" fill="none"
+          marker-end="url(#fl-he)" />
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="Em 1 minuto">Num minuto</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Agente = Modelo + Arnês</b> (<i>harness</i>). O arnês é tudo menos o modelo: prompt de sistema, ferramentas, contexto, memória, permissões, ciclos, testes, linters, regras.</li>
+        <li><b>Harness engineering</b> é desenhar esse ambiente de propósito. Duas peças: <b>guias</b> (antes de atuar: AGENTS.md, skills, templates) e <b>sensores</b> (depois: testes, linters, revisões) que devolvem sinais ao agente para que se corrija.</li>
+        <li>O teu trabalho passa a ser <b>dirigir o arnês</b>: cada vez que um erro se repete, não "insistes" com o agente; adicionas ou melhoras uma guia ou um sensor.</li>
+        <li>Usam-no assim a OpenAI (Codex), a Anthropic, a Stripe e a Thoughtworks. Não é uma ferramenta: é uma <b>prática</b>.</li>
+      </ul>
+    </div>
+    <div class="nota">Escreve-se <b>harness</b> (arnês, como o de um cavalo ou de um paraquedista), não <i>hardness</i> (dureza).</div>
+  </section>
+
+  <section id="contexto">
+    <h2>De onde sai o termo</h2>
+    <div class="escalera">
+      <div style="height:70px;background:#5b6cff">Prompt engineering<small>como peço uma coisa</small></div>
+      <div style="height:100px;background:#7c5cff">Context engineering<small>que informação ele vê</small></div>
+      <div style="height:130px;background:#18b8c2">Harness engineering<small>em que ambiente trabalha</small></div>
+      <div style="height:160px;background:#e0559b">Intent / loop engineering<small>o que persegue e quando para</small></div>
+    </div>
+    <p>À medida que os agentes trabalham <b>mais tempo e com menos supervisão</b>, o que mais influencia já não é a frase do prompt, mas o sistema que há à volta.</p>
+    <div class="nota hecho">A OpenAI descreve um produto em que <b>todo o código foi escrito pelo Codex</b> e resume a mudança assim: <i>"Humans steer. Agents execute."</i> No início iam devagar <i>"not because Codex was incapable, but because the environment was underspecified"</i>; a pergunta perante cada falha era <i>"what capability is missing, and how do we make it both legible and enforceable for the agent?"</i></div>
+    <div class="nota inferencia">A "escada" é uma forma de o ordenar, não um padrão: os nomes mudam a cada poucos meses (em junho de 2026 já se falava de <i>loop engineering</i>). O que perdura é a ideia: <b>desenhar o ambiente e a verificação</b>.</div>
+  </section>
+
+  <section id="anatomia">
+    <h2>Anatomia: três anéis</h2>
+    <div class="rejilla dos">
+      <div class="anillos" aria-label="Diagrama de anéis: modelo, arnês do fabricante, arnês do utilizador">
+        <div class="a3"><span><b>Arnês do utilizador</b>constrói-lo tu</span></div>
+        <div class="a2"><span><b>Arnês do fabricante</b>Devin, Claude Code, Codex</span></div>
+        <div class="a1">Modelo</div>
+      </div>
+      <div>
+        <h3>Quem põe cada camada</h3>
+        <ul>
+          <li><b>Modelo</b>: Opus, GPT, SWE-2… só prevê tokens.</li>
+          <li><b>Arnês do fabricante</b>: prompt de sistema, ferramentas (ler, editar, shell), compactação do contexto, subagentes, sandbox. No Devin, isto é o agente que estás a usar.</li>
+          <li><b>Arnês do utilizador</b> (<i>outer harness</i>): o que tu acrescentas para o <b>teu</b> código e a <b>tua</b> equipa: regras, skills, hooks, MCP, scripts, testes, linters, CI.</li>
+        </ul>
+        <p class="tenue">Este tema trata sobretudo do terceiro anel: o que depende de ti.</p>
+      </div>
+    </div>
+    <details>
+      <summary>As 11 responsabilidades de um arnês (segundo um paper de 2026)</summary>
+      <p>Especificação da tarefa · seleção de contexto · acesso a ferramentas · memória do projeto · estado da tarefa · observabilidade · atribuição de falhas · verificação · permissões · auditoria de "entropia" (deriva) · registo de intervenções humanas.</p>
+    </details>
+  </section>
+
+  <section id="guias-sensores">
+    <h2>Guias e sensores</h2>
+    <p>Um arnês combina dois tipos de controlo, e cada um pode ser <b>computacional</b> (determinista, rápido, barato: executa-o a CPU) ou <b>inferencial</b> (outra IA julga: mais rico, mais lento e não determinista).</p>
+    <div class="matriz">
+      <div class="cab"></div><div class="cab">Guias (feedforward)<br><span class="tenue">antes de atuar</span></div><div class="cab">Sensores (feedback)<br><span class="tenue">depois de atuar</span></div>
+      <div class="lat">Computacional</div>
+      <div><ul><li>Geradores e arquétipos de projeto</li><li>Receitas de OpenRewrite (codemods)</li><li>LSP / tipos de Java</li><li>Scripts de arranque</li></ul></div>
+      <div><ul><li><code>mvn test</code>, cobertura JaCoCo</li><li>PMD, Checkstyle, Sonar</li><li>ArchUnit (fronteiras entre camadas)</li><li>Hooks que bloqueiam ações</li></ul></div>
+      <div class="lat">Inferencial</div>
+      <div><ul><li><code>AGENTS.md</code> e regras</li><li>Skills (como se faz um mapper, um usecase…)</li><li>Docs de arquitetura, conselhos de PR</li></ul></div>
+      <div><ul><li>Agente revisor (Devin Review, skill de code review)</li><li>LLM-as-a-judge</li><li>Revisão humana</li></ul></div>
+    </div>
+    <div class="nota hecho">Thoughtworks (Birgitta Böckeler, abril 2026): só-sensores dá um agente que <b>repete os mesmos erros</b>; só-guias dá um agente que <b>segue regras mas nunca sabe se funcionaram</b>. Fazem falta as duas.</div>
+    <div class="nota consejo">Faz com que as mensagens dos teus sensores estejam <b>escritas para o agente</b>: um erro de linter que diz <i>o que está mal e como corrigi-lo</i> é, nas palavras de Böckeler, "uma forma positiva de prompt injection".</div>
+  </section>
+
+  <section id="bucle">
+    <h2>O ciclo de direção</h2>
+    <div class="flujo">
+      <div class="paso"><b>1. O agente falha</b>p. ex. mete lógica no controller</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>2. Repete-se?</b>se acontece mais de uma vez, é uma lacuna do arnês</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>3. Guia</b>regra em AGENTS.md ou skill</div><div class="flecha">+</div>
+      <div class="paso"><b>4. Sensor</b>teste ArchUnit que o deteta</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>5. Já não chega a ti</b>o agente corrige-se sozinho</div>
+    </div>
+    <h3>Quando se executa cada controlo ("qualidade à esquerda")</h3>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Momento</th><th>O que pôr</th><th>Exemplo Java/Spring</th></tr></thead>
+      <tbody>
+        <tr><td>Enquanto o agente trabalha / antes do commit</td><td>O rápido e barato</td><td>compilar, testes unitários do módulo, formato, PMD</td></tr>
+        <tr><td>Na PR / CI</td><td>O mais caro, repetindo o rápido</td><td>suite completa, Sonar, revisão por agente, revisão humana</td></tr>
+        <tr><td>Contínuo, fora de cada alteração</td><td>Detetar deriva</td><td>código morto, dependências vulneráveis, qualidade da cobertura, testes de mutação</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="regulacion">
+    <h2>O que regula o arnês</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">O mais fácil</span><h4>Manutenibilidade</h4><p>Duplicados, complexidade, estilo, cobertura, deriva de arquitetura. Há imensas ferramentas já feitas.</p></div>
+      <div class="caja"><span class="etq">Intermédio</span><h4>Arquitetura (fitness functions)</h4><p>Desempenho, observabilidade, convenções de logs: guias que as descrevem e testes que as medem.</p></div>
+      <div class="caja"><span class="etq">O difícil</span><h4>Comportamento</h4><p>Faz o que o negócio precisa? Hoje cobre-se com especificação + testes (muitas vezes gerados pela IA) + provas manuais. Continua a ser o ponto fraco.</p></div>
+    </div>
+    <div class="nota aviso">Nenhum sensor deteta bem um <b>diagnóstico errado</b>, uma funcionalidade que ninguém pediu ou uma instrução mal entendida. Se não especificares bem o que queres, a correção fica fora do alcance do arnês: esse é o terreno do <a href="../intent-engineering/index.html">intent engineering</a>.</div>
+  </section>
+
+  <section id="largos">
+    <h2>Padrão para agentes de longa duração</h2>
+    <p>A Anthropic contou (nov. 2025) como conseguiu que um agente construísse uma aplicação grande ao longo de <b>muitas janelas de contexto</b>. Falhava de duas formas: tentava fazer tudo de uma vez, ou uma sessão posterior via avanços e <b>dava o trabalho por terminado</b>. A solução foi um arnês:</p>
+    <ol class="pasos">
+      <li><b>Agente inicializador</b> (só na primeira vez): cria um <code>init.sh</code>, um ficheiro de progresso e um primeiro commit.</li>
+      <li><b>Lista de funcionalidades em JSON</b>, todas em <code>"passes": false</code>. O agente só pode mudar esse campo; "é inaceitável apagar ou editar testes".</li>
+      <li><b>Uma funcionalidade por sessão</b>, com commit descritivo e nota no ficheiro de progresso ao terminar.</li>
+      <li><b>Ao começar cada sessão</b>: <code>pwd</code>, ler git log e progresso, escolher a próxima funcionalidade pendente e passar um smoke test.</li>
+      <li><b>Testar de ponta a ponta</b> como um utilizador (automação do navegador), não só com testes unitários ou <code>curl</code>.</li>
+    </ol>
+    <pre data-archivo="features.json"><code>{
+  "category": "functional",
+  "description": "New chat button creates a fresh conversation",
+  "steps": ["Navigate to main interface", "Click the 'New Chat' button",
+            "Verify a new conversation is created"],
+  "passes": false
+}</code></pre>
+    <div class="nota hecho">Usaram JSON e não Markdown porque <i>"the model is less likely to inappropriately change or overwrite JSON files"</i>.</div>
+  </section>
+
+  <section id="tu-arnes">
+    <h2>Um arnês de equipa, peça a peça</h2>
+    <div class="nota empresa">Assim pode ficar o arnês de utilizador de uma equipa que trabalha com microsserviços Java e um
+      agente de código:</div>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Peça</th><th>Tipo</th><th>O que controla</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>AGENTS.md</code> (global e por repo)</td>
+          <td>Guia inferencial</td>
+          <td>Regras duras, arquitetura, nomes, logging, limites ("nunca push")</td>
+        </tr>
+        <tr>
+          <td>Base de conhecimento da equipa (índices, fichas, comentários de PR)</td>
+          <td>Guia inferencial (memória do projeto)</td>
+          <td>Contexto just-in-time: lê-se só o que a tarefa precisa</td>
+        </tr>
+        <tr>
+          <td>Skills (<code>crear-endpoint</code>, <code>crear-mapper</code>, <code>empezar-tarea</code>…)</td>
+          <td>Guia inferencial + scripts</td>
+          <td>Como se faz cada peça, passo a passo</td>
+        </tr>
+        <tr>
+          <td>Hooks (bloquear merge/push, avisar de documentação desatualizada)</td>
+          <td>Sensor computacional</td>
+          <td>Impede ações irreversíveis e avisa de fontes velhas</td>
+        </tr>
+        <tr>
+          <td>MCP (gestor de tarefas, GitHub, wiki)</td>
+          <td>Acesso a ferramentas</td>
+          <td>O que o agente pode consultar</td>
+        </tr>
+        <tr><td><code>mvn clean install</code>, PMD, testes, Sonar em CI</td><td>Sensor computacional</td><td>Que compila, passa regras e testes</td></tr>
+        <tr>
+          <td>Script que revê a base de conhecimento</td>
+          <td>Sensor computacional</td>
+          <td>Ligações partidas, tamanhos, segredos, documentos velhos</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota inferencia">Lacunas frequentes: poucos <b>sensores de arquitetura</b> (um teste ArchUnit que impeça usar
+      um <code>Dto</code> num usecase ou <code>@Autowired</code> num campo converte regras do <code>AGENTS.md</code> em
+      algo verificável) e nenhuma <b>eval de comportamento</b> do próprio agente.</div>
+    <div class="nota hecho">Java tipado + Spring + camadas claras = código muito <b>"arnessable"</b>: a tipagem já é um sensor e as fronteiras de módulos permitem regras estruturais. Böckeler dá o Spring como exemplo de framework que aumenta as probabilidades de sucesso do agente.</div>
+  </section>
+
+  <section id="empezar">
+    <h2>Como começar (amanhã)</h2>
+    <ol class="pasos">
+      <li><b>Escolhe uma falha repetida</b> do agente (p. ex. "esquece-se de executar os testes antes de dar algo por terminado").</li>
+      <li><b>Decide guia, sensor ou ambos</b>: uma linha em <code>AGENTS.md</code> e um hook ou check que o verifique.</li>
+      <li><b>Fá-lo determinista se puderes</b>: um teste ou linter é mais fiável e barato do que outra IA a rever.</li>
+      <li><b>Mensagem pensada para o agente</b>: o que falhou, onde e como corrigi-lo.</li>
+      <li><b>Mede</b>: uma "eval de comportamento" (a Google propõe-na como um teste de integração do arnês): perante o mesmo encargo, agora executa os testes? Repete ao mudar de modelo.</li>
+    </ol>
+    <pre data-archivo="ArquitecturaTest.java (exemplo de sensor ArchUnit)"><code>@AnalyzeClasses(packages = "com.ejemplo.tienda")
+class ArquitecturaTest {
+
+  @ArchTest
+  static final ArchRule usecasesSinDto =
+      noClasses().that().resideInAPackage("..usecase..")
+          .should().dependOnClassesThat().haveSimpleNameEndingWith("Dto")
+          .because("Os usecases só usam modelos de domínio: "
+              + "mapeia Dto para domínio no controller (ver AGENTS.md §2)");
+}</code></pre>
+    <p class="tenue">Repara no <code>because</code>: é a mensagem que o agente vai ler quando falhar.</p>
+  </section>
+
+  <section id="errores">
+    <h2>Erros típicos</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>AGENTS.md gigante</h4><p>Mais texto não é melhor arnês: o contexto é um recurso finito e cada linha compete. O Devin injeta automaticamente até <b>16 KiB</b> de AGENTS.md; o resto, em ficheiros que se leem quando fazem falta.</p></div>
+      <div class="caja"><h4>Sensores "batoteiros"</h4><p>Se o agente puder editar o teste que o julga, fá-lo-á. Protege os critérios (JSON só de estado, hooks, revisão).</p></div>
+      <div class="caja"><h4>Demasiadas ferramentas</h4><p>Se um humano não sabe que ferramenta usar em cada caso, o agente também não (Anthropic). Poucos MCP, bem descritos.</p></div>
+      <div class="caja"><h4>Arnês que ninguém mantém</h4><p>Guias e sensores que se contradizem ou ficam velhos. É prática contínua, não configuração de um dia.</p></div>
+    </div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Autoavaliação</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">O que é o "harness" de um agente?</p>
+      <ol><li>O modelo de linguagem que usa</li><li>Tudo o que rodeia o modelo: ferramentas, contexto, regras, permissões, ciclos e verificações</li><li>Uma biblioteca de testing para agentes</li></ol>
+      <p class="explicacion">Agente = Modelo + Arnês.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Um teste ArchUnit que falha se um usecase importar um <code>Dto</code> é…</p>
+      <ol><li>Uma guia inferencial</li><li>Um sensor inferencial</li><li>Um sensor computacional</li></ol>
+      <p class="explicacion">Atua depois (feedback) e é determinista (executa-o a CPU).</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">O agente volta a esquecer o <code>serialVersionUID</code> nos Dto. O que faria um harness engineer?</p>
+      <ol><li>Adicionar ou melhorar uma guia (regra/skill) e um sensor (regra PMD ou teste) para que não volte a acontecer</li><li>Repetir-lho em maiúsculas no chat</li><li>Mudar para um modelo mais caro</li></ol>
+      <p class="explicacion">Um erro repetido é uma lacuna do arnês, não do prompt de hoje.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Porque guardou a Anthropic a lista de funcionalidades em JSON com <code>passes: false</code>?</p>
+      <ol><li>Porque o JSON ocupa menos tokens</li><li>Para que o agente não pudesse redefinir o que é "terminado": só muda o estado, e o modelo altera menos um JSON</li><li>Porque Markdown não admite listas</li></ol>
+      <p class="explicacion">Protege os critérios de aceitação contra "batota" do agente.</p>
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://martinfowler.com/articles/harness-engineering.html">Birgitta Böckeler · Harness engineering for
+          coding agent users</a><span>martinfowler.com, 2-abr-2026: guias, sensores e o ciclo de direção (consultada em
+          2026-10-30).</span></li>
+      <li><a href="https://openai.com/index/harness-engineering/">OpenAI · Harness engineering: leveraging Codex in an
+          agent-first world</a><span>Um produto escrito inteiro por um agente e o que aprenderam do ambiente.</span>
+      </li>
+      <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic ·
+          Effective harnesses for long-running agents</a><span>26-nov-2025: padrão para agentes de longa duração.</span>
+      </li>
+      <li><a
+          href="https://thoughtworks.com/insights/blog/architecture/engineering-the-harness-a-practical-pattern-for-reliable-coding-agents">Thoughtworks
+          · Engineering the harness</a><span>Padrão prático para agentes de código fiáveis.</span></li>
+      <li><a
+          href="https://developers.googleblog.com/the-anatomy-of-harness-engineering-how-to-evaluate-iterate-and-guard-ai-coding-agents/">Google
+          Developers · The anatomy of harness engineering</a><span>Evals de comportamento do agente.</span></li>
+      <li><a href="https://arxiv.org/html/2605.13357">arXiv 2605.13357 · AI Harness Engineering: a runtime
+          substrate…</a><span>As 11 responsabilidades de um arnês.</span></li>
+      <li><a href="https://docs.devin.ai/onboard-devin/agents-md">Devin · AGENTS.md</a><span>Como se carrega o AGENTS.md
+          (limite de 16 KiB).</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

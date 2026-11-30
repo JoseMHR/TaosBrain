@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retries avec Spring Retry · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-retry">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Retries avec <span class="degradado">Spring Retry</span></h1>
+    <p class="lead">Rejouer automatiquement un appel qui a échoué à cause d'un problème passager, en attendant un peu plus à chaque fois.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p>Avec <b><code>@EnableRetry</code></b>, une méthode annotée <b><code>@Retryable</code></b> est réexécutée si elle lève certaines exceptions, jusqu'à <code>maxAttempts</code> fois. <b><code>@Backoff</code></b> définit l'attente entre les tentatives (fixe ou <b>exponentielle</b> : 0,5 s, 1 s, 2 s…) et <b><code>@Recover</code></b> est le plan B quand elles sont épuisées.</p>
+      <p>Cela n'a de sens que pour les <b>erreurs transitoires</b> (timeout, 503) et les opérations <b>idempotentes</b> : celles qui, répétées, donnent le même résultat. C'est une brique de la <a href="../resiliencia/index.html">résilience</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="La tentative 1 échoue sur un timeout, attente de 500 ms ; la tentative 2 échoue avec un 503, attente de 1 s ; la tentative 3 répond 200 OK. Si la troisième échouait aussi, @Recover serait exécuté">
+        <defs>
+          <marker id="rt-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="40" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="90" y="66" text-anchor="middle" font-weight="600">Tentative 1</text>
+        <text x="90" y="87" text-anchor="middle" font-size="12" fill="var(--peligro)">timeout ✗</text>
+
+        <path d="M162,72 L268,72" stroke="var(--acento)" fill="none" marker-end="url(#rt-f)"/>
+        <text x="215" y="62" text-anchor="middle" class="t2" font-size="12">attente 500 ms</text>
+
+        <rect x="270" y="40" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="340" y="66" text-anchor="middle" font-weight="600">Tentative 2</text>
+        <text x="340" y="87" text-anchor="middle" font-size="12" fill="var(--peligro)">503 ✗</text>
+
+        <path d="M412,72 L518,72" stroke="var(--acento)" fill="none" marker-end="url(#rt-f)"/>
+        <text x="465" y="62" text-anchor="middle" class="t2" font-size="12">attente 1 s (×2)</text>
+
+        <rect x="520" y="40" width="180" height="64" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="610" y="66" text-anchor="middle" font-weight="600">Tentative 3</text>
+        <text x="610" y="87" text-anchor="middle" font-size="12" fill="var(--ok)">200 OK ✓</text>
+
+        <path d="M610,106 L610,148" stroke="var(--aviso)" fill="none" stroke-dasharray="4 3" marker-end="url(#rt-f)"/>
+        <text x="600" y="132" text-anchor="end" class="t2" font-size="12">si elle échouait aussi…</text>
+        <rect x="490" y="150" width="210" height="60" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="595" y="175" text-anchor="middle" font-weight="600">@Recover</text>
+        <text x="595" y="195" text-anchor="middle" class="t2" font-size="12">valeur par défaut ou erreur claire</text>
+
+        <rect x="20" y="150" width="390" height="60" rx="10" fill="none" stroke="var(--borde)"/>
+        <text x="215" y="175" text-anchor="middle" font-size="13">400, 401, 404, validation → <tspan fill="var(--peligro)" font-weight="600">ne pas rejouer</tspan></text>
+        <text x="215" y="195" text-anchor="middle" class="t2" font-size="12">répéter ne corrige rien : échec dès le départ</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Spring Retry">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.retry&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-retry&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;                         &lt;!-- nécessite AOP --&gt;
+  &lt;groupId&gt;org.springframework&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-aspects&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        <pre data-archivo="LibroClient.java"><code>@Configuration
+@EnableRetry
+class RetryConfig {}
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LibroClient {
+
+  private final RestClient restClient;
+
+  @Retryable(
+      retryFor = {ResourceAccessException.class,          // timeout, connexion
+                  HttpServerErrorException.ServiceUnavailable.class}, // 503
+      noRetryFor = HttpClientErrorException.class,        // 4xx : non
+      maxAttempts = 3,                                    // 1 + 2 retries
+      backoff = @Backoff(delay = 500, multiplier = 2, maxDelay = 4000))
+  public Libro buscar(String isbn) {
+    return restClient.get().uri("/libros/{isbn}", isbn).retrieve().body(Libro.class);
+  }
+
+  // Même type de retour ; d'abord l'exception, puis les mêmes paramètres
+  @Recover
+  public Libro buscarSinRespuesta(RestClientException e, String isbn) {
+    log.warn("Catalogue sans réponse après les retries. isbn={}", isbn, e);
+    return Libro.desconocido(isbn);
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Spring Framework 7">
+        <p>Depuis Spring Framework 7, les retries sont intégrés au framework lui-même (<code>org.springframework.resilience.annotation</code>) et le projet Spring Retry est archivé. Pour les nouveaux projets, préférez ceci :</p>
+        <pre data-archivo="LibroClient.java"><code>@Configuration
+@EnableResilientMethods
+class ResilienciaConfig {}
+
+@Service
+public class LibroClient {
+
+  @Retryable(
+      includes = ResourceAccessException.class,
+      maxRetries = 2,        // ATTENTION : retries, sans compter la première tentative
+      delay = 500,
+      multiplier = 2,
+      maxDelay = 4000,
+      jitter = 100)          // aléa pour éviter que tout le monde rejoue en même temps
+  public Libro buscar(String isbn) { /* … */ }
+}</code></pre>
+        <p class="tenue">Pas de <code>@Recover</code> : le plan B se fait en capturant l'exception côté appelant.</p>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Erreur</th><th>Rejouer ?</th><th>Pourquoi</th></tr></thead>
+        <tbody>
+          <tr><td>Timeout, connexion refusée</td><td class="si">Oui</td><td>Généralement passager</td></tr>
+          <tr><td>503 Service Unavailable, 502, 504</td><td class="si">Oui</td><td>L'autre côté est saturé ou redémarre</td></tr>
+          <tr><td>429 Too Many Requests</td><td class="parcial">Oui, lentement</td><td>Respectez l'en-tête <code>Retry-After</code></td></tr>
+          <tr><td>500 Internal Server Error</td><td class="parcial">Ça dépend</td><td>C'est souvent un bug : répéter ne le corrige pas</td></tr>
+          <tr><td>400, 401, 403, 404, 409, 422</td><td class="no">Non</td><td>La requête est incorrecte ; elle échouera pareil</td></tr>
+          <tr><td>Erreur de validation ou métier propre</td><td class="no">Non</td><td>C'est déterministe</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="nota aviso"><b>Idempotence.</b> Un <code>GET</code> ou un <code>PUT /tareas/7</code> peuvent être répétés sans souci. Un <code>POST /tareas</code> qui crée une nouvelle tâche, <b>non</b> : si la première tentative est arrivée mais que la réponse s'est perdue, le retry crée une deuxième tâche. Pour rejouer un <code>POST</code>, envoyez une <b>clé d'idempotence</b> (un en-tête avec un id unique par opération) pour que le serveur détecte le doublon.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Rejouer n'importe quelle <code>Exception</code></b> : vous répétez des erreurs qui ne se corrigeront jamais (un 404) et vous multipliez la charge. Listez explicitement ce qui est rejoué.</li>
+      <li><b>Retries en cascade</b> : si A rejoue 3 fois vers B et B 3 fois vers C, C reçoit jusqu'à 9 appels. Rejouez dans une seule couche.</li>
+      <li><b>Ni backoff ni limite</b> : rejouer immédiatement et de nombreuses fois achève un service déjà en difficulté. Backoff exponentiel + jitter + peu de tentatives, combinés à un circuit breaker.</li>
+      <li><b>Appeler la méthode depuis la même classe</b> : comme <a href="../spring-async/index.html"><code>@Async</code></a>, cela fonctionne par proxy ; l'appel interne n'est pas rejoué.</li>
+      <li><b><code>@Recover</code> qui ne s'exécute pas</b> : sa signature ne correspond pas (type de retour différent ou paramètres dans un autre ordre).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://github.com/spring-projects/spring-retry">Spring Retry (GitHub)</a><span>README avec <code>@Retryable</code>, <code>@Backoff</code>, <code>@Recover</code> et l'avis d'archivage</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/resilience.html">Spring Framework · Resilience Features</a><span><code>@Retryable</code> et <code>@ConcurrencyLimit</code> natifs depuis Spring Framework 7</span></li>
+      <li><a href="https://spring.io/blog/2025/09/09/core-spring-resilience-features">Spring Blog · Core Spring Resilience Features</a><span>Présentation des retries intégrés et comment migrer</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

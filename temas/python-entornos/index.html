@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>venv, pip y uv · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="python-entornos">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>venv, pip y <span class="degradado">uv</span></h1>
+    <p class="lead">Cada proyecto con sus propias dependencias, sin pisarse entre ellos.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>entorno virtual</b> (<code>venv</code>) es una carpeta con su propio intérprete y sus paquetes: así cada proyecto tiene <b>sus versiones</b> sin tocar el Python del sistema. <b>pip</b> instala paquetes de PyPI dentro del entorno activo.</p>
+      <p><b>uv</b> es una herramienta moderna (escrita en Rust) que hace lo mismo <b>mucho más rápido</b> y además gestiona versiones de Python, el <code>pyproject.toml</code> y un fichero de bloqueo <code>uv.lock</code>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Dos proyectos, cada uno con su carpeta .venv aislada y sus versiones de paquetes, sobre el mismo Python del sistema">
+        <g font-size="14">
+          <!-- sistema -->
+          <rect x="10" y="210" width="700" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="360" y="235" text-anchor="middle" class="t2">Python del sistema (no instales nada aquí)</text>
+          <!-- proyecto 1 -->
+          <rect x="30" y="10" width="300" height="180" rx="10" fill="none" stroke="var(--acento)" stroke-width="2"/>
+          <text x="50" y="36" font-weight="bold">📁 tienda-api/</text>
+          <text x="60" y="60" class="t2" font-family="monospace">pyproject.toml</text>
+          <rect x="50" y="75" width="260" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="65" y="98" font-family="monospace" font-weight="bold">.venv/</text>
+          <text x="75" y="122" font-family="monospace" class="t2">python 3.13</text>
+          <text x="75" y="142" font-family="monospace" class="t2">fastapi, pydantic 2.x</text>
+          <text x="75" y="162" font-family="monospace" class="t2">httpx</text>
+          <!-- proyecto 2 -->
+          <rect x="390" y="10" width="300" height="180" rx="10" fill="none" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="410" y="36" font-weight="bold">📁 informes-ventas/</text>
+          <text x="420" y="60" class="t2" font-family="monospace">requirements.txt</text>
+          <rect x="410" y="75" width="260" height="100" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="425" y="98" font-family="monospace" font-weight="bold">.venv/</text>
+          <text x="435" y="122" font-family="monospace" class="t2">python 3.12</text>
+          <text x="435" y="142" font-family="monospace" class="t2">pandas, pydantic 1.x</text>
+          <text x="435" y="162" font-family="monospace" class="t2">requests</text>
+          <!-- muro -->
+          <line x1="360" y1="20" x2="360" y2="185" stroke="var(--peligro)" stroke-width="3" stroke-dasharray="6 5"/>
+          <text x="360" y="200" text-anchor="middle" font-size="12" fill="var(--peligro)">aislados</text>
+        </g>
+      </svg>
+      <p class="tenue">Dos versiones distintas de la misma librería conviven sin conflicto porque cada una vive en el <code>.venv</code> de su proyecto.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="venv + pip">
+        <pre data-archivo="terminal"><code>python -m venv .venv               # crear el entorno
+source .venv/bin/activate          # activar (macOS/Linux)
+.venv\Scripts\activate             # activar (Windows)
+
+python -m pip install requests     # instalar
+python -m pip install -r requirements.txt
+python -m pip freeze &gt; requirements.txt   # congelar versiones
+deactivate                         # salir</code></pre>
+      </div>
+      <div class="tab" data-titulo="uv">
+        <pre data-archivo="terminal"><code>uv init tienda-api &amp;&amp; cd tienda-api   # crea pyproject.toml
+uv add fastapi httpx              # añade dependencia + uv.lock
+uv add --dev pytest               # dependencia de desarrollo
+uv run main.py                    # ejecuta dentro del entorno (lo crea si falta)
+uv run pytest
+uv sync                           # instala exactamente lo de uv.lock
+
+uv venv                           # solo crear .venv
+uv pip install -r requirements.txt   # interfaz compatible con pip
+uv python install 3.13            # instalar una versión de Python</code></pre>
+      </div>
+      <div class="tab" data-titulo="pyproject.toml">
+        <pre data-archivo="pyproject.toml"><code>[project]
+name = "tienda-api"
+version = "0.1.0"
+requires-python = "&gt;=3.13"
+dependencies = [
+    "fastapi&gt;=0.115",
+    "httpx",
+]
+
+[dependency-groups]
+dev = ["pytest"]</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Instalar sin activar el entorno</b>: el paquete acaba en el Python global. Usa <code>python -m pip</code> y comprueba con <code>which python</code>.</li>
+      <li><b>Subir <code>.venv/</code> al repositorio</b>: añádelo a <code>.gitignore</code>; se recrea con <code>requirements.txt</code> o <code>uv sync</code>.</li>
+      <li><b>No fijar versiones</b>: sin <code>uv.lock</code> o <code>pip freeze</code> cada máquina instala algo distinto.</li>
+      <li><b>Mezclar herramientas</b>: si el proyecto usa uv, añade dependencias con <code>uv add</code>, no con <code>pip install</code> a mano.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.python.org/3/library/venv.html">venv (documentación de Python)</a><span>Crear, activar y cómo funciona un entorno virtual</span></li>
+      <li><a href="https://packaging.python.org/en/latest/tutorials/installing-packages/">Python Packaging · Installing Packages</a><span>Guía oficial de pip, requirements y entornos</span></li>
+      <li><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing your pyproject.toml</a><span>Campos del fichero de proyecto estándar</span></li>
+      <li><a href="https://docs.astral.sh/uv/guides/projects/">uv · Working on projects</a><span>Flujo con <code>uv init</code>, <code>uv add</code>, <code>uv run</code> y <code>uv.lock</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

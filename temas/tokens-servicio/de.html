@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service-Accounts und Client Credentials · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="tokens-servicio">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Service-Accounts und <span class="degradado">Client Credentials</span></h1>
+    <p class="lead">Wie sich eine Anwendung bei einer anderen ausweist, wenn kein Mensch dahintersteht.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Ein <b>Service-Account</b> (Dienstkonto) ist eine Identität, die einer <b>Anwendung</b> gehört, nicht einer Person: ein nächtlicher Job, ein Microservice, der einen anderen aufruft. In OAuth2 authentifiziert er sich über den <b>Client-Credentials</b>-Flow: Die App schickt ihre <code>client_id</code> und ihr <b>Client Secret</b> an den Authorization Server und bekommt ein <b>kurzes Access Token</b>.</p>
+      <p>Mit diesem Token ruft sie die andere API auf. Läuft es ab, <b>holt sie einfach ein neues</b> (es gibt kein Refresh Token und kein Login).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Der Aufgaben-Service fordert mit Client-ID und Secret ein Token beim Authorization Server an, speichert es im Cache bis es abläuft und nutzt es als Bearer, um die Notizen-API aufzurufen">
+        <defs>
+          <marker id="ts-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="20" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="105" y="30">Aufgaben-Service</text>
+          <text x="105" y="46" class="t2" font-size="11" font-weight="400">Client (ohne Nutzer)</text>
+          <rect x="275" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/><text x="360" y="30">Authorization Server</text>
+          <text x="360" y="46" class="t2" font-size="11" font-weight="400">stellt Tokens aus</text>
+          <rect x="530" y="10" width="170" height="44" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/><text x="615" y="30">Notizen-API</text>
+          <text x="615" y="46" class="t2" font-size="11" font-weight="400">Resource Server</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="105" y1="54" x2="105" y2="240"/><line x1="360" y1="54" x2="360" y2="240"/><line x1="615" y1="54" x2="615" y2="240"/>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M105,90 L358,90" stroke="var(--acento)" marker-end="url(#ts-f)"/>
+          <path d="M360,130 L107,130" stroke="var(--acento-2)" marker-end="url(#ts-f)"/>
+          <path d="M105,195 L613,195" stroke="var(--ok)" marker-end="url(#ts-f)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="232" y="76">1 · POST /token</text>
+          <text x="232" y="106" class="t2" font-size="10">grant_type=client_credentials + id + secret</text>
+          <text x="232" y="124">2 · access_token (expires_in: 300)</text>
+          <rect x="30" y="145" width="150" height="26" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="105" y="162" font-size="11">Cache bis zum Ablauf</text>
+          <text x="360" y="189">3 · GET /notas · Authorization: Bearer …</text>
+          <text x="360" y="222" class="t2" font-size="11">4 · die API prüft Signatur, Ablauf und Scopes; antwortet 200</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="application.yml"><code>spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          notas-api:
+            provider: idp
+            client-id: tareas-servicio
+            client-secret: ${NOTAS_CLIENT_SECRET}   # beim Start injiziert
+            authorization-grant-type: client_credentials
+            scope: notas.leer
+        provider:
+          idp:
+            token-uri: https://idp.ejemplo.com/oauth2/token</code></pre>
+    <p>Spring Security (<code>OAuth2AuthorizedClientManager</code>) holt das Token, <b>speichert es im Cache</b> und <b>erneuert es selbst</b>, kurz bevor es abläuft. Du setzt nur den Header im HTTP-Client.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Das Token des Nutzers weiterreichen</th><th>Token der Anwendung</th></tr></thead>
+        <tbody>
+          <tr><td>Wer erscheint</td><td>Ana (die Person, die den ursprünglichen Request gemacht hat)</td><td>Der Aufgaben-Service</td></tr>
+          <tr><td>Berechtigungen</td><td>Die von Ana: Die Ziel-API kann „nur ihre Notizen" filtern</td><td>Die der App: meist weit gefasst</td></tr>
+          <tr><td>Wann</td><td>Requests, die von einem Nutzer kommen und dessen Rechte respektieren müssen</td><td>Batch-Prozesse, geplante Jobs, Aufrufe ohne Nutzer</td></tr>
+          <tr><td>Variante</td><td colspan="2"><b>Token Exchange</b> (RFC 8693): Anas Token gegen ein neues für die Ziel-API tauschen, das beide Identitäten trägt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota aviso">Das <b>Client Secret</b> ist ein Passwort: nie ins Repository und nie in Logs. Es gehört in einen Secrets-Speicher und wird als Umgebungsvariable injiziert. Siehe <a href="../gestion-secretos/index.html">Secrets-Management</a>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Für jeden Aufruf ein neues Token holen</b>: überlastet den Authorization Server. Cache es bis kurz vor <code>expires_in</code>.</li>
+      <li><b>Tokens mit langer Laufzeit</b>: Wenn eins leakt, gilt es tagelang. Besser Minuten und erneuern.</li>
+      <li><b>Das App-Token für alles benutzen</b>: Es geht verloren, wer die Operation wirklich ausgelöst hat, und dessen Rechte werden umgangen.</li>
+      <li><b>Ein Service-Account, den viele Apps teilen</b>: Man kann nicht nachvollziehen, wer aufgerufen hat, und kann das Secret nicht rotieren, ohne alle zu brechen. Eins pro Anwendung, mit minimalen Scopes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6749#section-4.4">RFC 6749 §4.4 · Client Credentials Grant</a><span>Die offizielle Definition des Flows</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8693">RFC 8693 · OAuth 2.0 Token Exchange</a><span>Ein Token gegen ein anderes tauschen, unter Beibehaltung der Nutzeridentität</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/client/index.html">Spring Security · OAuth2 Client</a><span>Client Credentials konfigurieren und die automatische Erneuerung</span></li>
+    </ul>
+    <p class="tenue">Verwandt: <a href="../oauth2-jwt/index.html">OAuth2 und JWT</a> · <a href="../spring-openfeign/index.html">OpenFeign</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

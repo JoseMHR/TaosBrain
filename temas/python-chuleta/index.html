@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumen de lo básico · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="python-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Python: <span class="degradado">lo básico</span></h1>
+    <p class="lead">La página para cuando no recuerdas cómo se hacía algo sencillo en Python.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Lo esencial de <b>Python</b> en una página, con los ejemplos más simples posibles: variables, textos, listas, diccionarios, condiciones, bucles, funciones, clases, errores y ficheros.</p>
+      <p>En Python <b>la indentación marca los bloques</b> (no hay llaves) y no hace falta declarar el tipo de las variables. Lo avanzado tiene su propia ficha.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Las cuatro colecciones básicas de Python: list (lista), tuple (tupla), set (conjunto) y dict (diccionario), con un ejemplo de cada una">
+        <g font-size="14" text-anchor="middle">
+          <rect x="10" y="10" width="175" height="150" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="97" y="38" font-weight="bold" font-size="18">list</text>
+          <text x="97" y="62" class="t2" font-family="var(--mono)" font-size="12">["Manzana", "Pera"]</text>
+          <text x="97" y="95" fill="var(--ok)">se puede cambiar</text>
+          <text x="97" y="118">con orden</text>
+          <text x="97" y="141">admite repetidos</text>
+
+          <rect x="195" y="10" width="175" height="150" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="282" y="38" font-weight="bold" font-size="18">tuple</text>
+          <text x="282" y="62" class="t2" font-family="var(--mono)" font-size="12">(1, 2)</text>
+          <text x="282" y="95" fill="var(--peligro)">no se puede cambiar</text>
+          <text x="282" y="118">con orden</text>
+          <text x="282" y="141">admite repetidos</text>
+
+          <rect x="380" y="10" width="175" height="150" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="467" y="38" font-weight="bold" font-size="18">set</text>
+          <text x="467" y="62" class="t2" font-family="var(--mono)" font-size="12">{"rojo", "azul"}</text>
+          <text x="467" y="95" fill="var(--ok)">se puede cambiar</text>
+          <text x="467" y="118">sin orden</text>
+          <text x="467" y="141">sin repetidos</text>
+
+          <rect x="565" y="10" width="175" height="150" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="652" y="38" font-weight="bold" font-size="18">dict</text>
+          <text x="652" y="62" class="t2" font-family="var(--mono)" font-size="12">{"Ana": 30}</text>
+          <text x="652" y="95" fill="var(--ok)">se puede cambiar</text>
+          <text x="652" y="118">clave → valor</text>
+          <text x="652" y="141">claves sin repetir</text>
+
+          <g font-family="var(--mono)" font-size="12" class="t2">
+            <text x="97" y="186">frutas[0] → "Manzana"</text>
+            <text x="282" y="186">punto[0] → 1</text>
+            <text x="467" y="186">"rojo" in colores → True</text>
+            <text x="652" y="186">edades["Ana"] → 30</text>
+          </g>
+        </g>
+        <text x="10" y="226" font-size="12" class="t2">La lista es la que más se usa; el diccionario, cuando quieres buscar algo por su nombre (la clave).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Chuleta</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Variables y tipos</h3>
+<pre><code>edad = 30            # int (entero)
+altura = 1.75        # float (decimal)
+nombre = "Ana"       # str (texto)
+activo = True        # bool (True / False)
+nada = None          # sin valor
+
+type(edad)           # &lt;class 'int'&gt;
+int("7")             # 7     (texto → número)
+str(30)              # "30"  (número → texto)
+float("2.5")         # 2.5</code></pre>
+        <ul><li>No se declara el tipo: la variable toma el del valor.</li><li>Cuentan como falso: <code>0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>None</code>.</li></ul></div>
+
+      <div class="caja"><h3>Operadores</h3>
+<pre><code>5 + 3        # 8
+7 / 2        # 3.5  (siempre decimal)
+7 // 2       # 3    (división entera)
+7 % 2        # 1    (resto)
+2 ** 3       # 8    (potencia)
+x += 1       # no existe x++
+
+a == b   a != b   a &gt; b   a &lt;= b
+and   or   not
+tipo = "adulto" if edad &gt;= 18 else "menor"
+nada is None   # True (con None se usa is)</code></pre></div>
+
+      <div class="caja"><h3>Textos (str)</h3>
+<pre><code>s = "Hola mundo"
+len(s)                 # 10
+s.upper()              # "HOLA MUNDO"
+s.lower()              # "hola mundo"
+"mundo" in s           # True
+s.replace("Hola", "Adiós")  # "Adiós mundo"
+s.split(" ")           # ["Hola", "mundo"]
+"-".join(["a", "b"])   # "a-b"
+"  hola  ".strip()     # "hola"
+s.startswith("Ho")     # True
+
+f"{nombre} tiene {edad} años"   # "Ana tiene 30 años"</code></pre>
+        <ul><li>Comillas simples o dobles valen igual. La <code>f</code> delante permite meter variables entre <code>{}</code>.</li></ul></div>
+
+      <div class="caja"><h3>Listas (list)</h3>
+<pre><code>frutas = ["Manzana", "Banana", "Naranja"]
+frutas[0]              # "Manzana"
+frutas[-1]             # "Naranja" (el último)
+len(frutas)            # 3
+frutas.append("Pera")  # añade al final
+frutas.remove("Banana")  # quita por valor
+frutas.pop()           # quita el último y lo devuelve
+"Pera" in frutas       # False
+frutas.sort()          # ordena la lista
+vacia = []</code></pre></div>
+
+      <div class="caja"><h3>Trozos de una lista</h3>
+<pre><code>numeros = [1, 2, 3, 4, 5]
+numeros[1:3]     # [2, 3]   (el final no entra)
+numeros[:2]      # [1, 2]
+numeros[2:]      # [3, 4, 5]
+numeros[::-1]    # [5, 4, 3, 2, 1] (al revés)
+"Python"[0:3]    # "Pyt"  (también con textos)</code></pre></div>
+
+      <div class="caja"><h3>Tuplas y conjuntos</h3>
+<pre><code>punto = (1, 2)         # tupla: no se puede cambiar
+x, y = punto           # x = 1, y = 2
+
+colores = {"rojo", "azul"}   # set: sin repetidos
+colores.add("rojo")          # no se repite
+len(colores)                 # 2
+"azul" in colores            # True
+vacio = set()                # {} sería un dict</code></pre></div>
+
+      <div class="caja"><h3>Diccionarios (dict)</h3>
+<pre><code>edades = {"Ana": 30, "Luis": 25}
+edades["Ana"]            # 30
+edades["Marta"] = 40     # añade o cambia
+edades.get("Pepe", 0)    # 0 (si no existe)
+"Ana" in edades          # True (busca en claves)
+del edades["Luis"]       # borra
+len(edades)              # 2
+
+for nombre, edad in edades.items():
+    print(nombre, edad)</code></pre>
+        <ul><li><code>edades["Pepe"]</code> sin existir da <code>KeyError</code>; con <code>.get()</code> no.</li></ul></div>
+
+      <div class="caja"><h3>Condiciones</h3>
+<pre><code>if edad &gt;= 18:
+    print("Adulto")
+elif edad &gt;= 13:
+    print("Adolescente")
+else:
+    print("Niño")
+
+if frutas:               # True si la lista no está vacía
+    print("Hay fruta")</code></pre>
+        <ul><li>Los dos puntos <code>:</code> y la sangría (4 espacios) son obligatorios.</li></ul></div>
+
+      <div class="caja"><h3>Bucles</h3>
+<pre><code>for fruta in frutas:
+    print(fruta)
+
+for i in range(3):       # 0 1 2
+    print(i)
+
+for i, fruta in enumerate(frutas):
+    print(i, fruta)      # 0 Manzana, 1 Banana…
+
+contador = 0
+while contador &lt; 3:
+    contador += 1
+
+break       # salir del bucle
+continue    # pasar a la siguiente vuelta</code></pre></div>
+
+      <div class="caja"><h3>Listas en una línea</h3>
+<pre><code>numeros = [1, 2, 3, 4]
+[n * 2 for n in numeros]        # [2, 4, 6, 8]
+[n for n in numeros if n % 2 == 0]  # [2, 4]
+[f.upper() for f in frutas]     # ["MANZANA", …]</code></pre>
+        <ul><li>Se llama <b>list comprehension</b>: crea una lista nueva a partir de otra, sin escribir el <code>for</code> largo.</li></ul></div>
+
+      <div class="caja"><h3>Funciones</h3>
+<pre><code>def sumar(a, b):
+    return a + b
+
+def saludar(nombre="mundo"):     # valor por defecto
+    print(f"Hola {nombre}")
+
+sumar(2, 3)                # 5
+saludar()                  # Hola mundo
+saludar("Ana")             # Hola Ana
+saludar(nombre="Ana")      # por nombre
+
+def sumar(a: int, b: int) -&gt; int:   # con tipos (opcional)
+    return a + b</code></pre>
+        <ul><li>Los tipos (<b>type hints</b>) son solo una ayuda para el editor: Python no los comprueba al ejecutar.</li></ul></div>
+
+      <div class="caja"><h3>Clases y objetos</h3>
+<pre><code>class Persona:
+    def __init__(self, nombre, edad):   # constructor
+        self.nombre = nombre
+        self.edad = edad
+
+    def es_mayor_de_edad(self):
+        return self.edad &gt;= 18
+
+ana = Persona("Ana", 30)
+ana.nombre               # "Ana"
+ana.es_mayor_de_edad()   # True</code></pre>
+        <ul><li><code>self</code> es el propio objeto (como <code>this</code> en Java); va siempre como primer parámetro.</li></ul></div>
+
+      <div class="caja"><h3>Herencia</h3>
+<pre><code>class Animal:
+    def __init__(self, nombre):
+        self.nombre = nombre
+
+    def sonido(self):
+        return "..."
+
+class Perro(Animal):
+    def sonido(self):
+        return "Guau"
+
+class Gato(Animal):
+    def sonido(self):
+        return "Miau"
+
+Perro("Toby").sonido()   # "Guau"
+Gato("Misi").nombre      # "Misi"</code></pre></div>
+
+      <div class="caja"><h3>Clases que solo guardan datos</h3>
+<pre><code>from dataclasses import dataclass
+
+@dataclass
+class Persona:
+    nombre: str
+    edad: int
+
+ana = Persona("Ana", 30)
+print(ana)                    # Persona(nombre='Ana', edad=30)
+ana == Persona("Ana", 30)     # True</code></pre>
+        <ul><li><code>@dataclass</code> escribe por ti el constructor, el <code>print</code> bonito y la comparación.</li></ul></div>
+
+      <div class="caja"><h3>Errores (excepciones)</h3>
+<pre><code>try:
+    numero = int("abc")
+except ValueError:
+    print("No es un número")
+finally:
+    print("Esto se ejecuta siempre")
+
+if edad &lt; 0:
+    raise ValueError("La edad no puede ser negativa")</code></pre>
+        <ul><li>Errores típicos: <code>ValueError</code> (valor incorrecto), <code>KeyError</code> (clave que no está en el dict), <code>IndexError</code> (posición que no existe en la lista).</li></ul></div>
+
+      <div class="caja"><h3>Leer y escribir ficheros</h3>
+<pre><code>with open("notas.txt", "w", encoding="utf-8") as f:
+    f.write("Hola\n")
+
+with open("notas.txt", encoding="utf-8") as f:
+    for linea in f:
+        print(linea.strip())
+
+import json
+datos = {"nombre": "Ana", "edad": 30}
+texto = json.dumps(datos)   # dict → texto JSON
+json.loads(texto)           # texto JSON → dict</code></pre>
+        <ul><li><code>with</code> cierra el fichero solo al terminar, aunque haya un error.</li></ul></div>
+
+      <div class="caja"><h3>Módulos e imports</h3>
+<pre><code>import math
+math.sqrt(16)              # 4.0
+
+from datetime import date
+date.today()               # fecha de hoy
+
+import random as rnd       # con otro nombre
+rnd.choice(frutas)         # una fruta al azar
+
+from saludos import saludar   # tu fichero saludos.py
+
+if __name__ == "__main__":    # solo al ejecutar este fichero
+    saludar("Ana")</code></pre></div>
+
+      <div class="caja"><h3>Funciones de todos los días</h3>
+<pre><code>numeros = [3, 1, 2]
+print("Hola", nombre)      # Hola Ana
+len(numeros)               # 3
+sum(numeros)               # 6
+min(numeros), max(numeros) # (1, 3)
+sorted(numeros)            # [1, 2, 3] (lista nueva)
+round(3.14159, 2)          # 3.14
+list(range(1, 4))          # [1, 2, 3]
+for f, n in zip(frutas, numeros): ...   # recorrer dos a la vez
+nombre = input("¿Cómo te llamas? ")    # leer del teclado</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.python.org/3/tutorial/">Tutorial oficial de Python</a><span>El lenguaje explicado paso a paso, de cero a clases y módulos</span></li>
+      <li><a href="https://docs.python.org/3/library/stdtypes.html">Built-in Types</a><span>Todos los métodos de str, list, dict, set…</span></li>
+      <li><a href="https://docs.python.org/3/library/">The Python Standard Library</a><span>Índice de la biblioteca estándar: pathlib, json, datetime…</span></li>
+      <li><a href="https://docs.python.org/3/library/dataclasses.html">dataclasses</a><span>Todas las opciones de <code>@dataclass</code></span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture hexagonale · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="arquitectura-hexagonal">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Architecture <span class="degradado">hexagonale</span></h1>
+    <p class="lead">Ports et adaptateurs : le domaine au centre, la technologie en périphérie.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s’agit-il</h2>
+    <div class="que-es">
+      <p>On l’appelle aussi <i>Ports and Adapters</i> : un style dans lequel la <b>logique métier ne dépend d’aucune technologie</b>. Le cœur définit des <b>ports</b> (interfaces) et la technologie s’y branche via des <b>adaptateurs</b>.</p>
+      <p>Les <b>adaptateurs d’entrée</b> (REST, files de messages, schedulers) appellent le cœur ; les <b>adaptateurs de sortie</b> (base de données, API externes) implémentent ses ports. <b>Règle de dépendance</b> : le code pointe toujours <b>vers l’intérieur</b> ; le domaine n’importe rien de Spring, de JPA ni de HTTP.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 440" role="img" aria-label="Hexagone avec le domaine au centre entouré des cas d’usage ; sur le bord, les ports d’entrée à gauche et de sortie à droite ; à l’extérieur, les adaptateurs d’entrée (contrôleur REST et consommateur de file) et de sortie (adaptateur JPA et client HTTP de paiement) ; toutes les dépendances pointent vers l’intérieur">
+        <defs>
+          <marker id="hx-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--tenue)"/>
+          </marker>
+        </defs>
+        <text x="90" y="40" text-anchor="middle" font-size="13" font-weight="700">Entrée</text>
+        <text x="90" y="56" text-anchor="middle" font-size="11" class="t2">qui utilise l’application</text>
+        <text x="670" y="40" text-anchor="middle" font-size="13" font-weight="700">Sortie</text>
+        <text x="670" y="56" text-anchor="middle" font-size="11" class="t2">ce que l’application utilise</text>
+
+        <!-- Hexagone extérieur : application -->
+        <polygon points="550,210 465,357 295,357 210,210 295,63 465,63" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <!-- Cas d’usage -->
+        <polygon points="475,210 427,292 333,292 285,210 333,128 427,128" fill="none" stroke="var(--acento-2)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="380" y="150" text-anchor="middle" font-size="12" class="t2">cas d’usage</text>
+        <!-- Domaine -->
+        <circle cx="380" cy="215" r="52" fill="var(--panel)" stroke="var(--ok)" stroke-width="2"/>
+        <text x="380" y="212" text-anchor="middle" font-size="15" font-weight="700">Domaine</text>
+        <text x="380" y="230" text-anchor="middle" font-size="11" class="t2">Commande, Ligne</text>
+
+        <!-- Ports -->
+        <g fill="var(--panel)" stroke="var(--acento)" stroke-width="1.5">
+          <rect x="200" y="124" width="104" height="24" rx="5"/>
+          <rect x="200" y="272" width="104" height="24" rx="5"/>
+          <rect x="456" y="124" width="104" height="24" rx="5"/>
+          <rect x="456" y="272" width="104" height="24" rx="5"/>
+        </g>
+        <text x="252" y="140" text-anchor="middle" font-size="10">CrearPedido</text>
+        <text x="252" y="288" text-anchor="middle" font-size="10">CancelarPedido</text>
+        <text x="508" y="140" text-anchor="middle" font-size="10">PedidoRepository</text>
+        <text x="508" y="288" text-anchor="middle" font-size="10">PasarelaPagos</text>
+        <text x="380" y="385" text-anchor="middle" font-size="11" class="t2">ports = interfaces définies par le cœur</text>
+
+        <!-- Adaptateurs d’entrée -->
+        <g fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="20" y="115" width="140" height="42" rx="8"/>
+          <rect x="20" y="263" width="140" height="42" rx="8"/>
+          <rect x="600" y="115" width="140" height="42" rx="8"/>
+          <rect x="600" y="263" width="140" height="42" rx="8"/>
+        </g>
+        <text x="90" y="134" text-anchor="middle" font-size="12" font-weight="600">Contrôleur REST</text>
+        <text x="90" y="149" text-anchor="middle" font-size="10" class="t2">POST /pedidos</text>
+        <text x="90" y="282" text-anchor="middle" font-size="11" font-weight="600">Consommateur de file</text>
+        <text x="90" y="297" text-anchor="middle" font-size="10" class="t2">événement PagoRechazado</text>
+        <text x="670" y="134" text-anchor="middle" font-size="12" font-weight="600">Adaptateur JPA</text>
+        <text x="670" y="149" text-anchor="middle" font-size="10" class="t2">→ base de données</text>
+        <text x="670" y="282" text-anchor="middle" font-size="12" font-weight="600">Client HTTP</text>
+        <text x="670" y="297" text-anchor="middle" font-size="9" class="t2">→ passerelle de paiement externe</text>
+
+        <!-- Dépendances : toujours vers l’intérieur -->
+        <g stroke="var(--tenue)" stroke-width="1.8" marker-end="url(#hx-fl)">
+          <line x1="160" y1="136" x2="198" y2="136"/>
+          <line x1="160" y1="284" x2="198" y2="284"/>
+          <line x1="600" y1="136" x2="562" y2="136"/>
+          <line x1="600" y1="284" x2="562" y2="284"/>
+        </g>
+        <text x="380" y="408" text-anchor="middle" font-size="12">Flèches = dépendances de code : <tspan font-weight="700">toujours vers l’intérieur</tspan>.</text>
+        <text x="380" y="425" text-anchor="middle" font-size="11" class="t2">L’adaptateur JPA implémente le port PedidoRepository ; le domaine ignore son existence.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre data-archivo="hexagonal.java"><code>// Cœur : port de sortie (défini par le domaine, sans JPA)
+public interface PedidoRepository {
+  Pedido guardar(Pedido pedido);
+}
+
+// Cœur : cas d’usage (port d’entrée + son implémentation)
+@RequiredArgsConstructor
+public class CrearPedidoUsecase {
+  private final PedidoRepository repositorio;
+
+  public Pedido ejecutar(Pedido pedido) {
+    pedido.validar();
+    return repositorio.guardar(pedido);
+  }
+}
+
+// Bord : adaptateur de sortie (c’est ici que vit JPA)
+@Component
+@RequiredArgsConstructor
+class PedidoJpaAdapter implements PedidoRepository {
+  private final PedidoJpaRepository jpa;
+  private final PedidoEntityMapper mapper;
+
+  @Override
+  public Pedido guardar(Pedido pedido) {
+    return mapper.toDomain(jpa.save(mapper.toEntity(pedido)));
+  }
+}</code></pre>
+    <ul>
+      <li><b>Clean architecture</b> et <b>onion</b> sont la même idée sous d’autres noms : des cercles concentriques et des dépendances vers l’intérieur.</li>
+      <li><b>Couches controller / usecase / facade</b> : le <i>controller</i> est un adaptateur d’entrée ; le <i>usecase</i> est le cœur (uniquement des modèles de domaine) ; la <i>facade</i> ou l’adaptateur de sortie traduit domaine ↔ modèles de BD ou d’API externes.</li>
+      <li>Les <b>mappers</b> vivent en périphérie : le domaine ne voit jamais un DTO ni une entité JPA.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Domaine avec des annotations d’infrastructure</b> (<code>@Entity</code>, <code>@JsonProperty</code>) : cela couple le cœur à JPA ou à Jackson.</li>
+      <li><b>Le cas d’usage reçoit ou renvoie des DTO</b> : le contrat HTTP s’infiltre dans le métier.</li>
+      <li><b>Sauter des couches</b> : un contrôleur qui appelle directement le repository JPA.</li>
+      <li><b>Des interfaces partout</b> : un port a du sens sur une vraie frontière (BD, API externe), pas entre chaque paire de classes.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://alistair.cockburn.us/hexagonal-architecture/">Alistair Cockburn · Hexagonal Architecture</a><span>L’article original sur les ports et adaptateurs</span></li>
+      <li><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">Robert C. Martin · The Clean Architecture</a><span>Les cercles concentriques et la règle de dépendance</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

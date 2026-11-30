@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFA and step-up authentication · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="mfa-step-up">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>MFA and <span class="degradado">step-up</span> authentication</h1>
+    <p class="lead">A second factor when you sign in, and another proof right before anything sensitive.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>MFA</b> (multi-factor authentication) means asking for <b>two or more factors of different types</b>: something you <b>know</b> (password, PIN), something you <b>have</b> (phone, hardware key) or something you <b>are</b> (fingerprint, face). If someone steals the password, it's not enough without the other factor.</p>
+      <p><b>Step-up</b> authentication means asking for proof again <b>right before a sensitive operation</b> (changing the email, deleting the account), even if the user already has a session.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Step-up flow: the client simulates the operation, the API responds with a challenge, the user solves the challenge with a second factor and the client confirms the operation by sending the proof in a header">
+        <defs>
+          <marker id="mf-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="20" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="100" y="35">Ana (app)</text>
+          <rect x="280" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="360" y="35">API</text>
+          <rect x="540" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/><text x="620" y="35">MFA service</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="100" y1="50" x2="100" y2="290"/><line x1="360" y1="50" x2="360" y2="290"/><line x1="620" y1="50" x2="620" y2="290"/>
+        </g>
+        <g font-size="12" fill="none" stroke-width="1.5">
+          <path d="M100,80 L358,80" stroke="var(--acento)" marker-end="url(#mf-f)"/>
+          <path d="M360,110 L618,110" stroke="var(--acento-2)" marker-end="url(#mf-f)"/>
+          <path d="M360,140 L102,140" stroke="var(--aviso)" marker-end="url(#mf-f)"/>
+          <path d="M100,180 L618,180" stroke="var(--acento-2)" marker-end="url(#mf-f)"/>
+          <path d="M620,210 L102,210" stroke="var(--acento-2)" marker-end="url(#mf-f)"/>
+          <path d="M100,250 L358,250" stroke="var(--ok)" marker-end="url(#mf-f)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="230" y="73">1 · simulate: POST /email (new)</text>
+          <text x="490" y="103">2 · create challenge</text>
+          <text x="230" y="133">3 · 401 + challenge id</text>
+          <text x="360" y="173">4 · Ana solves the challenge (OTP / push / fingerprint)</text>
+          <text x="360" y="203">5 · signed proof that the challenge was passed</text>
+          <text x="230" y="243">6 · confirm: same request</text>
+          <text x="230" y="272" class="t2" font-size="11">+ header with the proof → 200</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Second factor</th><th>How it works</th><th>Security</th></tr></thead>
+        <tbody>
+          <tr><td>SMS / email code</td><td>You receive a one-time code</td><td class="parcial">Weak: SIM swapping, phishing</td></tr>
+          <tr><td>Authenticator app OTP (TOTP)</td><td>The app generates a 6-digit code that changes every 30 s from a shared secret</td><td class="parcial">Good, but the code can be phished</td></tr>
+          <tr><td>Mobile push</td><td>A notification arrives and you tap "Approve"</td><td class="parcial">Good; beware of approving without looking (push fatigue)</td></tr>
+          <tr><td>Biometrics / passkey (FIDO2)</td><td>Fingerprint or face unlocks a private key stored on the device</td><td class="si">The best: phishing-resistant</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The <b>simulate → challenge → confirm</b> pattern: the API receives the operation, sees that it is sensitive and that the proof is missing, and responds with a <b>challenge</b>. The client solves it and <b>repeats the same request</b> with the proof, usually in a header.</p>
+    <pre data-archivo="peticiones.http"><code># 1. Simulate: the API requires a challenge
+POST /perfil/email
+Authorization: Bearer &lt;your-token&gt;
+{"email": "ana@example.com"}
+
+HTTP/1.1 401 Unauthorized
+{"reto": "c1a7…", "metodos": ["otp", "push"]}
+
+# 2. Confirm: same request + proof that the challenge was passed
+POST /perfil/email
+Authorization: Bearer &lt;your-token&gt;
+X-Prueba-Reto: &lt;signed-proof&gt;
+{"email": "ana@example.com"}
+
+HTTP/1.1 200 OK</code></pre>
+    <p class="nota consejo">OAuth2 has a standard for this (RFC 9470): the API responds 401 with <code>error="insufficient_user_authentication"</code> and the client requests a new token with a higher authentication level (<code>acr</code>).</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Not binding the proof to the operation</b>: a proof for "change email" must not work for "delete account" or for a different email. Sign the challenge with the operation's data.</li>
+      <li><b>Reusable proofs</b>: each challenge proof must be single-use and expire quickly (minutes).</li>
+      <li><b>Two factors of the same type</b>: password + security question are both "something you know"; that is not MFA.</li>
+      <li><b>No attempt limit</b>: a 6-digit OTP can be brute-forced if you don't lock after several failures.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html">OWASP · Multifactor Authentication Cheat Sheet</a><span>Types of factors, advantages, risks and when to require MFA</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9470">RFC 9470 · OAuth 2.0 Step Up Authentication Challenge</a><span>The standard for step-up challenges in OAuth2 APIs</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6238">RFC 6238 · TOTP</a><span>How time-based one-time codes are computed</span></li>
+      <li><a href="https://fidoalliance.org/passkeys/">FIDO Alliance · Passkeys</a><span>Phishing-resistant passwordless authentication</span></li>
+    </ul>
+    <p class="tenue">Related: <a href="../autenticacion-autorizacion/index.html">Authentication and authorization</a> · <a href="../oauth2-jwt/index.html">OAuth2 and JWT</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

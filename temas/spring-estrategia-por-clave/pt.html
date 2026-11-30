@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Várias implementações de uma interface · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-estrategia-por-clave">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Várias implementações de uma <span class="degradado">interface</span></h1>
+    <p class="lead">Como o Spring escolhe que bean injetar e como o escolher você em tempo de execução a partir de uma chave: o padrão Strategy com Spring.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Quando uma interface (<code>Notificador</code>) tem <b>várias implementações</b> (<code>NotificadorEmail</code>, <code>NotificadorSms</code>), o Spring não sabe qual injetar e falha no arranque. Se a escolha é <b>fixa</b>, resolve-se com <b><code>@Primary</code></b> ou <b><code>@Qualifier</code></b>.</p>
+      <p>Se depende de um dado que chega <b>em cada pedido</b> (o "canal": <code>"email"</code> ou <code>"sms"</code>), injete <b>todas</b> como <code>List&lt;Notificador&gt;</code> ou <code>Map&lt;String, Notificador&gt;</code> e escolha pela chave. É o <a href="../patrones-diseno/index.html">padrão Strategy</a>: adicionar um canal novo é adicionar uma classe, sem tocar em nenhum <code>if</code>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Chega um pedido com canal igual a sms. O NotificacionService tem um mapa de canal para Notificador com email, sms e push, e escolhe NotificadorSms. As três implementações são beans da interface Notificador.">
+        <defs><marker id="flecha-est" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13">
+          <rect x="15" y="95" width="130" height="56" rx="10" fill="var(--panel)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="80" y="118" text-anchor="middle" font-weight="700">Pedido</text>
+          <text x="80" y="138" text-anchor="middle" font-family="var(--mono)" font-size="12">canal = "sms"</text>
+          <line x1="145" y1="123" x2="188" y2="123" stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-est)"/>
+
+          <rect x="190" y="45" width="230" height="156" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="305" y="70" text-anchor="middle" font-weight="700">NotificacionService</text>
+          <text x="305" y="90" text-anchor="middle" font-size="11" class="t2" font-family="var(--mono)">Map&lt;String, Notificador&gt;</text>
+          <g font-family="var(--mono)" font-size="12">
+            <rect x="210" y="102" width="190" height="26" rx="5" fill="var(--panel)" stroke="var(--borde)"/>
+            <text x="222" y="120">"email" → Email</text>
+            <rect x="210" y="132" width="190" height="26" rx="5" fill="var(--ok)" opacity=".3"/>
+            <rect x="210" y="132" width="190" height="26" rx="5" fill="none" stroke="var(--ok)" stroke-width="2"/>
+            <text x="222" y="150" font-weight="700">"sms"   → Sms</text>
+            <rect x="210" y="162" width="190" height="26" rx="5" fill="var(--panel)" stroke="var(--borde)"/>
+            <text x="222" y="180">"push"  → Push</text>
+          </g>
+
+          <rect x="480" y="15" width="225" height="36" rx="8" fill="var(--panel)" stroke="var(--acento-2)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="592" y="38" text-anchor="middle" font-weight="700">interface Notificador</text>
+          <g fill="var(--panel-2)" stroke-width="2">
+            <rect x="500" y="75" width="185" height="40" rx="8" stroke="var(--borde)"/>
+            <rect x="500" y="127" width="185" height="40" rx="8" stroke="var(--ok)"/>
+            <rect x="500" y="179" width="185" height="40" rx="8" stroke="var(--borde)"/>
+          </g>
+          <text x="592" y="100" text-anchor="middle">NotificadorEmail</text>
+          <text x="592" y="152" text-anchor="middle" font-weight="700">NotificadorSms</text>
+          <text x="592" y="204" text-anchor="middle">NotificadorPush</text>
+          <line x1="400" y1="145" x2="497" y2="147" stroke="var(--ok)" stroke-width="3" marker-end="url(#flecha-est)"/>
+          <g stroke="var(--borde)" stroke-dasharray="3 3"><line x1="592" y1="51" x2="592" y2="75"/></g>
+          <text x="360" y="240" text-anchor="middle" font-size="12" class="t2">Adicionar "whatsapp" = uma classe nova com @Component. O serviço não muda.</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="opciones" class="ficha-bloque">
+    <h2>As quatro opções</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Opção</th><th>O que faz</th><th>Quando</th></tr></thead>
+      <tbody>
+        <tr><td><code>@Primary</code></td><td>Marca a implementação <b>por defeito</b>: é injetada quando ninguém pede outra.</td><td>Há uma "normal" e outras para casos concretos.</td></tr>
+        <tr><td><code>@Qualifier("sms")</code></td><td>No ponto de injeção, pede <b>uma concreta por nome</b>.</td><td>Esse bean usa sempre a mesma (decisão fixa).</td></tr>
+        <tr><td><code>List&lt;Notificador&gt;</code></td><td>O Spring injeta <b>todas</b> (ordenadas por <code>@Order</code> se a tiverem).</td><td>Executar todas (enviar por todos os canais) ou construir o seu próprio mapa.</td></tr>
+        <tr><td><code>Map&lt;String, Notificador&gt;</code></td><td>O Spring injeta todas com o <b>nome do bean</b> como chave.</td><td>Escolher por chave em tempo de execução, sem código extra.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Interface e implementações">
+<pre data-archivo="Notificador.java"><code>public interface Notificador {
+  String canal();                         // a chave: "email", "sms"…
+  void enviar(String destino, String mensaje);
+}</code></pre>
+<pre data-archivo="NotificadorEmail.java"><code>@Component
+public class NotificadorEmail implements Notificador {
+  @Override public String canal() { return "email"; }
+  @Override public void enviar(String destino, String mensaje) { /* envia um e-mail */ }
+}
+
+@Component
+public class NotificadorSms implements Notificador {
+  @Override public String canal() { return "sms"; }
+  @Override public void enviar(String destino, String mensaje) { /* envia um SMS */ }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Escolher por chave (recomendado)">
+<pre data-archivo="NotificacionService.java"><code>@Service
+public class NotificacionService {
+  private final Map&lt;String, Notificador&gt; porCanal;
+
+  // O Spring passa todas as implementações; o mapa construímo-lo nós
+  public NotificacionService(List&lt;Notificador&gt; notificadores) {
+    this.porCanal = notificadores.stream()
+        .collect(Collectors.toUnmodifiableMap(Notificador::canal, n -&gt; n));
+        // se dois usarem o mesmo canal, falha no arranque (bom: erro detetado cedo)
+  }
+
+  public void notificar(String canal, String destino, String mensaje) {
+    Notificador notificador = Optional.ofNullable(porCanal.get(canal))
+        .orElseThrow(() -&gt; new IllegalArgumentException("Canal não suportado: " + canal));
+    notificador.enviar(destino, mensaje);
+  }
+}
+
+// notificacionService.notificar("sms", "600000000", "Olá, Ana");</code></pre>
+        <p>A chave é definida por cada implementação (<code>canal()</code>), não o nome do bean: renomear uma classe não parte nada. Com um <code>enum Canal { EMAIL, SMS }</code> em vez de <code>String</code> é ainda mais seguro (use um <code>EnumMap</code>).</p>
+      </div>
+      <div class="tab" data-titulo="Map com nomes de bean">
+<pre data-archivo="NotificacionService.java"><code>@Component("email") public class NotificadorEmail implements Notificador { … }
+@Component("sms")   public class NotificadorSms   implements Notificador { … }
+
+@Service
+@RequiredArgsConstructor
+public class NotificacionService {
+  private final Map&lt;String, Notificador&gt; notificadores;   // {"email"=…, "sms"=…}
+
+  public void notificar(String canal, String destino, String mensaje) {
+    Optional.ofNullable(notificadores.get(canal))
+        .orElseThrow(() -&gt; new IllegalArgumentException("Canal não suportado: " + canal))
+        .enviar(destino, mensaje);
+  }
+}</code></pre>
+        <p>Mais curto, mas a chave é o <b>nome do bean</b>: sem <code>@Component("…")</code> seria <code>"notificadorEmail"</code>.</p>
+      </div>
+      <div class="tab" data-titulo="@Primary e @Qualifier">
+<pre data-archivo="Ejemplo.java"><code>@Primary
+@Component
+public class NotificadorEmail implements Notificador { … }
+
+@Service
+@RequiredArgsConstructor
+public class AvisoService {
+  private final Notificador notificador;       // → NotificadorEmail (@Primary)
+}
+
+@Service
+public class AlertaService {
+  private final Notificador notificador;
+  public AlertaService(@Qualifier("notificadorSms") Notificador notificador) {
+    this.notificador = notificador;            // → NotificadorSms
+  }
+}</code></pre>
+        <p>Atenção ao Lombok: se usar <code>@RequiredArgsConstructor</code> com um <code>@Qualifier</code> no campo, verifique que é copiado para o construtor gerado (opção <code>lombok.copyableAnnotations</code> em <code>lombok.config</code>). Escrever o construtor à mão, como aqui, evita a dúvida.</p>
+      </div>
+      <div class="tab" data-titulo="Teste">
+<pre data-archivo="NotificacionServiceTest.java"><code>@Test
+void given_canal_sms_when_notificar_then_usa_el_notificador_sms() {
+  Notificador sms = mock(Notificador.class);
+  when(sms.canal()).thenReturn("sms");
+  var service = new NotificacionService(List.of(sms));
+
+  service.notificar("sms", "600000000", "Olá");
+
+  verify(sms).enviar("600000000", "Olá");
+}</code></pre>
+        <p>Sem Spring: basta passar a lista ao construtor. Ver <a href="../junit-mockito/index.html">JUnit e Mockito</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros comuns</h2>
+    <ul>
+      <li><b><code>NoUniqueBeanDefinitionException</code></b> ("expected single matching bean but found 2"): injeta a interface sem <code>@Primary</code> nem <code>@Qualifier</code>.</li>
+      <li><b>Um <code>switch</code>/<code>if</code> por canal no serviço</b>: cada canal novo obriga a tocá-lo. Deixe cada implementação dizer a sua chave (princípio aberto/fechado, ver <a href="../solid/index.html">SOLID</a>).</li>
+      <li><b>Chave desconhecida que devolve <code>null</code></b> e rebenta mais tarde com <code>NullPointerException</code>: lance uma exceção clara no momento.</li>
+      <li><b>Depender do nome por defeito do bean</b> (<code>notificadorEmail</code>) como chave de negócio: ao renomear a classe a chave muda sem ninguém perceber.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html">Spring Framework · Using @Autowired</a><span>Injetar arrays, List e Map de beans</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-primary.html">Spring Framework · @Primary</a><span>Escolher a implementação por defeito</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html">Spring Framework · Qualifiers</a><span>Escolher uma implementação concreta</span></li>
+      <li><a href="https://refactoring.guru/es/design-patterns/strategy">Refactoring.Guru · Strategy</a><span>O padrão Strategy explicado com diagramas</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../spring-inyeccion/index.html">IoC, beans e injeção</a> · <a href="../patrones-diseno/index.html">padrões de design</a> · <a href="../java-optional/index.html">Optional</a> · <a href="../lombok/index.html">Lombok</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

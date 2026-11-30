@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Gateway · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="api-gateway">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>API <span class="degradado">Gateway</span></h1>
+    <p class="lead">La puerta de entrada única: enruta, autentica, limita y mide todas las llamadas.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Un <b>API Gateway</b> es un proxy que se pone <b>delante de todos los servicios</b>. El cliente solo conoce una dirección (<code>api.ejemplo.com</code>) y el gateway decide a qué servicio interno va cada ruta.</p>
+      <p>Además se encarga de lo <b>transversal</b>, para no repetirlo en cada servicio: <b>autenticación</b> (token, <i>client id</i>), <b>rate limiting</b> (límite de llamadas), CORS, logs, métricas y publicación de las APIs en un <b>catálogo</b> para desarrolladores.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 290" role="img" aria-label="Una app web y una app móvil llaman a api.ejemplo.com; el API Gateway valida el client id y el token, aplica el límite de llamadas y enruta /v1/personas al servicio de personas, /v1/libros al servicio de libros y /v1/tareas al servicio de tareas">
+        <defs>
+          <marker id="gw-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5">
+          <rect x="15" y="70" width="130" height="44" rx="8"/>
+          <rect x="15" y="170" width="130" height="44" rx="8"/>
+        </g>
+        <text x="80" y="97" text-anchor="middle" font-size="13" font-weight="600">App web</text>
+        <text x="80" y="197" text-anchor="middle" font-size="13" font-weight="600">App móvil</text>
+
+        <rect x="230" y="30" width="250" height="230" rx="12" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="355" y="56" text-anchor="middle" font-size="15" font-weight="700">API Gateway</text>
+        <text x="355" y="74" text-anchor="middle" font-size="11" class="t2">api.ejemplo.com</text>
+        <g fill="var(--panel-2)" stroke="var(--borde)">
+          <rect x="250" y="88" width="210" height="30" rx="6"/>
+          <rect x="250" y="126" width="210" height="30" rx="6"/>
+          <rect x="250" y="164" width="210" height="30" rx="6"/>
+          <rect x="250" y="202" width="210" height="30" rx="6"/>
+        </g>
+        <text x="355" y="108" text-anchor="middle" font-size="12">1 · client id + token</text>
+        <text x="355" y="146" text-anchor="middle" font-size="12">2 · rate limit (100/min)</text>
+        <text x="355" y="184" text-anchor="middle" font-size="12">3 · enrutar por ruta</text>
+        <text x="355" y="222" text-anchor="middle" font-size="12">4 · logs y métricas</text>
+
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#gw-fl)" fill="none">
+          <line x1="145" y1="92" x2="226" y2="120"/>
+          <line x1="145" y1="192" x2="226" y2="165"/>
+          <line x1="480" y1="120" x2="566" y2="62"/>
+          <line x1="480" y1="145" x2="566" y2="145"/>
+          <line x1="480" y1="170" x2="566" y2="228"/>
+        </g>
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="1.5">
+          <rect x="570" y="40" width="175" height="44" rx="8"/>
+          <rect x="570" y="123" width="175" height="44" rx="8"/>
+          <rect x="570" y="206" width="175" height="44" rx="8"/>
+        </g>
+        <text x="657" y="60" text-anchor="middle" font-size="12" font-weight="600">Servicio personas</text>
+        <text x="657" y="76" text-anchor="middle" font-size="10" class="t2">/v1/personas/**</text>
+        <text x="657" y="143" text-anchor="middle" font-size="12" font-weight="600">Servicio libros</text>
+        <text x="657" y="159" text-anchor="middle" font-size="10" class="t2">/v1/libros/**</text>
+        <text x="657" y="226" text-anchor="middle" font-size="12" font-weight="600">Servicio tareas</text>
+        <text x="657" y="242" text-anchor="middle" font-size="10" class="t2">/v1/tareas/**</text>
+        <text x="80" y="262" text-anchor="middle" font-size="10" class="t2">si se pasa del límite:</text>
+        <text x="80" y="277" text-anchor="middle" font-size="10" class="t2">429 Too Many Requests</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Función</th><th>Qué hace</th><th>Respuesta si falla</th></tr></thead>
+        <tbody>
+          <tr><td><b>Enrutado</b></td><td>Ruta pública → servicio interno; puede quitar prefijos o reescribir la ruta</td><td>404 / 502</td></tr>
+          <tr><td><b>Client id</b></td><td>Identifica <b>qué aplicación</b> llama (no qué usuario); suele ir en una cabecera o como credencial OAuth2</td><td>401</td></tr>
+          <tr><td><b>Autenticación</b></td><td>Valida el token (<a href="../oauth2-jwt/index.html">JWT / OAuth2</a>) antes de llegar al servicio</td><td>401 / 403</td></tr>
+          <tr><td><b>Rate limiting</b></td><td>Máximo de llamadas por cliente y ventana de tiempo (cuotas)</td><td>429</td></tr>
+          <tr><td><b>Productos / catálogo</b></td><td>Agrupa APIs en "productos" con planes (p. ej. gratuito 100/min, premium 1000/min) y un portal donde los desarrolladores se dan de alta y obtienen su client id</td><td>—</td></tr>
+          <tr><td><b>Observabilidad</b></td><td>Logs de acceso, latencia y errores por API y por cliente</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo="llamada.sh"><code>curl https://api.ejemplo.com/v1/personas/42 \
+  -H "X-Client-Id: ${CLIENT_ID}" \
+  -H "Authorization: Bearer ${TOKEN}"</code></pre>
+    <p><b>Productos públicos</b>: <a href="https://developer.konghq.com/gateway/">Kong</a>, <a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html">AWS API Gateway</a>, <a href="https://www.ibm.com/products/api-connect">IBM API Connect</a>, <a href="https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee">Apigee</a> o, si lo montas tú en Java, <a href="https://spring.io/projects/spring-cloud-gateway">Spring Cloud Gateway</a>. Todos comparten las mismas ideas: rutas, políticas (plugins), consumidores con credenciales y planes de uso.</p>
+    <div class="nota consejo">El gateway hace <b>lo común</b>; la lógica de negocio sigue en los servicios. Si una pantalla necesita combinar varias APIs, eso es un <a href="../bff/index.html">BFF</a>, no el gateway.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Meter lógica de negocio en el gateway</b> (transformaciones complejas, reglas): se vuelve un monolito difícil de probar.</li>
+      <li><b>Confiar solo en el gateway</b>: los servicios internos deben seguir validando lo que reciben.</li>
+      <li><b>Confundir client id con usuario</b>: el client id identifica la aplicación; el usuario va en el token.</li>
+      <li><b>No reintentar bien tras un 429</b>: respeta la cabecera <code>Retry-After</code> (ver <a href="../resiliencia/index.html">resiliencia</a>).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://microservices.io/patterns/apigateway.html">microservices.io · API Gateway pattern</a><span>El patrón explicado: ventajas e inconvenientes</span></li>
+      <li><a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html">AWS API Gateway · Developer Guide</a><span>Rutas, autorizadores, planes de uso y throttling</span></li>
+      <li><a href="https://developer.konghq.com/gateway/">Kong Gateway</a><span>Servicios, rutas, consumidores y plugins (rate limiting, auth)</span></li>
+      <li><a href="https://cloud.google.com/apigee/docs/api-platform/get-started/what-apigee">Apigee · What is Apigee</a><span>Productos de API, portal de desarrolladores y cuotas</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../microservicios/index.html">Microservicios</a> · <a href="../api-versionado/index.html">Versionado de APIs</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

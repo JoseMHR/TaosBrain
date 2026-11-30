@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenShift · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="openshift">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">OpenShift</span></h1>
+    <p class="lead">La plateforme de Red Hat qui ajoute à Kubernetes la sécurité, les routes, les builds et une console web.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>OpenShift</b> est une distribution de <a href="../kubernetes/index.html">Kubernetes</a> : tout ce qui existe dans Kubernetes (pods, deployments, services, <code>kubectl</code>) fonctionne de la même façon. Elle y ajoute les <b>projets</b> (namespaces avec permissions), les <b>Routes</b> pour exposer les applications en HTTP, <b>BuildConfig</b> et <b>ImageStream</b> pour construire des images dans le cluster, une <b>console web</b> et une sécurité plus stricte par défaut : les <b>SCC</b> empêchent d'exécuter des conteneurs en <b>root</b>.</p>
+      <p>On l'utilise avec la CLI <b><code>oc</code></b>, qui est <code>kubectl</code> avec des commandes en plus. Sa version communautaire s'appelle <b>OKD</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>En image</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 280" role="img" aria-label="Couches d'OpenShift : en bas Kubernetes avec pods, deployments et services ; au-dessus OpenShift ajoute projets, Routes, BuildConfig et ImageStream, SCC et console web. Le trafic entre par une Route vers le Service, puis vers les pods">
+        <defs>
+          <marker id="os-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <!-- couches -->
+        <rect x="10" y="20" width="460" height="130" rx="12" fill="var(--panel-2)" stroke="var(--peligro)"/>
+        <text x="240" y="42" font-weight="bold" font-size="13" text-anchor="middle">Ce qu'ajoute OpenShift</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="25" y="55" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="95" y="78">Projets</text>
+          <rect x="170" y="55" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="240" y="78">Routes</text>
+          <rect x="315" y="55" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="385" y="78">Console web</text>
+          <rect x="25" y="100" width="210" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="130" y="123">BuildConfig · ImageStream</text>
+          <rect x="245" y="100" width="210" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="350" y="123">SCC (sans root)</text>
+        </g>
+        <rect x="10" y="160" width="460" height="100" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="240" y="182" font-weight="bold" font-size="13" text-anchor="middle">Kubernetes</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="25" y="200" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="95" y="223">Pods</text>
+          <rect x="170" y="200" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="240" y="223">Deployments</text>
+          <rect x="315" y="200" width="140" height="36" rx="6" fill="var(--panel)" stroke="var(--borde)"/><text x="385" y="223">Services · ConfigMaps</text>
+        </g>
+        <!-- flux du trafic -->
+        <text x="650" y="30" font-weight="bold" font-size="13" text-anchor="middle">Le parcours d'une requête</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="560" y="45" width="180" height="40" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="650" y="70">tareas.apps.ejemplo.com</text>
+          <rect x="560" y="105" width="180" height="40" rx="8" fill="var(--panel-2)" stroke="var(--peligro)"/>
+          <text x="650" y="130">Route « tareas »</text>
+          <rect x="560" y="165" width="180" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="650" y="190">Service « tareas »</text>
+          <rect x="530" y="225" width="110" height="36" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="585" y="248">pod 1</text>
+          <rect x="660" y="225" width="110" height="36" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="715" y="248">pod 2</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#os-fl)">
+          <path d="M650,85 L650,103"/>
+          <path d="M650,145 L650,163"/>
+          <path d="M630,205 L595,223"/>
+          <path d="M670,205 L705,223"/>
+        </g>
+      </svg>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>OpenShift</th><th>Équivalent Kubernetes</th><th>Ce que ça apporte</th></tr></thead>
+          <tbody>
+            <tr><td><b>Project</b></td><td>Namespace</td><td>Créé avec des permissions et des quotas pour une équipe ou une application.</td></tr>
+            <tr><td><b>Route</b></td><td>Ingress</td><td>URL publique avec TLS en une ligne (<code>oc expose</code>).</td></tr>
+            <tr><td><b>BuildConfig</b></td><td>(aucun ; on construit à l'extérieur)</td><td>Recette pour construire une image depuis Git ou un Dockerfile dans le cluster.</td></tr>
+            <tr><td><b>ImageStream</b></td><td>(aucun)</td><td>Pointeur nommé vers une image ; si elle change, il peut déclencher un redéploiement.</td></tr>
+            <tr><td><b>SCC</b> (Security Context Constraints)</td><td>Pod Security Admission</td><td>Règles sur ce qu'un pod a le droit de faire ; par défaut, utilisateur aléatoire sans root.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <pre><code>oc login https://api.mi-cluster.ejemplo.com:6443 --token=&lt;votre-token&gt;   # le token se copie depuis la console web
+oc projects                      # projets auxquels vous avez accès
+oc project tareas-dev            # changer de projet (comme le namespace)
+
+oc get pods                      # identique à kubectl get pods
+oc logs -f deploy/tareas         # logs du deployment (-p : du conteneur précédent)
+oc describe pod tareas-7d9f-abcde   # événements : pourquoi il ne démarre pas
+oc rsh tareas-7d9f-abcde         # entrer dans le conteneur
+
+oc new-app --name tareas --image=registro.ejemplo.com/tareas:1.0   # créer deployment + service
+oc expose service/tareas         # créer la Route (URL publique)
+oc get route tareas              # voir l'URL
+
+oc start-build tareas --follow   # lancer un BuildConfig et le suivre
+oc rollout restart deploy/tareas # redémarrer les pods</code></pre>
+    <div class="nota consejo">Pour fonctionner avec la SCC par défaut (<code>restricted</code>), votre image doit démarrer avec <b>n'importe quel utilisateur non root</b> : n'utilisez pas de port inférieur à 1024 (écoutez sur 8080) et donnez les droits au groupe <code>0</code> sur les dossiers où l'application écrit (<code>chgrp -R 0 /app &amp;&amp; chmod -R g=u /app</code>).</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Image qui a besoin de root</b> : elle marche dans votre Docker local mais dans OpenShift elle donne <code>Permission denied</code> ou <code>CrashLoopBackOff</code>. Préparez-la pour un utilisateur arbitraire.</li>
+      <li><b>Écouter sur le port 80</b> : impossible sans root ; utilisez 8080.</li>
+      <li><b>Mauvais projet</b> : <code>oc get pods</code> n'affiche rien parce que vous êtes dans un autre. Vérifiez avec <code>oc project</code>.</li>
+      <li><b>Token expiré</b> : un <code>oc login</code> par token a une durée limitée ; recopiez-le depuis la console.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.redhat.com/en/documentation/openshift_container_platform/">Red Hat OpenShift Container Platform</a><span>Documentation officielle par version</span></li>
+      <li><a href="https://docs.okd.io/">OKD</a><span>La distribution communautaire d'OpenShift</span></li>
+      <li><a href="https://docs.openshift.com/">docs.openshift.com</a><span>Portail de documentation d'OpenShift</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

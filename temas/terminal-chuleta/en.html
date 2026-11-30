@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The terminal at a glance · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="terminal-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>The <span class="degradado">terminal</span> at a glance</h1>
+    <p class="lead">Navigating, searching, processes, networking and pipes in bash/zsh.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>The <b>terminal</b> (bash, zsh) is a window where you type commands instead of using the mouse. Each command does <b>one thing</b>, and they can be <b>chained</b>: the output of one goes into the next (<code>|</code>) or is saved to a file (<code>&gt;</code>).</p>
+      <p>Here are just the everyday commands, with the simplest possible examples.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 200" role="img" aria-label="Pipeline: cat reads notas.txt, its output goes to grep, which keeps the lines that say hello, and the result is saved to resultado.txt">
+        <defs>
+          <marker id="tm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <text x="400" y="28" text-anchor="middle" font-family="monospace" font-size="15">cat notas.txt | grep "hello" &gt; resultado.txt</text>
+        <g text-anchor="middle" font-family="monospace" font-size="14">
+          <rect x="40" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="130" y="98">cat notas.txt</text>
+          <text x="130" y="116" font-size="11" class="t2" font-family="sans-serif">reads the file</text>
+          <rect x="310" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="400" y="98">grep "hello"</text>
+          <text x="400" y="116" font-size="11" class="t2" font-family="sans-serif">keeps the lines with "hello"</text>
+          <rect x="580" y="70" width="180" height="56" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="670" y="98">resultado.txt</text>
+          <text x="670" y="116" font-size="11" class="t2" font-family="sans-serif">saves the result</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#tm-fl)">
+          <path d="M220,98 L308,98"/><path d="M490,98 L578,98"/>
+        </g>
+        <g text-anchor="middle" font-size="18" font-family="monospace" font-weight="bold">
+          <text x="265" y="88">|</text>
+          <text x="535" y="88">&gt;</text>
+        </g>
+        <text x="400" y="164" text-anchor="middle" font-size="12" class="t2">|  passes the output to the next command</text>
+        <text x="400" y="186" text-anchor="middle" font-size="12" class="t2">&gt;  saves to a file (overwrites it)  ·  &gt;&gt;  appends to the end</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Cheat sheet</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Moving around</h3><pre><code>pwd                  # where am I
+cd fotos             # go into fotos/
+cd ..                # go up one folder
+cd ~                 # go to your home folder
+cd -                 # go back to the previous one</code></pre><ul><li>Press <b>Tab</b> to complete folder and file names.</li></ul></div>
+
+      <div class="caja"><h3>Listing</h3><pre><code>ls                   # what's here
+ls -l                # with size and date
+ls -la               # including hidden ones (.something)
+ls -lh               # human-readable sizes (2K, 5M)
+ls fotos             # what's in fotos/</code></pre></div>
+
+      <div class="caja"><h3>Create, copy, move</h3><pre><code>mkdir fotos               # create a folder
+mkdir -p fotos/2026/enero # with intermediate folders
+touch notas.txt           # create an empty file
+cp notas.txt copia.txt    # copy
+cp -r fotos fotos-copia   # copy a folder
+mv notas.txt fotos/       # move
+mv notas.txt viejo.txt    # rename</code></pre></div>
+
+      <div class="caja"><h3>Delete</h3><pre><code>rm notas.txt         # delete a file
+rm -i notas.txt      # ask before deleting
+rmdir fotos          # delete an empty folder
+rm -r fotos          # delete a folder and everything in it</code></pre><ul><li><b>Warning:</b> the terminal has no trash bin; what you delete is gone for good.</li><li><code>rm -rf</code> deletes without asking anything: check the path twice before pressing Enter.</li></ul></div>
+
+      <div class="caja"><h3>Viewing files</h3><pre><code>cat notas.txt        # everything at once
+less notas.txt       # page by page (q to quit)
+head notas.txt       # the first 10 lines
+tail notas.txt       # the last 10
+tail -f app.log      # watch what gets appended
+wc -l notas.txt      # how many lines it has</code></pre><ul><li>To exit <code>tail -f</code>: <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Searching text (grep)</h3><pre><code>grep "hello" notas.txt     # lines that say hello
+grep -i "hello" notas.txt  # case-insensitive
+grep -n "hello" notas.txt  # with line numbers
+grep -r "hello" .          # in every file under here
+grep -v "hello" notas.txt  # the ones that DON'T say hello</code></pre></div>
+
+      <div class="caja"><h3>Finding files (find)</h3><pre><code>find . -name "notas.txt"  # by exact name
+find . -name "*.txt"      # every .txt
+find fotos -name "*.jpg"  # the .jpg photos
+find . -type d -name fotos  # folders only</code></pre><ul><li><code>.</code> means "the folder I'm in".</li></ul></div>
+
+      <div class="caja"><h3>Pipes and redirection</h3><pre><code>ls | wc -l              # how many files there are
+cat notas.txt | grep hello
+ls &gt; lista.txt          # save (overwrites)
+echo "hello" &gt;&gt; notas.txt # append to the end
+comando 2&gt; errores.txt  # save only the errors</code></pre><ul><li><code>|</code> passes the output to the next one; <code>&gt;</code> overwrites the file, <code>&gt;&gt;</code> appends.</li></ul></div>
+
+      <div class="caja"><h3>Chaining commands</h3><pre><code>mkdir fotos &amp;&amp; cd fotos   # the 2nd only if the 1st succeeds
+cd fotos || echo "Not found" # the 2nd only if the 1st fails
+clear; ls                   # one after another, always</code></pre></div>
+
+      <div class="caja"><h3>Permissions</h3><pre><code>ls -l notas.txt      # -rw-r--r--  (you | group | others)
+chmod +x saludo.sh   # make it executable
+./saludo.sh          # run it
+sudo comando         # run as administrator</code></pre><ul><li><code>r</code> = read, <code>w</code> = write, <code>x</code> = execute.</li><li><code>sudo</code> asks for your password: use it only when needed.</li></ul></div>
+
+      <div class="caja"><h3>Processes</h3><pre><code>ps aux | grep java   # find a running program
+top                  # what's using the most (q to quit)
+kill 4321            # ask it to close (by its PID)
+kill -9 4321         # force it to close
+lsof -i :8080        # who is using port 8080</code></pre><ul><li>The <b>PID</b> is the process number; it shows up in <code>ps</code> and <code>top</code>.</li><li>To stop whatever is running in the terminal: <b>Ctrl+C</b>.</li></ul></div>
+
+      <div class="caja"><h3>Variables and PATH</h3><pre><code>NOMBRE="Ana"            # variable for this terminal
+echo "Hello $NOMBRE"    # Hello Ana
+export NOMBRE="Ana"     # make it visible to programs
+echo $PATH              # where commands are looked up
+which java              # which java is being used</code></pre><ul><li>To keep it when you open another terminal: put it in <code>~/.zshrc</code> (or <code>~/.bashrc</code>) and run <code>source ~/.zshrc</code>.</li></ul></div>
+
+      <div class="caja"><h3>Internet (curl, ssh)</h3><pre><code>curl http://localhost:8080          # request a page
+curl -o foto.jpg URL                # download to a file
+ssh ana@servidor                    # log into another machine
+scp notas.txt ana@servidor:/tmp/    # copy a file there</code></pre></div>
+
+      <div class="caja"><h3>Compressing</h3><pre><code>zip -r fotos.zip fotos/      # compress to .zip
+unzip fotos.zip              # extract
+tar -czf fotos.tar.gz fotos/ # compress to .tar.gz
+tar -xzf fotos.tar.gz        # extract</code></pre><ul><li>In <code>tar</code>: <code>c</code> = create, <code>x</code> = extract, <code>z</code> = compressed, <code>f</code> = file name.</li></ul></div>
+
+      <div class="caja"><h3>Keyboard shortcuts</h3><pre><code>Tab          autocomplete
+↑ / ↓        previous commands
+Ctrl+R       search the history
+Ctrl+C       cancel what's running
+Ctrl+L       clear the screen
+Ctrl+A / E   go to the start / end of the line
+history      see the latest commands</code></pre></div>
+
+      <div class="caja"><h3>Help</h3><pre><code>man ls               # full manual (q to quit)
+ls --help            # summary of options
+tldr tar             # quick examples (if you have it)</code></pre></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://www.gnu.org/software/bash/manual/bash.html">Bash Reference Manual</a><span>The official bash manual: expansions, variables, scripts</span></li>
+      <li><a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">Bash · Redirections</a><span>Every way to redirect input, output and errors</span></li>
+      <li><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils</a><span>Manual for ls, cp, mv, rm, cat, head, tail and friends</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

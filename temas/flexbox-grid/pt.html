@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flexbox e Grid · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="flexbox-grid">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Flexbox e <span class="degradado">Grid</span></h1>
+    <p class="lead">As duas ferramentas de layout: uma dimensão e duas dimensões.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O <b>Flexbox</b> (<code>display: flex</code>) distribui elementos numa <b>só dimensão</b>: uma linha ou uma coluna. Ideal para barras de navegação, botões alinhados ou centrar algo.</p>
+      <p>O <b>Grid</b> (<code>display: grid</code>) organiza em <b>duas dimensões</b>: linhas e colunas ao mesmo tempo. Ideal para o esqueleto da página ou grelhas de cartões. Combinam-se sem problema: grid para o layout, flex dentro de cada peça.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 660 268" role="img" aria-label="Esquerda: contentor flex com eixo principal horizontal controlado por justify-content e eixo transversal vertical controlado por align-items. Direita: grelha de 3 colunas e 2 linhas com gap">
+        <text x="10" y="20">Flexbox (flex-direction: row)</text>
+        <rect x="10" y="40" width="300" height="160" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <rect x="30" y="90" width="60" height="60" rx="6" fill="var(--acento)" fill-opacity=".35" stroke="var(--acento)"/>
+        <rect x="110" y="90" width="60" height="60" rx="6" fill="var(--acento)" fill-opacity=".35" stroke="var(--acento)"/>
+        <rect x="190" y="90" width="60" height="60" rx="6" fill="var(--acento)" fill-opacity=".35" stroke="var(--acento)"/>
+        <line x1="20" y1="215" x2="295" y2="215" stroke="var(--ok)" stroke-width="2.5"/>
+        <polygon points="300,215 290,209 290,221" fill="var(--ok)"/>
+        <text x="20" y="238" fill="var(--ok)" font-size="13">eixo principal → justify-content</text>
+        <line x1="325" y1="45" x2="325" y2="190" stroke="var(--aviso)" stroke-width="2.5"/>
+        <polygon points="325,195 319,185 331,185" fill="var(--aviso)"/>
+        <text x="20" y="256" fill="var(--aviso)" font-size="13">eixo transversal ↓ align-items</text>
+        <text x="100" y="82" text-anchor="middle" class="t2" font-size="11">gap</text>
+
+        <text x="360" y="20">Grid 3 × 2 (repeat(3, 1fr))</text>
+        <rect x="360" y="40" width="290" height="160" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <g fill="var(--acento-2)" fill-opacity=".3" stroke="var(--acento-2)">
+          <rect x="372" y="52" width="84" height="62" rx="6"/>
+          <rect x="463" y="52" width="84" height="62" rx="6"/>
+          <rect x="554" y="52" width="84" height="62" rx="6"/>
+          <rect x="372" y="126" width="84" height="62" rx="6"/>
+          <rect x="463" y="126" width="84" height="62" rx="6"/>
+          <rect x="554" y="126" width="84" height="62" rx="6"/>
+        </g>
+        <text x="414" y="88" text-anchor="middle" font-size="12">1fr</text>
+        <text x="505" y="88" text-anchor="middle" font-size="12">1fr</text>
+        <text x="596" y="88" text-anchor="middle" font-size="12">1fr</text>
+        <text x="414" y="162" text-anchor="middle" font-size="12">linha 2</text>
+        <text x="505" y="162" text-anchor="middle" class="t2" font-size="11">gap entre células</text>
+        <text x="360" y="238" class="t2" font-size="13">colunas ← → e linhas ↑ ↓ ao mesmo tempo</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Flexbox</span>
+        <pre data-archivo="cabecera.css"><code>.cabecera {
+  display: flex;
+  flex-direction: row;        /* row | column */
+  justify-content: space-between; /* eixo principal */
+  align-items: center;        /* eixo transversal */
+  gap: 1rem;
+  flex-wrap: wrap;            /* muda de linha se não couber */
+}
+.buscador { flex: 1; }        /* ocupa o espaço livre */
+.logo { flex-shrink: 0; }     /* não encolhe */
+
+/* Centrar qualquer coisa */
+.centro { display: flex; justify-content: center; align-items: center; }</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Grid</span>
+        <pre data-archivo="catalogo.css"><code>.productos {
+  display: grid;
+  /* cartões de mín. 220px, tantos quantos couberem */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.pagina {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "cabecera cabecera"
+    "filtros  catalogo"
+    "pie      pie";
+  min-height: 100vh;
+}
+.pagina &gt; header { grid-area: cabecera; }
+.pagina &gt; aside  { grid-area: filtros; }
+.pagina &gt; main   { grid-area: catalogo; }
+.pagina &gt; footer { grid-area: pie; }
+.destacado { grid-column: span 2; }</code></pre>
+      </div>
+    </div>
+    <div class="tabla-scroll"><table>
+      <tr><th>Preciso de…</th><th>Usa</th></tr>
+      <tr><td>Alinhar elementos numa linha (menu, botões, ícone + texto)</td><td>Flexbox</td></tr>
+      <tr><td>Que o tamanho seja marcado pelo conteúdo</td><td>Flexbox</td></tr>
+      <tr><td>Grelha de cartões com colunas alinhadas</td><td>Grid</td></tr>
+      <tr><td>Layout de página (cabeçalho, lateral, conteúdo, rodapé)</td><td>Grid</td></tr>
+      <tr><td>Centrar um elemento</td><td>Qualquer um (<code>place-items: center</code> em grid)</td></tr>
+    </table></div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Pôr as propriedades no filho</b>: <code>display</code>, <code>justify-content</code>, <code>gap</code>… vão no <b>contentor</b>; <code>flex</code>, <code>grid-area</code>, <code>align-self</code> nos filhos.</li>
+      <li><b>Confundir os eixos</b>: com <code>flex-direction: column</code>, o <code>justify-content</code> passa a ser vertical.</li>
+      <li><b>Usar margens para separar</b>: o <code>gap</code> funciona em flex e grid e não deixa espaço a mais nas pontas.</li>
+      <li><b>Esquecer o <code>flex-wrap</code></b>: sem ele os elementos ficam esmagados numa só linha no telemóvel.</li>
+      <li><b>Montar grelhas com flex e cálculos de %</b>: se queres colunas alinhadas, é trabalho para o grid.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox">MDN · Flexbox</a><span>Eixos, propriedades do contentor e dos filhos</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids">MDN · Grids</a><span>fr, repeat, minmax, linhas e áreas com nome</span></li>
+      <li><a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">CSS-Tricks · A Complete Guide to Flexbox</a><span>Resumo visual de cada propriedade</span></li>
+      <li><a href="https://css-tricks.com/snippets/css/complete-guide-grid/">CSS-Tricks · A Complete Guide to CSS Grid</a><span>Resumo visual de grid com exemplos</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

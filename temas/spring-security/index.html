@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Security · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-security">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring <span class="degradado">Security</span></h1>
+    <p class="lead">Una cadena de filtros que decide quién eres y qué puedes hacer antes de que la petición llegue a tu controlador.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Spring Security protege la aplicación con una <b>cadena de filtros</b> (<code>SecurityFilterChain</code>) que se ejecuta antes del <code>DispatcherServlet</code>. Separa dos preguntas: <b>autenticación</b> (¿quién eres? → 401 si falla) y <b>autorización</b> (¿puedes hacer esto? → 403 si no).</p>
+      <p>En una API REST lo habitual es actuar como <b>resource server</b>: no hay login propio, solo se <b>valida el JWT</b> que llega en <code>Authorization: Bearer …</code> y se leen sus roles.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="Una petición HTTP atraviesa la cadena de filtros: CORS, CSRF, BearerTokenAuthenticationFilter que valida el JWT, ExceptionTranslationFilter y AuthorizationFilter; si el token no es válido sale 401, si falta permiso sale 403; si todo va bien llega al DispatcherServlet y al controlador con @PreAuthorize">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+          <marker id="flp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <!-- petición -->
+        <rect x="10" y="80" width="80" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="50" y="106" text-anchor="middle" font-size="13" font-weight="700">GET</text>
+        <text x="50" y="124" text-anchor="middle" font-size="11" class="t2">/pedidos</text>
+        <!-- marco de la cadena -->
+        <rect x="105" y="40" width="470" height="140" rx="10" fill="none" stroke="var(--acento)" stroke-dasharray="6 4"/>
+        <text x="340" y="30" text-anchor="middle" font-size="13" font-weight="700">SecurityFilterChain</text>
+        <!-- filtros -->
+        <rect x="115" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="154" y="107" text-anchor="middle" font-size="12">Cors</text>
+        <text x="154" y="123" text-anchor="middle" font-size="10" class="t2">orígenes</text>
+        <rect x="205" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="244" y="107" text-anchor="middle" font-size="12">Csrf</text>
+        <text x="244" y="123" text-anchor="middle" font-size="10" class="t2">off en API</text>
+        <rect x="295" y="80" width="88" height="60" rx="6" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="339" y="103" text-anchor="middle" font-size="12" font-weight="700">BearerToken</text>
+        <text x="339" y="118" text-anchor="middle" font-size="10">valida JWT</text>
+        <text x="339" y="132" text-anchor="middle" font-size="10" class="t2">autenticación</text>
+        <rect x="395" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="434" y="103" text-anchor="middle" font-size="11">Exception</text>
+        <text x="434" y="118" text-anchor="middle" font-size="11">Translation</text>
+        <text x="434" y="132" text-anchor="middle" font-size="10" class="t2">401 / 403</text>
+        <rect x="485" y="80" width="82" height="60" rx="6" fill="var(--acento-2)" fill-opacity=".18" stroke="var(--acento-2)"/>
+        <text x="526" y="103" text-anchor="middle" font-size="12" font-weight="700">Authorization</text>
+        <text x="526" y="118" text-anchor="middle" font-size="10">reglas URL</text>
+        <text x="526" y="132" text-anchor="middle" font-size="10" class="t2">autorización</text>
+        <!-- flechas principales -->
+        <line x1="90" y1="110" x2="113" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="575" y1="110" x2="598" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <!-- destino -->
+        <rect x="600" y="70" width="150" height="80" rx="8" fill="var(--ok)" fill-opacity=".15" stroke="var(--ok)"/>
+        <text x="675" y="96" text-anchor="middle" font-size="12">DispatcherServlet</text>
+        <text x="675" y="114" text-anchor="middle" font-size="12" font-weight="700">PedidoController</text>
+        <text x="675" y="132" text-anchor="middle" font-size="10" class="t2">@PreAuthorize</text>
+        <!-- salidas de error -->
+        <line x1="339" y1="140" x2="339" y2="212" stroke="var(--peligro)" stroke-width="2" marker-end="url(#flp)"/>
+        <text x="339" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="var(--peligro)">401 Unauthorized</text>
+        <text x="339" y="250" text-anchor="middle" font-size="10" class="t2">sin token, caducado o firma mala</text>
+        <line x1="526" y1="140" x2="526" y2="212" stroke="var(--peligro)" stroke-width="2" marker-end="url(#flp)"/>
+        <text x="526" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="var(--peligro)">403 Forbidden</text>
+        <text x="526" y="250" text-anchor="middle" font-size="10" class="t2">token válido, falta el rol</text>
+      </svg>
+      <p class="tenue">Los filtros se ejecutan en orden. Si uno corta, la petición nunca llega a tu código.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="SeguridadConfig.java"><code>package com.ejemplo.tienda.config;
+
+@Configuration
+@EnableMethodSecurity   // activa @PreAuthorize
+public class SeguridadConfig {
+
+  @Bean
+  SecurityFilterChain api(HttpSecurity http) throws Exception {
+    http
+        .csrf(csrf -&gt; csrf.disable())                 // API stateless con Bearer: sin cookies de sesión
+        .cors(Customizer.withDefaults())              // usa el CorsConfigurationSource de abajo
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -&gt; auth
+            .requestMatchers("/actuator/health").permitAll()
+            .requestMatchers(HttpMethod.GET, "/productos/**").permitAll()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()));
+    return http.build();
+  }
+
+  @Bean
+  CorsConfigurationSource cors() {
+    var config = new CorsConfiguration();
+    config.setAllowedOrigins(List.of("https://tienda.example.com"));
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+    config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    var source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+  }
+}</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH_ISSUER_URI}   # descarga las claves públicas (JWKS) y valida iss/exp</code></pre>
+    <pre data-archivo="PedidoController.java"><code>@GetMapping("/pedidos/{id}")
+@PreAuthorize("hasRole('ADMIN') or @permisos.esDueno(#id, authentication)")
+public PedidoDto obtener(@PathVariable String id) { … }</code></pre>
+    <div class="nota consejo">Por defecto los <i>scopes</i> del JWT se convierten en autoridades <code>SCOPE_xxx</code>. Si tus roles vienen en otro claim, configura un <code>JwtAuthenticationConverter</code>.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Confundir 401 y 403</b>: 401 = no sé quién eres; 403 = sé quién eres y no puedes.</li>
+      <li><b>Desactivar CSRF en una web con cookies de sesión</b>: solo es seguro quitarlo si la autenticación va por cabecera (Bearer), no por cookie.</li>
+      <li><b><code>hasRole("ROLE_ADMIN")</code></b>: <code>hasRole</code> ya añade el prefijo <code>ROLE_</code>; usa <code>hasRole("ADMIN")</code> o <code>hasAuthority("ROLE_ADMIN")</code>.</li>
+      <li><b><code>@PreAuthorize</code> que no hace nada</b>: falta <code>@EnableMethodSecurity</code>, o el método se llama desde la misma clase (el proxy no intercepta).</li>
+      <li><b>CORS con <code>*</code> y credenciales</b>: el navegador lo rechaza; lista los orígenes concretos.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">Spring Security · Architecture</a><span>Cómo funciona la cadena de filtros y el orden de cada filtro</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html">OAuth 2.0 Resource Server JWT</a><span>Validación de JWT, issuer-uri y conversión de claims a autoridades</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html">Method Security</a><span>@PreAuthorize, @PostAuthorize y expresiones SpEL</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html">CSRF</a><span>Cuándo hace falta la protección CSRF y cuándo se puede desactivar</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

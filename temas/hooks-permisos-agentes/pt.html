@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hooks e permissões em agentes de código · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="hooks-permisos-agentes">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Hooks e <span class="degradado">permissões</span> em agentes de código</h1>
+    <p class="lead">Regras deterministas que se executam antes e depois de cada ação do agente, e que o modelo não pode contornar.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>Um <b>hook</b> é um script que o arnês do agente executa num momento fixo: <b>antes</b> ou <b>depois</b> de usar uma ferramenta, ao <b>começar a sessão</b> ou ao <b>enviar um prompt</b>. Pode bloquear a ação, adicionar contexto ou lançar o formatador.</p>
+      <p>As <b>permissões</b> são listas <b>allow / deny / ask</b> que decidem o que se executa sozinho, o que se proíbe e o que lhe pergunta. O <b>sandbox</b> limita a nível de sistema operativo que ficheiros e rede pode tocar. Ao contrário de uma instrução no prompt, <b>isto não depende de o modelo obedecer</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 680 300" role="img" aria-label="Percurso de uma ação do agente: o modelo propõe uma chamada, passa pelo hook PreToolUse, pelas regras de permissões deny, ask e allow, executa-se dentro do sandbox e depois corre o hook PostToolUse">
+        <defs>
+          <marker id="fl-hk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <rect x="10" y="40" width="120" height="60" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="70" y="65" text-anchor="middle">Modelo</text>
+        <text x="70" y="84" text-anchor="middle" class="t2" font-size="12">propõe: rm -rf</text>
+
+        <rect x="160" y="40" width="130" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="225" y="65" text-anchor="middle">Hook "antes"</text>
+        <text x="225" y="84" text-anchor="middle" class="t2" font-size="12">PreToolUse</text>
+
+        <rect x="320" y="20" width="160" height="100" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+        <text x="400" y="44" text-anchor="middle">Permissões</text>
+        <text x="400" y="66" text-anchor="middle" font-size="12" fill="var(--peligro)">deny → bloqueia</text>
+        <text x="400" y="86" text-anchor="middle" font-size="12" fill="var(--aviso)">ask → pergunta-lhe</text>
+        <text x="400" y="106" text-anchor="middle" font-size="12" fill="var(--ok)">allow → segue</text>
+
+        <rect x="510" y="40" width="160" height="60" rx="10" fill="var(--ok)" fill-opacity=".15" stroke="var(--ok)" stroke-width="2"/>
+        <text x="590" y="65" text-anchor="middle">Execução</text>
+        <text x="590" y="84" text-anchor="middle" class="t2" font-size="12">dentro do sandbox</text>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none">
+          <path d="M130 70 L158 70" marker-end="url(#fl-hk)"/>
+          <path d="M290 70 L318 70" marker-end="url(#fl-hk)"/>
+          <path d="M480 70 L508 70" marker-end="url(#fl-hk)"/>
+          <path d="M590 100 L590 168" marker-end="url(#fl-hk)"/>
+        </g>
+        <path d="M225 100 L225 168" stroke="var(--peligro)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#fl-hk)"/>
+        <text x="225" y="190" text-anchor="middle" font-size="12" fill="var(--peligro)">exit 2 = bloqueado</text>
+        <text x="225" y="207" text-anchor="middle" class="t2" font-size="12">o motivo volta ao modelo</text>
+
+        <rect x="500" y="170" width="180" height="56" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="590" y="194" text-anchor="middle">Hook "depois"</text>
+        <text x="590" y="213" text-anchor="middle" class="t2" font-size="12">PostToolUse: formatar, log</text>
+
+        <rect x="10" y="250" width="660" height="40" rx="8" fill="none" stroke="var(--borde)" stroke-dasharray="4 4"/>
+        <text x="340" y="275" text-anchor="middle" class="t2" font-size="12">Outros momentos: SessionStart (ao começar) · UserPromptSubmit (ao enviar prompt) · Stop (ao terminar)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Evento</th><th>Quando</th><th>Uso típico</th></tr></thead>
+        <tbody>
+          <tr><td><code>SessionStart</code></td><td>Ao começar ou retomar</td><td>Injetar contexto (branch atual, tarefas abertas).</td></tr>
+          <tr><td><code>UserPromptSubmit</code></td><td>Ao enviar um prompt</td><td>Adicionar avisos, detetar segredos colados.</td></tr>
+          <tr><td><code>PreToolUse</code></td><td>Antes de uma ferramenta</td><td>Bloquear comandos perigosos ou ficheiros sensíveis.</td></tr>
+          <tr><td><code>PostToolUse</code></td><td>Depois de uma ferramenta</td><td>Formatar o ficheiro editado, passar o linter, registar.</td></tr>
+          <tr><td><code>Stop</code></td><td>Quando o agente quer parar</td><td>Exigir que os testes passem antes de dar por terminado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabs">
+      <div class="tab" data-titulo="Hook (JSON)">
+        <p>Formato usado pelo Claude Code e pelo Devin CLI (o Devin também lê os hooks de <code>.claude/</code>):</p>
+        <pre data-archivo=".devin/hooks.v1.json"><code>{
+  "PreToolUse": [
+    {
+      "matcher": "exec",
+      "hooks": [{ "type": "command", "command": "./scripts/vigilar.sh", "timeout": 10 }]
+    }
+  ]
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Script do hook">
+        <pre data-archivo="scripts/vigilar.sh"><code>#!/usr/bin/env bash
+# Recebe por stdin um JSON com a ferramenta e os seus argumentos
+entrada=$(cat)
+if echo "$entrada" | grep -qE 'rm -rf|git push --force'; then
+  echo "Comando bloqueado pela política do repo" &gt;&amp;2
+  exit 2          # 2 = bloquear; a mensagem de stderr volta ao modelo
+fi
+exit 0            # 0 = deixar passar</code></pre>
+      </div>
+      <div class="tab" data-titulo="Permissões">
+        <p>Ideia comum a todos os agentes: regras por ferramenta e padrão. Exemplo com a sintaxe do Claude Code:</p>
+        <pre data-archivo=".claude/settings.json"><code>{
+  "permissions": {
+    "allow": ["Bash(npm run test:*)", "Bash(git status)"],
+    "ask":   ["Bash(git commit:*)"],
+    "deny":  ["Read(./.env)", "Bash(curl:*)"]
+  }
+}</code></pre>
+        <p class="tenue">Precedência habitual: <b>deny</b> ganha a <b>ask</b>, que ganha a <b>allow</b>. As regras da organização ganham às suas.</p>
+      </div>
+    </div>
+
+    <div class="rejilla">
+      <div><span class="etq">Devin</span><p>Permissões allow/deny/ask, modos (normal, aceitar edições, bypass) e sandbox de sistema operativo com modo autónomo.</p></div>
+      <div><span class="etq">Claude Code</span><p>Hooks em <code>settings.json</code>, regras de permissões e modos de aprovação.</p></div>
+      <div><span class="etq">Cursor</span><p>Lista de comandos permitidos para o agente e opção de executar em sandbox.</p></div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Pôr a segurança só no prompt</b> ("não apagues nada"): o modelo pode não obedecer ou ser manipulado (prompt injection). Use <code>deny</code>, hooks e sandbox.</li>
+      <li><b>Hooks lentos</b> em <code>PreToolUse</code>: executam-se em cada ação. Mantenha-os rápidos e com <code>timeout</code>.</li>
+      <li><b>Confundir códigos de saída</b>: normalmente só <code>exit 2</code> bloqueia; outro código diferente de 0 regista-se como erro e a ação segue.</li>
+      <li><b>Allow demasiado amplo</b> (<code>Bash(*)</code>): equivale a não ter permissões.</li>
+      <li><b>Hooks de um repo alheio sem ler</b>: são scripts que se executam na sua máquina. Reveja-os como qualquer código.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.devin.ai/cli/extensibility/hooks/overview">Devin CLI · Hooks</a><span>Eventos, formato JSON e códigos de saída</span></li>
+      <li><a href="https://docs.devin.ai/cli/reference/permissions">Devin CLI · Permissions</a><span>Regras allow/deny/ask, modos e precedência</span></li>
+      <li><a href="https://docs.devin.ai/cli/sandbox">Devin CLI · Sandbox</a><span>Isolamento a nível de sistema operativo e filtragem de rede</span></li>
+      <li><a href="https://code.claude.com/docs/en/hooks">Claude Code · Hooks reference</a><span>Referência de eventos e entrada/saída de cada hook</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../seguridad-llm/index.html">segurança em aplicações com LLM</a>, <a href="../harness-engineering/index.html">harness engineering</a>, <a href="../skills-agents-md/index.html">skills e AGENTS.md</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

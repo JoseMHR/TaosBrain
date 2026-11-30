@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt engineering · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .prompt-anotado .parte { display: grid; grid-template-columns: 7.5rem 1fr; gap: .7rem; align-items: start; margin: .45rem 0; padding: .45rem .7rem; border-left: 3px solid var(--acento); border-radius: 6px; background: var(--panel-2); font-size: .9rem; }
+    .prompt-anotado .parte .chip { justify-content: center; font-weight: 600; color: var(--acento); }
+    .prompt-anotado .parte code { background: none; padding: 0; white-space: pre-wrap; }
+    .prompt-malo { padding: .7rem; border-left: 3px solid var(--peligro); border-radius: 6px; background: var(--panel-2); }
+    @media (max-width: 560px) { .prompt-anotado .parte { grid-template-columns: 1fr; gap: .3rem; } }
+  </style>
+</head>
+<body data-tema="prompt-engineering">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Prompt <span class="degradado">engineering</span></h1>
+    <p class="lead">Comment écrire une instruction claire : rôle, contexte, tâche, format et exemples.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>C'est l'art d'écrire des instructions pour un LLM afin qu'il fasse <b>ce que vous voulez du premier coup</b>, et de façon <b>reproductible</b>. La règle d'or : écrivez-lui comme à un <b>collègue brillant qui vient d'arriver</b> et ne connaît rien à votre projet.</p>
+      <p>Un bon prompt comporte en général un <b>rôle</b>, du <b>contexte</b> (et le pourquoi), une <b>tâche</b> précise, un <b>format</b> de sortie, des <b>exemples</b> (few-shot) et des <b>contraintes</b>. Inutile de toujours tout utiliser.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <span class="etq tenue">Mauvais prompt</span>
+      <div class="prompt-malo"><code>Résume ces avis.</code>
+        <p class="tenue" style="margin:.4rem 0 0">Pour qui ? Quelle longueur ? Qu'est-ce qui compte : plaintes, compliments, chiffres ? Le modèle doit deviner.</p>
+      </div>
+      <span class="etq tenue" style="display:block;margin-top:1rem">Bon prompt, annoté partie par partie</span>
+      <div class="prompt-anotado">
+        <div class="parte"><span class="chip">Rôle</span><code>Tu es analyste du service client d'une boutique en ligne.</code></div>
+        <div class="parte"><span class="chip">Contexte</span><code>Entre &lt;avis&gt; se trouvent les 40 avis du mois dernier. Le résumé sera lu par l'équipe produit pour décider quoi corriger en priorité.</code></div>
+        <div class="parte"><span class="chip">Tâche</span><code>Identifie les 3 problèmes les plus fréquents et le nombre d'avis qui mentionnent chacun d'eux.</code></div>
+        <div class="parte"><span class="chip">Format</span><code>Renvoie un tableau Markdown : problème | nb d'avis | citation exacte en exemple.</code></div>
+        <div class="parte"><span class="chip">Exemple</span><code>&lt;exemple&gt;Livraison en retard | 12 | "arrivé avec une semaine de retard"&lt;/exemple&gt;</code></div>
+        <div class="parte"><span class="chip">Contraintes</span><code>Utilise uniquement ce que disent les avis. S'il n'y a pas 3 problèmes clairs, dis-le. Aucun texte en dehors du tableau.</code></div>
+        <div class="parte"><span class="chip">Données</span><code>&lt;avis&gt; … &lt;/avis&gt;</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <ol class="pasos">
+      <li><b>Soyez clair et direct.</b> Dites ce que vous voulez de façon positive (« réponds en 3 puces ») plutôt que ce que vous ne voulez pas (« ne te perds pas en détails »).</li>
+      <li><b>Expliquez le pourquoi.</b> « Ce sera lu par une synthèse vocale, donc pas de Markdown » marche mieux qu'un ordre isolé.</li>
+      <li><b>Séparez instructions et données</b> avec des balises comme <code>&lt;document&gt;</code>. Avec des textes longs, mettez les données en haut et la question à la fin.</li>
+      <li><b>Donnez 2 à 5 exemples variés</b> quand le format compte : ils valent mieux que mille règles.</li>
+      <li><b>Testez avec des cas réels</b> et ne changez qu'une chose à la fois. Un prompt, c'est du code : on le versionne et on l'évalue.</li>
+    </ol>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Considérer le contexte comme acquis</b> : ce qui est évident pour vous (le projet, le public, l'objectif), le modèle ne le sait pas.</li>
+      <li><b>Des exemples tous identiques</b> : le modèle copie jusqu'aux détails accidentels. Variez-les.</li>
+      <li><b>Mélanger données et instructions sans délimiteurs</b> : le modèle peut obéir à du texte venu des données (prompt injection).</li>
+      <li><b>Des prompts interminables remplis de cas limites</b> : mieux vaut quelques règles claires et des exemples représentatifs.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">Anthropic · Prompting best practices</a><span>Clarté, exemples, balises XML, rôle et enchaînement de prompts</span></li>
+      <li><a href="https://platform.openai.com/docs/guides/prompt-engineering">OpenAI · Prompt engineering</a><span>Stratégies générales, messages système et few-shot</span></li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies">Google AI · Prompt design strategies</a><span>Instructions, exemples, préfixes et format de réponse</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

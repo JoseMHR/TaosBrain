@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TLS, mTLS und Zertifikate · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="tls-mtls">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>TLS, mTLS und <span class="degradado">Zertifikate</span></h1>
+    <p class="lead">Die Verbindung verschlüsseln und dafür sorgen, dass jede Seite nachweist, wer sie ist.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>TLS</b> ist die Schicht unter <code>https://</code>: Sie <b>verschlüsselt</b>, was unterwegs ist, und erlaubt dem Client zu prüfen, dass der Server der ist, der er vorgibt zu sein – dank seines <b>Zertifikats</b> (einem X.509-Dokument mit seinem Namen und seinem öffentlichen Schlüssel, <b>signiert von einer CA</b>, einer Zertifizierungsstelle, der wir vertrauen).</p>
+      <p>Bei <b>mTLS</b> (mutual TLS) <b>legt auch der Client ein Zertifikat vor</b>, sodass sich beide Seiten authentifizieren. Wird viel zwischen Services eingesetzt.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Vereinfachter TLS-Handshake: ClientHello, der Server schickt sein Zertifikat, der Client prüft die Kette bis zu einer vertrauenswürdigen CA, bei mTLS schickt der Client ebenfalls sein Zertifikat, beide einigen sich auf Schlüssel und der verschlüsselte Verkehr beginnt">
+        <defs>
+          <marker id="tl-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="40" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="120" y="35">Client</text>
+          <rect x="400" y="10" width="160" height="40" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/><text x="480" y="35">Server</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="120" y1="50" x2="120" y2="290"/><line x1="480" y1="50" x2="480" y2="290"/>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M120,80 L478,80" stroke="var(--acento)" marker-end="url(#tl-f)"/>
+          <path d="M480,120 L122,120" stroke="var(--ok)" marker-end="url(#tl-f)"/>
+          <path d="M120,190 L478,190" stroke="var(--aviso)" stroke-dasharray="6 3" marker-end="url(#tl-f)"/>
+          <path d="M120,235 L478,235" stroke="var(--acento-2)" marker-end="url(#tl-f)"/>
+          <path d="M478,270 L122,270" stroke="var(--acento-2)" marker-start="url(#tl-f)" marker-end="url(#tl-f)"/>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <text x="300" y="73">1 · ClientHello: Versionen und Cipher, die ich kann</text>
+          <text x="300" y="113">2 · ServerHello + Zertifikat des Servers</text>
+          <text x="300" y="150" class="t2" font-size="11">3 · der Client prüft: Name = Host, nicht abgelaufen,</text>
+          <text x="300" y="165" class="t2" font-size="11">Kette signiert bis zu einer CA aus seinem Truststore</text>
+          <text x="300" y="183">4 · nur mTLS: Zertifikat des Clients</text>
+          <text x="300" y="228">5 · beide einigen sich auf einen Sitzungsschlüssel (Finished)</text>
+          <text x="300" y="263">6 · verschlüsselte Daten (HTTP)</text>
+        </g>
+        <g font-size="12" text-anchor="middle">
+          <rect x="580" y="70" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="92">Root-CA</text>
+          <rect x="580" y="130" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="645" y="152">Zwischen-CA</text>
+          <rect x="580" y="190" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="645" y="212">api.ejemplo.com</text>
+          <text x="645" y="245" class="t2" font-size="11">Zertifikatskette</text>
+          <text x="645" y="260" class="t2" font-size="11">(jedes signiert das darunter)</text>
+        </g>
+        <g fill="none" stroke="var(--acento-2)" stroke-width="1.5">
+          <path d="M645,104 L645,128" marker-end="url(#tl-f)"/>
+          <path d="M645,164 L645,188" marker-end="url(#tl-f)"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h3>Keystore</h3><p><b>Meine</b> Zertifikate mit <b>meinem privaten Schlüssel</b>: das, was ich vorlege. Der Server hat immer einen; der Client nur bei mTLS.</p></div>
+      <div class="caja"><h3>Truststore</h3><p>Die Zertifikate der <b>CAs, denen ich vertraue</b>: Damit prüfe ich die Gegenseite. Java bringt einen mit (<code>cacerts</code>).</p></div>
+    </div>
+    <pre data-archivo="terminal"><code># Das Zertifikat (und die Kette) ansehen, das ein Server vorlegt
+openssl s_client -connect api.ejemplo.com:443 -showcerts
+
+# Ablaufdaten eines Zertifikats ansehen
+openssl x509 -in servidor.crt -noout -subject -issuer -dates
+
+# Einen PKCS12-Truststore mit der CA deiner Umgebung erstellen
+keytool -importcert -alias ca-ejemplo -file ca.crt \
+  -keystore truststore.p12 -storetype PKCS12 -storepass "${TRUSTSTORE_PASS}"</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  ssl:
+    bundle:
+      jks:
+        cliente-mtls:
+          keystore:          # mein Zertifikat + Schlüssel (was ich vorlege)
+            location: file:/certs/cliente.p12
+            password: ${KEYSTORE_PASS}
+            type: PKCS12
+          truststore:        # welcher CA ich vertraue
+            location: file:/certs/truststore.p12
+            password: ${TRUSTSTORE_PASS}
+            type: PKCS12</code></pre>
+    <p class="tenue">Ein <i>SSL-Bundle</i> von Spring Boot fasst Keystore und Truststore unter einem Namen zusammen, um sie im Server oder in einem HTTP-Client zu nutzen.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b><code>PKIX path building failed</code></b>: Die CA des Servers fehlt in deinem Truststore. Füge die CA (nicht das einzelne Server-Zertifikat) dem richtigen Truststore hinzu.</li>
+      <li><b>Abgelaufenes Zertifikat</b>: der häufigste Fall in Produktion. Beobachte das <code>notAfter</code>-Datum mit Alerts und erneuere mit Vorlauf (oder automatisiere mit ACME).</li>
+      <li><b>Name stimmt nicht überein</b>: Der Host, den du aufrufst, muss im SAN (Subject Alternative Names) des Zertifikats stehen.</li>
+      <li><b>Die Prüfung abschalten</b> („trust all"), um schnell weiterzukommen: entfernt jeglichen Schutz. Niemals außerhalb eines lokalen Tests.</li>
+      <li><b>Server ohne die Zwischenkette</b>: Manche Clients schlagen fehl. Liefere das Zertifikat samt Zwischenzertifikaten aus.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 · TLS 1.3</a><span>Die Spezifikation des Protokolls und seines Handshakes</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html">OWASP · Transport Layer Security Cheat Sheet</a><span>Sichere Konfiguration von TLS und Zertifikaten</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/ssl.html">Spring Boot · SSL</a><span>SSL-Bundles: Keystore und Truststore in der Konfiguration</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/keytool.html">Oracle · keytool</a><span>Keystores und Truststores in Java erstellen und inspizieren</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

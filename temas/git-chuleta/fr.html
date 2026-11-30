@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aide-mémoire Git · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="git-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Aide-mémoire <span class="degradado">Git</span></h1>
+    <p class="lead">Les commandes du quotidien et comment annuler presque tout.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p><b>Git</b> conserve l'historique des modifications de vos fichiers. Chaque modification passe par quatre endroits : <b>votre dossier → staging (ce qui est préparé) → dépôt local (les commits) → remote (GitHub, GitLab…)</b>.</p>
+      <p>Vous trouverez ici uniquement les commandes du quotidien, avec les exemples les plus simples possibles. Les sujets avancés ont leur propre fiche.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 250" role="img" aria-label="Les quatre zones de Git : votre dossier, staging, dépôt local et remote. git add, git commit et git push font avancer les modifications vers la droite ; git pull les ramène du remote vers votre dossier">
+        <defs>
+          <marker id="git-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+          <marker id="git-fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento-2)"/>
+          </marker>
+        </defs>
+        <text x="400" y="28" text-anchor="middle" font-size="14">Les modifications avancent de gauche à droite</text>
+        <g font-size="13" text-anchor="middle" font-family="monospace">
+          <text x="198" y="80">git add</text>
+          <text x="405" y="80">git commit</text>
+          <text x="612" y="80">git push</text>
+        </g>
+        <g font-size="15" text-anchor="middle">
+          <rect x="10" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="95" y="125" font-weight="bold">Votre dossier</text>
+          <text x="95" y="145" class="t2" font-size="12">notas.txt modifié</text>
+          <rect x="217" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="302" y="125" font-weight="bold">Staging</text>
+          <text x="302" y="145" class="t2" font-size="12">prêt à enregistrer</text>
+          <rect x="424" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="509" y="125" font-weight="bold">Dépôt local</text>
+          <text x="509" y="145" class="t2" font-size="12">commits sur votre machine</text>
+          <rect x="631" y="95" width="160" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="711" y="125" font-weight="bold">Remote</text>
+          <text x="711" y="145" class="t2" font-size="12">origin (GitHub…)</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#git-fl)">
+          <path d="M180,130 L215,130"/>
+          <path d="M387,130 L422,130"/>
+          <path d="M594,130 L629,130"/>
+        </g>
+        <path d="M711,165 L711,200 L95,200 L95,167" stroke="var(--acento-2)" stroke-width="2" fill="none" marker-end="url(#git-fl2)"/>
+        <text x="400" y="222" text-anchor="middle" font-size="13" font-family="monospace">git pull   # ramène les nouveautés du remote</text>
+        <text x="400" y="244" text-anchor="middle" font-size="12" class="t2">git status indique dans quelle zone se trouve chaque fichier</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Aide-mémoire</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Configurer (une seule fois)</h3><pre><code>git config --global user.name "Ana"
+git config --global user.email ana@ejemplo.com
+git config --global init.defaultBranch main
+git config --list              # voir la configuration</code></pre><ul><li>Le nom et l'e-mail apparaissent dans chacun de vos commits.</li></ul></div>
+
+      <div class="caja"><h3>Démarrer un dépôt</h3><pre><code>git init                       # transforme le dossier en dépôt
+git clone URL                  # télécharge un dépôt existant
+git clone URL mi-carpeta       # ... dans un autre dossier</code></pre></div>
+
+      <div class="caja"><h3>Voir ce qui a changé</h3><pre><code>git status                     # ce qui a changé
+git diff                       # modifications pas encore ajoutées
+git diff --staged              # modifications déjà ajoutées
+git diff notas.txt             # pour un seul fichier</code></pre><ul><li>Lancez <code>git status</code> avant chaque commit : il vous dit ce qui va être enregistré.</li></ul></div>
+
+      <div class="caja"><h3>Enregistrer des modifications (commit)</h3><pre><code>git add notas.txt              # préparer un fichier
+git add .                      # préparer tout ce qui est ici
+git commit -m "Ajoute le message d'accueil"
+git commit -am "Corrige une coquille"  # add + commit
+                               # (fichiers déjà suivis seulement)</code></pre><ul><li>Un message court qui dit <b>ce que</b> fait la modification.</li></ul></div>
+
+      <div class="caja"><h3>Historique</h3><pre><code>git log                        # commits, du plus récent au plus ancien
+git log --oneline              # un par ligne
+git log --oneline --graph      # avec le dessin des branches
+git log notas.txt              # commits d'un fichier
+git show a1b2c3d               # ce qui a changé dans ce commit</code></pre><ul><li><code>a1b2c3d</code> est l'identifiant (hash) d'un commit ; il apparaît dans <code>git log --oneline</code>.</li></ul></div>
+
+      <div class="caja"><h3>Branches</h3><pre><code>git branch                     # lister (* = branche courante)
+git switch -c mi-rama          # créer et basculer dessus
+git switch main                # basculer sur main
+git branch -d mi-rama          # supprimer (déjà fusionnée)</code></pre><ul><li>Une branche est une ligne de travail à part : vous expérimentez sans toucher à <code>main</code>.</li></ul></div>
+
+      <div class="caja"><h3>Envoyer et récupérer (remote)</h3><pre><code>git remote -v                  # vers où pointe origin
+git pull                       # récupérer et fusionner les nouveautés
+git push                       # envoyer vos commits
+git push -u origin mi-rama     # 1re fois qu'on pousse une branche
+git fetch                      # récupérer sans toucher votre branche</code></pre></div>
+
+      <div class="caja"><h3>Fusionner des branches (merge)</h3><pre><code>git switch main
+git pull                       # main à jour
+git merge mi-rama              # apporte les modifications de mi-rama
+git push</code></pre><ul><li>En équipe, on fusionne normalement via une <b>pull request</b> sur GitHub/GitLab, pas à la main.</li></ul></div>
+
+      <div class="caja"><h3>Mettre votre branche à jour (rebase)</h3><pre><code>git switch mi-rama
+git rebase main                # vos commits, par-dessus main
+git pull --rebase              # récupérer sans commit de merge
+git rebase --abort             # je me suis perdu : revenir en arrière</code></pre><ul><li><b>merge</b> réunit les deux historiques ; <b>rebase</b> les remet en ligne droite.</li><li>Ne faites pas de rebase d'une branche que d'autres utilisent déjà.</li></ul></div>
+
+      <div class="caja"><h3>Conflits</h3><pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Bonjour
+=======
+Bonjour, le monde
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; mi-rama
+
+# gardez le bon texte, supprimez les marqueurs, puis :
+git add notas.txt
+git merge --continue           # ou : git rebase --continue
+git merge --abort              # annuler et revenir en arrière</code></pre><ul><li>En haut, ce que vous aviez ; en bas, ce qui arrive.</li></ul></div>
+
+      <div class="caja"><h3>Mettre de côté (stash)</h3><pre><code>git stash                      # met vos modifications de côté
+git switch main                # ... faites autre chose ...
+git switch mi-rama
+git stash pop                  # récupère les modifications
+git stash list                 # voir ce qui est de côté</code></pre></div>
+
+      <div class="caja"><h3>Annuler avant le commit</h3><pre><code>git restore notas.txt          # jette les modifications du fichier
+git restore --staged notas.txt # retire le add (ne supprime rien)</code></pre><ul><li>Attention : <code>git restore notas.txt</code> perd ce que vous n'aviez pas enregistré.</li></ul></div>
+
+      <div class="caja"><h3>Annuler un commit</h3><pre><code>git commit --amend -m "Ajoute le message d'accueil"  # change le message
+git commit --amend --no-edit   # ajoute un oubli
+git reset --soft HEAD~1        # retire le dernier commit,
+                               # les modifications restent
+git revert a1b2c3d             # nouveau commit qui l'annule</code></pre><ul><li><code>--amend</code> et <code>reset</code> : seulement si vous n'avez <b>pas encore</b> fait de push.</li><li>Si c'est déjà poussé, utilisez <code>revert</code>.</li></ul></div>
+
+      <div class="caja"><h3>Commandes dangereuses</h3><pre><code>git reset --hard HEAD~1        # supprime le dernier commit
+                               # ET vos modifications non enregistrées
+git push --force-with-lease    # écrase le remote</code></pre><ul><li><b>Attention :</b> <code>reset --hard</code> n'a pas de corbeille ; faites un <code>git status</code> avant.</li><li><code>push --force</code> peut effacer le travail des autres : uniquement sur votre propre branche et en sachant ce que vous faites.</li></ul></div>
+
+      <div class="caja"><h3>Récupérer après une catastrophe</h3><pre><code>git reflog                     # tout ce que vous avez fait
+git switch -c rescate a1b2c3d  # branche à partir de ce point</code></pre><ul><li><code>reflog</code> est le « journal des mouvements » de votre dépôt : il permet de sauver un commit que vous pensiez perdu.</li></ul></div>
+
+      <div class="caja"><h3>.gitignore</h3><pre><code># fichiers que Git ne doit pas enregistrer
+*.log
+.env
+node_modules/
+fotos/</code></pre><ul><li>Si le fichier était déjà dans Git : <code>git rm --cached notas.txt</code> (il reste sur votre disque).</li></ul></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://git-scm.com/book/es/v2">Pro Git (en espagnol)</a><span>Le livre officiel, gratuit : des bases jusqu'aux branches et au rebase</span></li>
+      <li><a href="https://git-scm.com/docs">Git · Reference</a><span>Manuel de chaque commande et de ses options</span></li>
+      <li><a href="https://git-scm.com/docs/git-reflog">git reflog</a><span>Comment récupérer des commits et des branches « perdus »</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

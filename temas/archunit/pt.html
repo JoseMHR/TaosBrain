@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArchUnit · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="archunit">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Arch<span class="degradado">Unit</span></h1>
+    <p class="lead">A arquitetura escrita como testes: se alguém saltar uma camada, o build falha.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O <b>ArchUnit</b> é uma biblioteca Java que analisa o <b>bytecode</b> das suas classes e verifica <b>regras de arquitetura</b> dentro de um teste normal de JUnit: que pacote pode depender de qual, como se nomeiam as classes, que anotações vão onde, que não haja ciclos.</p>
+      <p>Assim as normas da equipa deixam de viver num documento e <b>verificam-se em cada build</b>, com uma mensagem que explica <b>porquê</b> existe a regra.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Três camadas: controller, usecase e domínio. As setas permitidas vão do controller ao usecase e do usecase ao domínio. Uma seta direta do controller ao repositório de infraestrutura está riscada a vermelho porque a regra do ArchUnit a proíbe">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+          <marker id="flp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <rect x="20" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="100" y="70" text-anchor="middle" font-size="14" font-weight="700">controller</text>
+        <text x="100" y="90" text-anchor="middle" font-size="10" class="t2">..controller..</text>
+        <rect x="300" y="40" width="160" height="70" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="380" y="70" text-anchor="middle" font-size="14" font-weight="700">usecase</text>
+        <text x="380" y="90" text-anchor="middle" font-size="10" class="t2">..usecase..</text>
+        <rect x="580" y="40" width="160" height="70" rx="8" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="660" y="70" text-anchor="middle" font-size="14" font-weight="700">domínio</text>
+        <text x="660" y="90" text-anchor="middle" font-size="10" class="t2">sem dependências de Spring</text>
+        <line x1="180" y1="75" x2="296" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <line x1="460" y1="75" x2="576" y2="75" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fl)"/>
+        <text x="238" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">permitido</text>
+        <text x="518" y="65" text-anchor="middle" font-size="11" fill="var(--ok)">permitido</text>
+        <!-- infraestructura -->
+        <rect x="300" y="150" width="160" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="380" y="176" text-anchor="middle" font-size="14" font-weight="700">repository</text>
+        <text x="380" y="195" text-anchor="middle" font-size="10" class="t2">..infraestructura..</text>
+        <!-- flecha prohibida -->
+        <line x1="120" y1="110" x2="296" y2="178" stroke="var(--peligro)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#flp)"/>
+        <line x1="190" y1="126" x2="226" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <line x1="226" y1="126" x2="190" y2="162" stroke="var(--peligro)" stroke-width="4"/>
+        <text x="150" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="var(--peligro)">proibido</text>
+        <text x="150" y="216" text-anchor="middle" font-size="10" class="t2">saltar o usecase</text>
+        <text x="610" y="175" font-size="11" class="t2">O teste falha e lista</text>
+        <text x="610" y="191" font-size="11" class="t2">cada violação com</text>
+        <text x="610" y="207" font-size="11" class="t2">classe e linha.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <pre data-archivo="ArquitecturaTest.java"><code>package com.ejemplo.tienda;
+
+@AnalyzeClasses(packages = "com.ejemplo.tienda", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArquitecturaTest {
+
+  @ArchTest
+  static final ArchRule capas = layeredArchitecture()
+      .consideringOnlyDependenciesInLayers()
+      .layer("Controller").definedBy("..controller..")
+      .layer("Usecase").definedBy("..usecase..")
+      .layer("Dominio").definedBy("..dominio..")
+      .layer("Infraestructura").definedBy("..infraestructura..")
+      .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
+      .whereLayer("Usecase").mayOnlyBeAccessedByLayers("Controller")
+      .whereLayer("Infraestructura").mayOnlyBeAccessedByLayers("Usecase")
+      .because("o controller só orquestra: a lógica e o acesso a dados passam pelo usecase");
+
+  @ArchTest
+  static final ArchRule dominioPuro = noClasses()
+      .that().resideInAPackage("..dominio..")
+      .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..")
+      .because("o domínio não deve depender de frameworks");
+
+  @ArchTest
+  static final ArchRule nombresUsecase = classes()
+      .that().resideInAPackage("..usecase..").and().areTopLevelClasses()
+      .should().haveSimpleNameEndingWith("Usecase");
+
+  @ArchTest
+  static final ArchRule sinCiclos = slices()
+      .matching("com.ejemplo.tienda.(*)..")
+      .should().beFreeOfCycles();
+}</code></pre>
+    <div class="nota consejo">Num projeto antigo com muitas violações, use <code>FreezingArchRule.freeze(regla)</code>: guarda as violações atuais e só faz falhar o build com as <b>novas</b>.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erros típicos</h2>
+    <ul>
+      <li><b>Padrões de pacote mal escritos</b>: <code>"controller"</code> não casa com nada; use <code>"..controller.."</code> (os dois pontos = qualquer subpacote).</li>
+      <li><b>Analisar também os testes</b>: os testes costumam saltar camadas de propósito; exclua com <code>ImportOption.DoNotIncludeTests</code>.</li>
+      <li><b>Regras sem <code>because(...)</code></b>: quem parte a regra não sabe porque existe e "corrige-a" desativando-a.</li>
+      <li><b>Regras que não verificam nada</b>: se o <code>that()</code> não encontrar classes, por defeito falha (<code>failOnEmptyShould</code>); não o desative sem rever o padrão.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.archunit.org/getting-started">ArchUnit · Getting Started</a><span>Dependência Maven/Gradle e primeiro teste com JUnit 5</span></li>
+      <li><a href="https://www.archunit.org/userguide/html/000_Index.html">ArchUnit · User Guide</a><span>API de regras, arquitetura por camadas, slices, freezing e configuração</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

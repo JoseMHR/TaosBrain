@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@Async et pools de threads · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-async">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>@Async et <span class="degradado">pools de threads</span></h1>
+    <p class="lead">Lancer plusieurs appels en même temps avec CompletableFuture et rassembler les résultats à la fin.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Avec <b><code>@EnableAsync</code></b>, une méthode annotée <b><code>@Async</code></b> s'exécute dans <b>un autre thread</b> d'un pool (<code>ThreadPoolTaskExecutor</code>) et renvoie immédiatement un <b><code>CompletableFuture</code></b> (une « promesse » du résultat).</p>
+      <p>Cela sert au pattern <b>scatter-gather</b> : répartir plusieurs appels <b>indépendants</b> en parallèle (scatter) et attendre qu'ils se terminent tous pour fusionner les résultats (gather). S'ils prennent 300, 200 et 100 ms, le total est d'environ 300 ms au lieu de 600. Bases théoriques dans <a href="../java-concurrencia/index.html">concurrence en Java</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 280" role="img" aria-label="Séquentiel : profil, livres et notes l'un après l'autre totalisent 600 ms. Scatter-gather : les trois appels en même temps dans un pool, et allOf attend le plus lent, environ 300 ms">
+        <text x="20" y="28" font-weight="600">Séquentiel</text>
+        <text x="700" y="28" text-anchor="end" class="t2" font-size="12">total ≈ 600 ms</text>
+        <rect x="20" y="40" width="300" height="30" rx="6" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="170" y="60" text-anchor="middle" font-size="12">profil 300 ms</text>
+        <rect x="320" y="40" width="200" height="30" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="420" y="60" text-anchor="middle" font-size="12">livres 200 ms</text>
+        <rect x="520" y="40" width="100" height="30" rx="6" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="570" y="60" text-anchor="middle" font-size="12">notes 100</text>
+
+        <line x1="20" y1="95" x2="700" y2="95" stroke="var(--borde)" stroke-dasharray="4 4"/>
+
+        <text x="20" y="125" font-weight="600">Scatter-gather avec @Async</text>
+        <text x="700" y="125" text-anchor="end" class="t2" font-size="12">total ≈ 300 ms</text>
+        <text x="20" y="160" class="t2" font-size="11">thread pool-1</text>
+        <rect x="110" y="142" width="300" height="28" rx="6" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="260" y="161" text-anchor="middle" font-size="12">profil 300 ms</text>
+        <text x="20" y="200" class="t2" font-size="11">thread pool-2</text>
+        <rect x="110" y="182" width="200" height="28" rx="6" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="210" y="201" text-anchor="middle" font-size="12">livres 200 ms</text>
+        <text x="20" y="240" class="t2" font-size="11">thread pool-3</text>
+        <rect x="110" y="222" width="100" height="28" rx="6" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="160" y="241" text-anchor="middle" font-size="12">notes</text>
+
+        <line x1="410" y1="138" x2="410" y2="258" stroke="var(--ok)" stroke-width="2"/>
+        <rect x="440" y="170" width="260" height="56" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="570" y="194" text-anchor="middle" font-weight="600">allOf(…).join()</text>
+        <text x="570" y="213" text-anchor="middle" class="t2" font-size="12">attend le plus lent et fusionne</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="1 · Pool nommé">
+        <pre data-archivo="AsyncConfig.java"><code>@Configuration
+@EnableAsync
+public class AsyncConfig {
+
+  @Bean("llamadasExecutor")
+  public ThreadPoolTaskExecutor llamadasExecutor() {
+    ThreadPoolTaskExecutor ex = new ThreadPoolTaskExecutor();
+    ex.setCorePoolSize(4);            // threads toujours actifs
+    ex.setMaxPoolSize(8);             // maximum si la file est pleine
+    ex.setQueueCapacity(100);         // tâches en attente (jamais infinie)
+    ex.setThreadNamePrefix("llamadas-"); // visible dans les logs
+    ex.setTaskDecorator(new MdcTaskDecorator()); // copie le MDC dans le nouveau thread
+    ex.initialize();
+    return ex;
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="2 · Méthodes @Async">
+        <pre data-archivo="AlumnoClient.java"><code>@Service
+@RequiredArgsConstructor
+public class AlumnoClient {
+
+  private final RestClient restClient;
+
+  @Async("llamadasExecutor")    // nom du pool : n'utilisez pas celui par défaut
+  public CompletableFuture&lt;Perfil&gt; perfil(String id) {
+    return CompletableFuture.completedFuture(
+        restClient.get().uri("/alumnos/{id}", id).retrieve().body(Perfil.class));
+  }
+
+  @Async("llamadasExecutor")
+  public CompletableFuture&lt;List&lt;Libro&gt;&gt; libros(String id) { /* … */ }
+
+  @Async("llamadasExecutor")
+  public CompletableFuture&lt;List&lt;Nota&gt;&gt; notas(String id) { /* … */ }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="3 · Scatter-gather">
+        <pre data-archivo="FichaAlumnoService.java"><code>@Service
+@RequiredArgsConstructor
+public class FichaAlumnoService {
+
+  private final AlumnoClient client;   // UN AUTRE bean : ainsi l'appel passe par le proxy de @Async
+
+  public FichaAlumno ficha(String id) {
+    // scatter : les trois partent tout de suite, sans attendre
+    CompletableFuture&lt;Perfil&gt; perfil = client.perfil(id);
+    CompletableFuture&lt;List&lt;Libro&gt;&gt; libros = client.libros(id);
+    CompletableFuture&lt;List&lt;Nota&gt;&gt; notas = client.notas(id);
+
+    // gather : attendre toutes les réponses UNE fois, à la fin
+    CompletableFuture.allOf(perfil, libros, notas)
+        .orTimeout(2, TimeUnit.SECONDS)
+        .join();
+
+    // elles sont terminées : join() ne bloque pas
+    return new FichaAlumno(perfil.join(), libros.join(), notas.join());
+  }
+}</code></pre>
+      </div>
+    </div>
+    <p class="nota consejo">Si un appel <b>a besoin du résultat d'un autre</b> (d'abord le profil pour savoir quels livres demander), ne le rendez pas asynchrone séparément : enchaînez-le avec <code>thenCompose</code> ou laissez-le séquentiel. Ne parallélisez que ce qui est vraiment indépendant.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Méthode</th><th>Ce qu'elle fait</th></tr></thead>
+        <tbody>
+          <tr><td><code>allOf(a, b, c)</code></td><td>Se termine quand toutes sont terminées (renvoie <code>Void</code> : vous lisez ensuite chacune)</td></tr>
+          <tr><td><code>anyOf(a, b)</code></td><td>Se termine avec la première qui finit</td></tr>
+          <tr><td><code>thenApply(f)</code> / <code>thenCompose(f)</code></td><td>Transformer le résultat / enchaîner un autre appel asynchrone</td></tr>
+          <tr><td><code>thenCombine(b, (x, y) -&gt; …)</code></td><td>Fusionner deux résultats quand les deux sont prêts</td></tr>
+          <tr><td><code>exceptionally(e -&gt; valor)</code></td><td>Valeur par défaut en cas d'échec</td></tr>
+          <tr><td><code>orTimeout(t, unidad)</code></td><td>Échoue avec <code>TimeoutException</code> si c'est trop long</td></tr>
+          <tr><td><code>join()</code> / <code>get()</code></td><td>Bloquer jusqu'à obtenir le résultat (<code>join</code> lève une exception non vérifiée)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Appeler une méthode <code>@Async</code> depuis la même classe</b> (<code>this.perfil(id)</code>) : l'appel ne passe pas par le proxy de Spring et s'exécute dans le même thread, en série. Placez-la dans un autre bean. C'est pareil avec <code>@Transactional</code> (voir <a href="../spring-inyeccion/index.html">injection dans Spring</a>).</li>
+      <li><b>Utiliser le pool par défaut</b> : sans nom, tout partage le même executor ; une tâche lente prive les autres de threads. Créez un pool nommé par type de travail, avec une file bornée.</li>
+      <li><b>Faire <code>join()</code> trop tôt</b> : <code>client.perfil(id).join()</code> sur la même ligne rend le code de nouveau séquentiel. Lancez tout d'abord, attendez à la fin.</li>
+      <li><b>Perdre le contexte</b> : le nouveau thread n'hérite ni du MDC (correlation id) ni de l'utilisateur de sécurité. Utilisez un <code>TaskDecorator</code> qui les copie (voir <a href="../logging-java/index.html">logs en Java</a>).</li>
+      <li><b>Pas de timeout ni de gestion d'erreurs</b> : si un appel se bloque, toute la requête se bloque. Utilisez <code>orTimeout</code> et décidez si un échec partiel renvoie une valeur par défaut (<code>exceptionally</code>) ou fait tout échouer.</li>
+      <li><b>Méthodes <code>@Async</code> privées ou qui renvoient <code>void</code> avec des exceptions</b> : les privées ne sont pas interceptées ; pour les <code>void</code>, l'exception est perdue sauf si vous configurez un <code>AsyncUncaughtExceptionHandler</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/integration/scheduling.html">Spring Framework · Task Execution and Scheduling</a><span><code>@EnableAsync</code>, <code>@Async</code>, executors et gestion des exceptions</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html">Spring Boot · Task Execution and Scheduling</a><span>Executor auto-configuré et propriétés <code>spring.task.execution.*</code></span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html">Javadoc · CompletableFuture</a><span>Toutes les méthodes : <code>allOf</code>, <code>thenCompose</code>, <code>orTimeout</code>…</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

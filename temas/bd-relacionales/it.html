@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database relazionali · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="bd-relacionales">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Database <span class="degradado">relazionali</span></h1>
+    <p class="lead">Salvare i dati in tabelle collegate tra loro tramite chiavi.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p>Un database relazionale conserva le informazioni in <b>tabelle</b>: ogni <b>riga</b> è un record (una persona) e ogni <b>colonna</b> un dato (il suo nome, la sua età).</p>
+      <p>Ogni riga si identifica con una <b>chiave primaria (PK)</b> unica, e una tabella punta a un'altra con una <b>chiave esterna (FK)</b>. Così si evita di ripetere i dati e il database garantisce che le relazioni siano coerenti. Si interroga con <a href="../sql-chuleta/index.html">SQL</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Tabella personas con chiave primaria id e tabella mascotas con chiave esterna persona_id che punta a personas.id; relazione uno a molti">
+        <!-- personas -->
+        <rect x="20" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="155" y="45" text-anchor="middle" font-weight="700">personas</text>
+        <line x1="20" y1="56" x2="290" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="35" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="95" y="78" class="t2">nombre</text>
+          <text x="200" y="78" class="t2">edad</text>
+          <text x="35" y="108">1</text><text x="95" y="108">Ana</text><text x="200" y="108">30</text>
+          <text x="35" y="133">2</text><text x="95" y="133">Luis</text><text x="200" y="133">25</text>
+          <text x="35" y="158">3</text><text x="95" y="158">Marta</text><text x="200" y="158">41</text>
+        </g>
+        <text x="155" y="180" text-anchor="middle" font-size="12" class="t2">PK: id (unico, mai nullo)</text>
+
+        <!-- mascotas -->
+        <rect x="430" y="20" width="270" height="170" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="565" y="45" text-anchor="middle" font-weight="700">mascotas</text>
+        <line x1="430" y1="56" x2="700" y2="56" stroke="var(--borde)"/>
+        <g font-family="var(--mono)" font-size="13">
+          <text x="445" y="78" fill="var(--acento)" font-weight="700">id</text>
+          <text x="495" y="78" class="t2">nombre</text>
+          <text x="590" y="78" fill="var(--acento-2)" font-weight="700">persona_id</text>
+          <text x="445" y="108">1</text><text x="495" y="108">Toby</text><text x="620" y="108">1</text>
+          <text x="445" y="133">2</text><text x="495" y="133">Misi</text><text x="620" y="133">1</text>
+          <text x="445" y="158">3</text><text x="495" y="158">Rex</text><text x="620" y="158">2</text>
+        </g>
+        <text x="565" y="180" text-anchor="middle" font-size="12" class="t2">FK: persona_id → personas.id</text>
+
+        <!-- flecha -->
+        <defs><marker id="bdr-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento-2)"/></marker></defs>
+        <path d="M430 105 C 370 105, 350 105, 292 105" fill="none" stroke="var(--acento-2)" stroke-width="2" marker-end="url(#bdr-f)"/>
+        <text x="360" y="95" text-anchor="middle" font-size="13" font-weight="700">1 — N</text>
+        <text x="360" y="215" text-anchor="middle" font-size="13" class="t2">Una persona può avere molti animali; ogni animale ha un unico proprietario.</text>
+        <text x="360" y="237" text-anchor="middle" font-size="13" class="t2">Ana (id 1) ha Toby e Misi; Marta non ne ha.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="relaciones" class="ficha-bloque">
+    <h2>Tipi di relazione</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Relazione</th><th>Esempio</th><th>Come si modella</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 — 1</b></td><td>Persona e la sua carta d'identità</td><td>FK con vincolo <code>UNIQUE</code> in una delle due tabelle.</td></tr>
+          <tr><td><b>1 — N</b></td><td>Persona e i suoi animali</td><td>FK sul lato "molti": <code>mascotas.persona_id</code>.</td></tr>
+          <tr><td><b>N — M</b></td><td>Persone e libri che hanno letto</td><td><b>Tabella intermedia</b> <code>lecturas(persona_id, libro_id)</code> con due FK.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <pre data-archivo="esquema.sql"><code>CREATE TABLE personas (
+  id     INT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  edad   INT
+);
+
+CREATE TABLE mascotas (
+  id         INT PRIMARY KEY,
+  nombre     VARCHAR(100) NOT NULL,
+  persona_id INT REFERENCES personas(id)   -- FK
+);
+
+-- La FK impedisce mascotas "orfane":
+INSERT INTO mascotas VALUES (4, 'Nube', 99);  -- ERRORE: la persona 99 non esiste</code></pre>
+
+    <h3>Normalizzazione in breve</h3>
+    <p>Normalizzare significa <b>distribuire i dati in tabelle per non ripeterli</b>. Le prime tre forme normali bastano quasi sempre:</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Forma</th><th>Regola</th><th>Male</th><th>Bene</th></tr></thead>
+        <tbody>
+          <tr><td><b>1FN</b></td><td>Un solo valore per cella, niente liste.</td><td><code>mascotas = 'Toby, Misi'</code></td><td>Una riga per animale nella sua tabella.</td></tr>
+          <tr><td><b>2FN</b></td><td>Ogni colonna dipende da <b>tutta</b> la chiave (conta con chiavi composte).</td><td>In <code>lecturas(persona_id, libro_id, titulo)</code> il titolo dipende solo dal libro.</td><td><code>titulo</code> va nella tabella <code>libros</code>.</td></tr>
+          <tr><td><b>3FN</b></td><td>Nessuna colonna dipende da un'altra che non sia la chiave.</td><td><code>personas(…, ciudad, pais)</code>: il paese dipende dalla città.</td><td>Tabella <code>ciudades(id, nombre, pais)</code> e <code>personas.ciudad_id</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota consejo">A volte si <b>denormalizza</b> apposta (copiare un dato per leggere più in fretta). Fallo solo quando c'è un problema di prestazioni misurato.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori comuni</h2>
+    <ul>
+      <li><b>Non dichiarare le FK</b> "perché ci pensa già l'applicazione": finirai con righe orfane.</li>
+      <li><b>Salvare liste in una colonna</b> (<code>'Toby,Misi'</code>): non si può filtrare né fare join bene. Usa un'altra tabella.</li>
+      <li><b>Usare dati che cambiano come PK</b> (email, nombre). Meglio un id senza significato.</li>
+      <li><b>Dimenticare gli indici sulle FK</b>: i JOIN su <code>persona_id</code> saranno lenti. Vedi <a href="../indices-sql/index.html">indici</a>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL · Constraints</a><span>PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL e CHECK</span></li>
+      <li><a href="https://www.postgresql.org/docs/current/tutorial-fk.html">PostgreSQL · Tutorial: Foreign Keys</a><span>Integrità referenziale spiegata con un esempio breve</span></li>
+      <li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/cncpt/tables-and-table-clusters.html">Oracle · Tables and Table Clusters</a><span>Concetti di tabelle, righe, colonne e vincoli</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

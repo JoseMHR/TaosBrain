@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libreria condivisa e microservizio · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="lib-y-microservicio">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Libreria condivisa e <span class="degradado">microservizio</span></h1>
+    <p class="lead">La logica vive in una libreria Maven versionata; il microservizio è uno strato sottile che la include, la configura e la distribuisce.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <div class="que-es">
+      <p>Un pattern di organizzazione del codice: controller, casi d'uso e adapter si scrivono in una <b>libreria</b> (un JAR pubblicato in un repository Maven, ad es. Artifactory o Nexus, con la sua versione <code>1.4.0</code>). Ogni <b>microservizio</b> è quasi vuoto: dichiara la libreria come <b>dipendenza</b>, fornisce la propria <b>configurazione</b> (URL, flag, credenziali) e viene distribuito.</p>
+      <p>Così <b>più applicazioni o paesi riutilizzano la stessa logica</b> con configurazioni diverse. Il prezzo: ogni modifica richiede di <b>pubblicare una versione</b> della libreria e di <b>aggiornarla</b> nel servizio (il famoso <i>bump</i>).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Una libreria personas-lib versione 1.4.0 con controller, casi d'uso e adapter, e flag spenti di default, viene pubblicata in un repository Maven; tre microservizi sottili (due paesi e una web app) la includono come dipendenza, ognuno con la propria configurazione e i propri flag accesi o no">
+        <defs>
+          <marker id="lm-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="15" y="40" width="220" height="200" rx="12" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="125" y="66" text-anchor="middle" font-size="14" font-weight="700">personas-lib</text>
+        <text x="125" y="84" text-anchor="middle" font-size="11" class="t2">versione 1.4.0</text>
+        <g fill="var(--panel-2)" stroke="var(--borde)">
+          <rect x="35" y="98" width="180" height="26" rx="5"/>
+          <rect x="35" y="130" width="180" height="26" rx="5"/>
+          <rect x="35" y="162" width="180" height="26" rx="5"/>
+          <rect x="35" y="194" width="180" height="26" rx="5"/>
+        </g>
+        <text x="125" y="116" text-anchor="middle" font-size="11">controller</text>
+        <text x="125" y="148" text-anchor="middle" font-size="11">casi d'uso</text>
+        <text x="125" y="180" text-anchor="middle" font-size="11">adapter e mapper</text>
+        <text x="125" y="212" text-anchor="middle" font-size="11">flag = false di default</text>
+
+        <rect x="290" y="105" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="365" y="134" text-anchor="middle" font-size="12" font-weight="600">Repository Maven</text>
+        <text x="365" y="152" text-anchor="middle" font-size="10" class="t2">Artifactory / Nexus</text>
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#lm-fl)" fill="none">
+          <line x1="235" y1="140" x2="286" y2="140"/>
+          <line x1="440" y1="125" x2="526" y2="62"/>
+          <line x1="440" y1="140" x2="526" y2="145"/>
+          <line x1="440" y1="155" x2="526" y2="228"/>
+        </g>
+        <text x="260" y="130" text-anchor="middle" font-size="10" class="t2">deploy</text>
+
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="1.5">
+          <rect x="530" y="30" width="215" height="62" rx="8"/>
+          <rect x="530" y="115" width="215" height="62" rx="8"/>
+          <rect x="530" y="200" width="215" height="62" rx="8"/>
+        </g>
+        <text x="637" y="52" text-anchor="middle" font-size="12" font-weight="600">personas-service-es</text>
+        <text x="637" y="68" text-anchor="middle" font-size="10" class="t2">lib 1.4.0 · config ES</text>
+        <text x="637" y="83" text-anchor="middle" font-size="10" class="t2">nueva-busqueda: true</text>
+        <text x="637" y="137" text-anchor="middle" font-size="12" font-weight="600">personas-service-pt</text>
+        <text x="637" y="153" text-anchor="middle" font-size="10" class="t2">lib 1.3.2 · config PT</text>
+        <text x="637" y="168" text-anchor="middle" font-size="10" class="t2">(bump in sospeso)</text>
+        <text x="637" y="222" text-anchor="middle" font-size="12" font-weight="600">personas-service-web</text>
+        <text x="637" y="238" text-anchor="middle" font-size="10" class="t2">lib 1.4.0 · config web</text>
+        <text x="637" y="253" text-anchor="middle" font-size="10" class="t2">nueva-busqueda: false</text>
+        <text x="380" y="288" text-anchor="middle" font-size="12">Una logica, <tspan font-weight="700">tanti servizi sottili</tspan>, ognuno con la propria versione e configurazione.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="pom.xml del servizio">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.ejemplo&lt;/groupId&gt;
+  &lt;artifactId&gt;personas-lib&lt;/artifactId&gt;
+  &lt;version&gt;1.4.0&lt;/version&gt;   &lt;!-- il "bump": aumentare questo numero --&gt;
+&lt;/dependency&gt;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Flag nella lib">
+        <pre data-archivo="PersonasConfig.java"><code>@ConfigurationProperties(prefix = "personas")
+@Getter @Setter
+public class PersonasConfig {
+  private boolean nuevaBusquedaEnabled;    // false di default nella lib
+}</code></pre>
+        <pre data-archivo="application.yml (del servizio)"><code>personas:
+  nueva-busqueda-enabled: true   # è il servizio a decidere di accenderlo</code></pre>
+      </div>
+      <div class="tab" data-titulo="Ciclo di una modifica">
+        <ol class="pasos">
+          <li>Modifica e test nella <b>libreria</b> → PR → merge.</li>
+          <li>Si <b>pubblica</b> la nuova versione (<code>1.4.0</code>) nel repository Maven.</li>
+          <li>In ogni <b>servizio</b>: <i>bump</i> della dipendenza e, se serve, nuova configurazione.</li>
+          <li>Si distribuisce il servizio. Fino a questo punto la modifica <b>non è in produzione</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Vantaggi</th><th>Costi</th></tr></thead>
+        <tbody>
+          <tr><td>Un'unica implementazione per più app o paesi</td><td>Due repo e due PR per ogni modifica (lib + bump)</td></tr>
+          <tr><td>Ogni servizio aggiorna la versione <b>quando vuole</b></td><td>Versioni diverse che convivono (1.3.2 e 1.4.0)</td></tr>
+          <tr><td>Nuove funzionalità spente di default: nessun rischio per chi non le attiva</td><td>Bisogna ricordarsi di attivarle e di eliminare i flag vecchi</td></tr>
+          <tr><td>La lib si testa in isolamento; il servizio si limita a configurare</td><td>Il debug richiede di sapere quale versione della lib usa ogni servizio</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>La libreria segue <a href="../api-versionado/index.html">SemVer</a>: una modifica incompatibile nella sua API pubblica o nelle sue proprietà è una versione major.</li>
+      <li>I flag seguono la regola <b>"spento nella libreria, acceso nel servizio"</b>: vedi <a href="../feature-flags/index.html">feature flag</a>.</li>
+      <li>Perché la libreria registri da sola i propri bean si usa l'<b>auto-configurazione</b> di Spring Boot (<code>@AutoConfiguration</code>).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b>Fare merge nella lib e pensare di aver finito</b>: senza pubblicare la versione e fare il bump, la modifica non arriva da nessuna parte.</li>
+      <li><b>Usare versioni SNAPSHOT in produzione</b>: non sono riproducibili; usa versioni chiuse.</li>
+      <li><b>Logica nel servizio sottile</b>: rompe il pattern; ciò che è riutilizzabile va nella libreria.</li>
+      <li><b>Flag accesi di default nella lib</b>: attivi la funzionalità in tutti i servizi che fanno il bump.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html">Maven · Dependency Mechanism</a><span>Come si risolvono dipendenze e versioni</span></li>
+      <li><a href="https://maven.apache.org/guides/mini/guide-releasing.html">Maven · Releasing</a><span>Pubblicare una versione (release) di un artefatto</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html">Spring Boot · Creating Your Own Auto-configuration</a><span>Librerie che si configurano da sole e @ConditionalOnProperty</span></li>
+      <li><a href="https://semver.org/lang/es/">Versionamento Semantico</a><span>Quando aumentare major, minor o patch</span></li>
+    </ul>
+    <p class="tenue">Correlati: <a href="../maven/index.html">Maven</a> · <a href="../microservicios/index.html">Microservizi</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

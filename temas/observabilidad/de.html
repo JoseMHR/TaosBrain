@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logs, Metriken und Traces · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="observabilidad">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Logs, Metriken und <span class="degradado">Traces</span></h1>
+    <p class="lead">Die drei Säulen der Observability: wissen, was im System passiert, ohne hineinzuschauen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>Observability</b> heißt, aus dem, was das System ausgibt, beantworten zu können: „Was passiert gerade und warum?" Drei Signale: <b>Metriken</b> (aggregierte Zahlen: läuft etwas schief?), <b>Traces</b> (der Weg eines Requests zwischen Services: wo?) und <b>Logs</b> (Events im Detail: warum?).</p>
+      <p>Verbunden werden sie über eine gemeinsame <b>Trace ID</b>. <b>OpenTelemetry</b> ist der offene Standard, um sie zu erzeugen und zu versenden; in Java/Spring ist <b>Micrometer</b> die übliche Fassade.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 260" role="img" aria-label="Verteilter Trace eines Requests POST /pedidos mit Spans in den Services pedidos, inventario und pagos; der Span von pagos ist der langsamste">
+        <text x="10" y="22" font-size="13">trace_id <tspan font-family="monospace">4bf92f3577b34da6</tspan> · POST /pedidos · 480 ms</text>
+        <g font-size="11" class="t2" text-anchor="middle">
+          <text x="200" y="48">0 ms</text><text x="350" y="48">120</text><text x="500" y="48">240</text>
+          <text x="650" y="48">360</text><text x="780" y="48">480</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="3 4">
+          <line x1="200" y1="55" x2="200" y2="235"/><line x1="350" y1="55" x2="350" y2="235"/>
+          <line x1="500" y1="55" x2="500" y2="235"/><line x1="650" y1="55" x2="650" y2="235"/>
+          <line x1="780" y1="55" x2="780" y2="235"/>
+        </g>
+        <g font-size="12">
+          <text x="10" y="80">pedidos</text>
+          <text x="25" y="115">inventario</text>
+          <text x="40" y="150">inventario · BD</text>
+          <text x="25" y="185">pagos</text>
+          <text x="10" y="220">pedidos · BD</text>
+        </g>
+        <g font-size="11" font-family="monospace">
+          <rect x="200" y="65" width="580" height="22" rx="4" fill="var(--acento)" fill-opacity="0.35"/>
+          <text x="208" y="80">POST /pedidos (Root-Span)</text>
+          <rect x="250" y="100" width="150" height="22" rx="4" fill="var(--acento-2)" fill-opacity="0.35"/>
+          <text x="258" y="115">GET /stock</text>
+          <rect x="290" y="135" width="80" height="22" rx="4" fill="var(--ok)" fill-opacity="0.35"/>
+          <text x="296" y="150">SELECT</text>
+          <rect x="420" y="170" width="300" height="22" rx="4" fill="var(--aviso)" fill-opacity="0.45"/>
+          <text x="428" y="185">POST /cobros · 240 ms ← Flaschenhals</text>
+          <rect x="725" y="205" width="45" height="22" rx="4" fill="var(--ok)" fill-opacity="0.35"/>
+          <text x="730" y="220">INSERT</text>
+        </g>
+        <text x="400" y="255" text-anchor="middle" font-size="11" class="t2">Jeder Balken ist ein Span (span_id + parent_id); alle teilen dieselbe trace_id, die im Header traceparent reist</text>
+      </svg>
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>Signal</th><th>Beantwortet</th><th>Beispiel</th></tr></thead>
+          <tbody>
+            <tr><td><b>Metrik</b></td><td>Gibt es ein Problem? Seit wann?</td><td><code>http_server_requests p99 = 2,1 s</code></td></tr>
+            <tr><td><b>Trace</b></td><td>In welchem Service oder Aufruf?</td><td>Der Span von <code>pagos</code> dauert 240 ms</td></tr>
+            <tr><td><b>Log</b></td><td>Was ist genau passiert?</td><td><code>ERROR timeout pasarela pedidoId=812</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="rejilla dos">
+      <div>
+        <span class="etq tenue">Strukturiertes Log (JSON) mit Korrelation</span>
+        <pre><code>{"ts":"2026-11-30T10:15:02Z","level":"WARN",
+ "service":"pedidos","traceId":"4bf92f3577b34da6",
+ "spanId":"00f067aa0ba902b7","pedidoId":"812",
+ "msg":"Erneuter Zahlungsversuch","intento":2}</code></pre>
+        <p class="tenue">Level: <b>ERROR</b> (Handlungsbedarf), <b>WARN</b> (anomal, aber abgefangen), <b>INFO</b> (Fachliche Events), <b>DEBUG</b> (Entwicklung). Nie personenbezogene Daten oder Tokens.</p>
+      </div>
+      <div>
+        <span class="etq tenue">Metriktypen</span>
+        <ul>
+          <li><b>Counter</b>: steigt nur (erstellte Bestellungen, Fehler).</li>
+          <li><b>Gauge</b>: aktueller Wert, der steigt und fällt (offene Warteschlange, Speicher).</li>
+          <li><b>Histogramm / Timer</b>: Verteilung der Dauern → Perzentile p50, p95, p99.</li>
+        </ul>
+        <p class="tenue"><b>RED</b> für Services: <b>R</b>ate, <b>E</b>rrors, <b>D</b>uration. <b>USE</b> für Ressourcen: <b>U</b>tilization, <b>S</b>aturation, <b>E</b>rrors.</p>
+      </div>
+    </div>
+    <pre data-archivo="PedidoService.java"><code>@Slf4j
+@Service
+public class PedidoService {
+  private final Counter pedidosCreados;
+  private final ObservationRegistry observations;
+
+  public PedidoService(MeterRegistry registry, ObservationRegistry observations) {
+    this.pedidosCreados = Counter.builder("tienda.pedidos.creados")
+        .tag("canal", "web")              // wenige Tags mit wenigen Werten
+        .register(registry);
+    this.observations = observations;
+  }
+
+  public Pedido crear(NuevoPedido nuevo) {
+    // Eine Observation erzeugt zugleich einen Timer (Metrik) und einen Span (Trace)
+    return Observation.createNotStarted("tienda.pedidos.crear", observations)
+        .observe(() -&gt; {
+          Pedido pedido = guardar(nuevo);
+          pedidosCreados.increment();
+          log.info("Pedido creado pedidoId={}", pedido.id());  // traceId steht im MDC
+          return pedido;
+        });
+  }
+}</code></pre>
+    <p class="tenue">Mit Spring Boot Actuator + Micrometer Tracing (Brücke zu OpenTelemetry) werden HTTP-Requests, JDBC und REST-Clients automatisch instrumentiert und die <code>traceId</code> ins Log aufgenommen. Die Daten werden per <b>OTLP</b> an einen Collector geschickt.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Tags mit hoher Kardinalität</b> in Metriken (<code>pedidoId</code>, <code>email</code>): Sie treiben den Speicherverbrauch des Metriksystems hoch. Das gehört in Logs oder Traces.</li>
+      <li><b>Nur den Mittelwert</b> der Latenz betrachten: Er versteckt die langsamen Fälle. Nutze p95/p99.</li>
+      <li><b>Den Kontext nicht propagieren</b> bei asynchronen Aufrufen oder Queues: Der Trace reißt in zwei Teile.</li>
+      <li><b>Freitext-Logs ohne Trace ID</b>: Unmöglich, einen Request über Services hinweg zu verfolgen.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://opentelemetry.io/docs/concepts/observability-primer/">OpenTelemetry · Observability primer</a><span>Grundkonzepte: Signale, Traces, Spans</span></li>
+      <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry · Traces</a><span>Anatomie eines Spans und Context Propagation</span></li>
+      <li><a href="https://opentelemetry.io/docs/languages/java/">OpenTelemetry für Java</a><span>Agent, SDK und automatische Instrumentierung</span></li>
+      <li><a href="https://docs.micrometer.io/micrometer/reference/">Micrometer · Dokumentation</a><span>Counter, Gauges, Timer, Histogramme und Observation API</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

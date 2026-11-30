@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logs en Java: SLF4J y Logback · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="logging-java">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Logs en Java: <span class="degradado">SLF4J</span> y Logback</h1>
+    <p class="lead">Escribir logs útiles: el nivel correcto, con contexto, sin datos personales y sin ruido.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>SLF4J</b> es la <b>fachada</b>: la API con la que escribes (<code>log.info(…)</code>). <b>Logback</b> es la <b>implementación</b> que decide formato y destino (consola, fichero, JSON). Spring Boot trae los dos ya configurados.</p>
+      <p>Un buen log tiene el <b>nivel</b> adecuado, usa <b>placeholders <code>{}</code></b>, incluye <b>contexto</b> (ids, operación) y un <b>correlation id</b> vía <b>MDC</b> para seguir una petición entre servicios. Y <b>nunca</b> lleva datos personales ni tokens. Es la base de la <a href="../observabilidad/index.html">observabilidad</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Tu código llama a la API SLF4J; Logback aplica el nivel mínimo, añade el MDC con el correlation id y escribe en consola o JSON. Niveles de más grave a menos: ERROR, WARN, INFO, DEBUG, TRACE">
+        <defs>
+          <marker id="lg-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="150" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="95" y="46" text-anchor="middle" font-weight="600">Tu código</text>
+        <text x="95" y="67" text-anchor="middle" class="t2" font-size="12">log.info("…{}", id)</text>
+        <rect x="210" y="20" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+        <text x="280" y="46" text-anchor="middle" font-weight="600">SLF4J</text>
+        <text x="280" y="67" text-anchor="middle" class="t2" font-size="12">fachada (API)</text>
+        <rect x="390" y="20" width="140" height="64" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="460" y="46" text-anchor="middle" font-weight="600">Logback</text>
+        <text x="460" y="67" text-anchor="middle" class="t2" font-size="12">nivel + MDC + formato</text>
+        <rect x="570" y="20" width="130" height="64" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="635" y="46" text-anchor="middle" font-weight="600">Salida</text>
+        <text x="635" y="67" text-anchor="middle" class="t2" font-size="12">consola / JSON</text>
+        <path d="M172,52 L208,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+        <path d="M352,52 L388,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+        <path d="M532,52 L568,52" stroke="var(--acento)" fill="none" marker-end="url(#lg-f)"/>
+
+        <rect x="20" y="110" width="680" height="30" rx="6" fill="none" stroke="var(--peligro)"/>
+        <text x="35" y="130" font-weight="600" fill="var(--peligro)">ERROR</text>
+        <text x="120" y="130" font-size="12">algo ha fallado y alguien debe actuar (alertable)</text>
+        <rect x="20" y="144" width="680" height="30" rx="6" fill="none" stroke="var(--aviso)"/>
+        <text x="35" y="164" font-weight="600" fill="var(--aviso)">WARN</text>
+        <text x="120" y="164" font-size="12">algo raro pero recuperado (reintento, valor por defecto)</text>
+        <rect x="20" y="178" width="680" height="30" rx="6" fill="none" stroke="var(--ok)"/>
+        <text x="35" y="198" font-weight="600" fill="var(--ok)">INFO</text>
+        <text x="120" y="198" font-size="12">eventos importantes (arranque, tarea creada) · nivel normal en producción</text>
+        <rect x="20" y="212" width="680" height="30" rx="6" fill="none" stroke="var(--borde)"/>
+        <text x="35" y="232" font-weight="600">DEBUG</text>
+        <text x="120" y="232" class="t2" font-size="12">detalle para desarrollo (TRACE: aún más fino) · apagado en producción</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="rejilla dos">
+      <div>
+        <span class="etq tenue">Mal</span>
+        <pre><code>log.info("Error: " + e.getMessage());   // nivel incorrecto, sin traza
+log.debug("Lista: " + tareas.toString()); // concatena aunque DEBUG esté apagado
+log.info("Login de " + email + " token " + token); // ¡datos personales y secreto!
+for (Tarea t : tareas) {
+  log.info("Procesando {}", t.id());    // 10.000 líneas
+}
+e.printStackTrace();                      // fuera del sistema de logs</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Bien</span>
+        <pre><code>log.error("No se pudo guardar la tarea. tareaId={}", id, e); // e al final
+log.debug("Tareas pendientes: {}", tareas.size());
+log.info("Login correcto. usuarioId={}", usuarioId);
+log.info("Procesadas {} tareas en {} ms", tareas.size(), ms); // una vez
+log.warn("Catálogo lento, uso caché. libroId={}", id);</code></pre>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab" data-titulo="Logger">
+        <pre data-archivo="TareaService.java"><code>@Slf4j   // Lombok: crea private static final Logger log = LoggerFactory.getLogger(…)
+@Service
+public class TareaService {
+
+  public Tarea crear(String titulo) {
+    Tarea t = repo.save(new Tarea(titulo));
+    log.info("Tarea creada. tareaId={}", t.id());
+    return t;
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="MDC / correlation id">
+        <pre data-archivo="CorrelationIdFilter.java"><code>@Component
+public class CorrelationIdFilter extends OncePerRequestFilter {
+
+  private static final String CABECERA = "X-Correlation-Id";
+  private static final String CLAVE_MDC = "correlationId";
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+      FilterChain chain) throws ServletException, IOException {
+    String id = Optional.ofNullable(req.getHeader(CABECERA))
+        .filter(v -&gt; v.matches("[a-zA-Z0-9-]{1,64}"))   // nada de saltos de línea
+        .orElse(UUID.randomUUID().toString());
+    MDC.put(CLAVE_MDC, id);            // a partir de aquí sale en cada línea de log
+    res.setHeader(CABECERA, id);
+    try {
+      chain.doFilter(req, res);
+    } finally {
+      MDC.remove(CLAVE_MDC);           // el hilo se reutiliza: limpiar siempre
+    }
+  }
+}</code></pre>
+        <pre data-archivo="MdcTaskDecorator.java"><code>// Copia el MDC a los hilos de un pool (@Async), que no lo heredan solos
+public class MdcTaskDecorator implements TaskDecorator {
+  @Override
+  public Runnable decorate(Runnable tarea) {
+    Map&lt;String, String&gt; contexto = MDC.getCopyOfContextMap();
+    return () -&gt; {
+      if (contexto != null) MDC.setContextMap(contexto);
+      try { tarea.run(); } finally { MDC.clear(); }
+    };
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Configuración">
+        <pre data-archivo="application.yml"><code>logging:
+  level:
+    root: INFO
+    com.ejemplo.tareas: DEBUG          # más detalle solo en tu paquete (en local)
+  pattern:
+    console: "%d %-5level [%X{correlationId}] %logger{36} - %msg%n"
+  structured:
+    format:
+      console: ecs                     # JSON para la plataforma de logs (sustituye al pattern)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Datos personales y secretos</b>: emails, DNI, teléfonos, contraseñas, tokens, números de tarjeta. Los logs se copian a muchos sitios y los lee mucha gente. Loguea <b>ids</b>, no datos (ver <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP</a>).</li>
+      <li><b>Perder la traza</b>: <code>log.error("Fallo: {}", e.getMessage())</code> no imprime el stack trace. Pasa la excepción como <b>último argumento</b>: <code>log.error("Fallo. id={}", id, e)</code>.</li>
+      <li><b>Logs dentro de bucles</b>: miles de líneas iguales que tapan lo importante y cuestan dinero. Resume al final (cuántos, cuánto tardó) o loguea solo los fallos.</li>
+      <li><b>Nivel incorrecto</b>: un error con <code>info</code> no salta en las alertas; un <code>error</code> por algo esperado (un 404 de usuario) genera falsas alarmas. <code>ERROR</code> = alguien tiene que actuar.</li>
+      <li><b>Concatenar con <code>+</code></b>: se construye el texto aunque el nivel esté apagado. Usa <code>{}</code>.</li>
+      <li><b>Loguear lo mismo en cada capa</b> antes de relanzar: el mismo error sale tres veces. Loguea donde se gestiona.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://www.slf4j.org/manual.html">SLF4J · User manual</a><span>API, placeholders y cómo pasar excepciones</span></li>
+      <li><a href="https://logback.qos.ch/manual/mdc.html">Logback · Mapped Diagnostic Context</a><span>MDC, hilos y patrones con <code>%X{…}</code></span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/logging.html">Spring Boot · Logging</a><span>Niveles por paquete, patrones y logs estructurados</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP · Logging Cheat Sheet</a><span>Qué registrar y qué no, inyección en logs</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

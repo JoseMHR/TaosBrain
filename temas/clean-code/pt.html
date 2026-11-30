@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código limpo · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="clean-code">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Código <span class="degradado">limpo</span></h1>
+    <p class="lead">Código que outra pessoa entende à primeira e pode mudar sem medo.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>O que é</h2>
+    <div class="que-es">
+      <p>O código lê-se muitas mais vezes do que se escreve. <b>Código limpo</b> é o que se entende sem esforço: <b>nomes que revelam intenção</b>, <b>funções pequenas</b> que fazem <b>uma só coisa</b>, <b>poucos parâmetros</b>, <b>sem efeitos secundários ocultos</b> e sem duplicados.</p>
+      <p>Não é uma lista de regras rígidas, mas um hábito: deixar cada ficheiro um pouco melhor do que o encontrou (<b>regra do boy scout</b>).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Antes: nomes crípticos, tudo misturado</span>
+          <pre><code>// calcula
+double calc(List&lt;Linea&gt; l, boolean f, String c) {
+  double t = 0;
+  for (Linea x : l) {
+    t += x.p * x.q;
+  }
+  if (f) {
+    t = t * 0.9;
+  }
+  if (c != null &amp;&amp; c.equals("VERANO")) {
+    t = t - 5;
+  }
+  log.info("total " + t);
+  repo.guardarTotal(t);   // ¡efeito oculto!
+  return t;
+}</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Depois: cada função diz o que faz</span>
+          <pre><code>private static final BigDecimal DESCUENTO_FIEL =
+    new BigDecimal("0.90");
+
+BigDecimal calcularTotal(Pedido pedido) {
+  BigDecimal subtotal = sumarLineas(pedido.lineas());
+  BigDecimal conFidelidad = aplicarFidelidad(
+      subtotal, pedido.cliente());
+  return pedido.cupon()
+      .map(c -&gt; c.aplicarA(conFidelidad))
+      .orElse(conFidelidad);
+}
+
+private BigDecimal sumarLineas(List&lt;Linea&gt; lineas) {
+  return lineas.stream()
+      .map(Linea::importe)
+      .reduce(BigDecimal.ZERO, BigDecimal::add);
+}
+
+private BigDecimal aplicarFidelidad(
+    BigDecimal importe, Cliente cliente) {
+  return cliente.esFiel()
+      ? importe.multiply(DESCUENTO_FIEL)
+      : importe;
+}
+// Guardar é responsabilidade de quem chama.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>Na prática</h2>
+    <div class="rejilla">
+      <div class="caja"><h3>Nomes</h3><p><code>diasDesdeUltimoPedido</code>, não <code>d</code>. Booleanos como pergunta: <code>esFiel</code>, <code>tieneStock</code>.</p></div>
+      <div class="caja"><h3>Funções</h3><p>Curtas, um só nível de abstração e <b>0-3 parâmetros</b>. Se precisar de mais, agrupe-os num objeto.</p></div>
+      <div class="caja"><h3>Sem surpresas</h3><p>Um <code>calcular</code> não guarda; um <code>get</code> não modifica. Nada de flags booleanas que mudam o que a função faz.</p></div>
+      <div class="caja"><h3>DRY com critério</h3><p>Elimine a lógica duplicada, mas não una duas coisas que apenas <b>se parecem</b>: se mudam por motivos distintos, deixe-as separadas.</p></div>
+      <div class="caja"><h3>Comentários</h3><p>Só para o <b>porquê</b> (uma decisão, uma restrição). Se explicam o quê, melhore o nome.</p></div>
+      <div class="caja"><h3>Boy scout</h3><p>Ao tocar um ficheiro, melhore algo pequeno: um nome, um método longo. Sem o misturar com mudanças funcionais grandes.</p></div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Code smells mais comuns</h2>
+    <ul>
+      <li><b>Método longo / classe grande</b>: faz demasiadas coisas. Extraia métodos ou classes.</li>
+      <li><b>Lista de parâmetros longa</b>: introduza um objeto parâmetro.</li>
+      <li><b>Código duplicado</b>: extraia a parte comum.</li>
+      <li><b>Números e strings mágicos</b>: use constantes com nome.</li>
+      <li><b>Obsessão por primitivos</b>: um <code>String email</code> por todo o lado pede um tipo <code>Email</code>.</li>
+      <li><b>Código morto e comentado</b>: apague-o, para isso existe o controlo de versões.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referências</h2>
+    <ul class="referencias">
+      <li><a href="https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884">R. C. Martin · Clean Code (livro)</a><span>A referência clássica: nomes, funções, comentários, smells</span></li>
+      <li><a href="https://refactoring.guru/es/refactoring/smells">Refactoring.Guru · Code smells</a><span>Catálogo de smells com a sua refatoração</span></li>
+      <li><a href="https://martinfowler.com/books/refactoring.html">M. Fowler · Refactoring</a><span>Como melhorar o design em passos pequenos e seguros</span></li>
+      <li><a href="https://martinfowler.com/bliki/BeckDesignRules.html">M. Fowler · Beck Design Rules</a><span>As quatro regras do design simples</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

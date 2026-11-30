@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optional · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="java-optional">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Java <span class="degradado">Optional</span></h1>
+    <p class="lead">Una scatola che può contenere un valore o arrivare vuota, invece di restituire <code>null</code>.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Cos'è</h2>
+    <div class="que-es">
+      <p><code>Optional&lt;T&gt;</code> è un <b>contenitore di zero o un valore</b>. Si usa come <b>tipo di ritorno</b> quando un metodo può non trovare nulla (<code>buscarPorEmail</code>), così chi lo chiama <b>è obbligato a pensare al caso vuoto</b>.</p>
+      <p>Invece di <code>if (x != null)</code> concateni <code>map</code>, <code>filter</code> e chiudi con <code>orElse</code>, <code>orElseGet</code> o <code>orElseThrow</code>. <b>Non</b> è pensato per campi, parametri o collezioni.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuale</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Due scatole Optional: una con un cliente che passa per map e restituisce la sua email, e una vuota che passa per map senza fare nulla e finisce nel valore di default di orElse">
+        <defs>
+          <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <g font-size="13" text-anchor="middle">
+          <!-- fila con valor -->
+          <text x="20" y="30" text-anchor="start" font-weight="700">Con valore</text>
+          <rect x="20" y="45" width="170" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="105" y="72">Optional.of(</text><text x="105" y="92" font-weight="700">cliente</text>
+          <line x1="192" y1="75" x2="262" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="228" y="65" class="t2">map(email)</text>
+          <rect x="265" y="45" width="190" height="60" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="360" y="72">Optional.of(</text><text x="360" y="92" font-weight="700">"ana@ejemplo.com"</text>
+          <line x1="457" y1="75" x2="537" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="497" y="65" class="t2">orElse("—")</text>
+          <rect x="540" y="45" width="200" height="60" rx="10" fill="var(--ok)" opacity=".2"/>
+          <text x="640" y="80" font-weight="700">"ana@ejemplo.com"</text>
+          <!-- fila vacía -->
+          <text x="20" y="145" text-anchor="start" font-weight="700">Vuoto</text>
+          <rect x="20" y="160" width="170" height="60" rx="10" fill="none" stroke="var(--borde)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="105" y="195">Optional.empty()</text>
+          <line x1="192" y1="190" x2="262" y2="190" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="228" y="180" class="t2">map(email)</text>
+          <rect x="265" y="160" width="190" height="60" rx="10" fill="none" stroke="var(--borde)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="360" y="187">Optional.empty()</text><text x="360" y="207" class="t2">map non viene eseguito</text>
+          <line x1="457" y1="190" x2="537" y2="190" stroke="var(--acento)" stroke-width="2" marker-end="url(#fo)"/>
+          <text x="497" y="180" class="t2">orElse("—")</text>
+          <rect x="540" y="160" width="200" height="60" rx="10" fill="var(--aviso)" opacity=".2"/>
+          <text x="640" y="195" font-weight="700">"—"</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In pratica</h2>
+    <pre data-archivo="ClienteService.java"><code>// Creare
+Optional&lt;Cliente&gt; a = Optional.of(cliente);         // falla se cliente è null
+Optional&lt;Cliente&gt; b = Optional.ofNullable(talVez);  // vuoto se è null
+Optional&lt;Cliente&gt; c = Optional.empty();
+
+// Consumare
+String email = repo.findByEmail(e)
+    .map(Cliente::email)
+    .filter(m -&gt; m.endsWith(".com"))
+    .orElse("senza-email");
+
+Cliente cli = repo.findById(id)
+    .orElseThrow(() -&gt; new ClienteNoEncontradoException(id));
+
+repo.findById(id).ifPresentOrElse(
+    this::enviarBienvenida,
+    () -&gt; log.warn("Cliente {} non esiste", id));
+
+// Concatenare metodi che restituiscono già Optional: flatMap
+Optional&lt;Direccion&gt; dir = repo.findById(id).flatMap(Cliente::direccionEnvio);
+
+// orElse valuta SEMPRE l'argomento; orElseGet solo se è vuoto
+Cliente def = opt.orElseGet(this::crearClienteInvitado);</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errori tipici</h2>
+    <ul>
+      <li><b><code>opt.get()</code> senza controllare</b>: lancia <code>NoSuchElementException</code>. Usa <code>orElseThrow()</code>, che dice la stessa cosa ma in modo esplicito.</li>
+      <li><b><code>if (opt.isPresent()) { opt.get() }</code></b>: è un <code>null</code> check mascherato. Preferisci <code>map</code>/<code>ifPresent</code>/<code>orElse</code>.</li>
+      <li><b>Restituire <code>null</code> in un metodo che restituisce <code>Optional</code></b>: rompe tutto il contratto. Restituisci <code>Optional.empty()</code>.</li>
+      <li><b><code>orElse(chiamataCostosa())</code></b>: viene eseguita anche se c'è un valore. Usa <code>orElseGet</code>.</li>
+      <li><b>Optional su campi, parametri o <code>Optional&lt;List&gt;</code></b>: non è serializzabile e complica l'API. Per le collezioni, restituisci una lista vuota.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html">Javadoc · Optional (Java 21)</a><span>Tutti i metodi e la nota ufficiale sul suo uso come tipo di ritorno</span></li>
+      <li><a href="https://dev.java/learn/api/streams/optionals/">dev.java · Using Optionals</a><span>Tutorial ufficiale con pattern corretti e sbagliati</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

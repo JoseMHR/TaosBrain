@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Principes SOLID · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="solid">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Principes <span class="degradado">SOLID</span></h1>
+    <p class="lead">Cinq idées pour que modifier une partie du code ne casse pas le reste.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>SOLID</b> désigne cinq principes de conception orientée objet popularisés par Robert C. Martin. Ils visent la même chose : des classes avec <b>une seule raison de changer</b>, qui <b>s'étendent sans être modifiées</b> et qui dépendent d'<b>abstractions</b>, pas de détails.</p>
+      <p>Ce sont des repères, pas des lois : applique-les quand le code commence à faire mal, pas par anticipation.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Les cinq lettres de SOLID avec leur idée : S, une seule raison de changer ; O, ouvert à l'extension et fermé à la modification ; L, les sous-types remplacent le type de base ; I, des interfaces petites et spécifiques ; D, dépendre d'abstractions">
+        <g text-anchor="middle">
+          <rect x="10" y="10" width="140" height="190" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="160" y="10" width="140" height="190" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="310" y="10" width="140" height="190" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="460" y="10" width="140" height="190" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <rect x="610" y="10" width="140" height="190" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <g font-size="56" font-weight="800" fill="var(--acento)">
+            <text x="80" y="80">S</text><text x="230" y="80">O</text><text x="380" y="80">L</text><text x="530" y="80">I</text><text x="680" y="80">D</text>
+          </g>
+          <g font-size="13" font-weight="700">
+            <text x="80" y="108">Single</text><text x="80" y="124">Responsibility</text>
+            <text x="230" y="108">Open /</text><text x="230" y="124">Closed</text>
+            <text x="380" y="108">Liskov</text><text x="380" y="124">Substitution</text>
+            <text x="530" y="108">Interface</text><text x="530" y="124">Segregation</text>
+            <text x="680" y="108">Dependency</text><text x="680" y="124">Inversion</text>
+          </g>
+          <g font-size="12" class="t2">
+            <text x="80" y="155" class="t2">Une seule raison</text><text x="80" y="171" class="t2">de changer</text>
+            <text x="230" y="155" class="t2">Étendre sans</text><text x="230" y="171" class="t2">modifier</text>
+            <text x="380" y="155" class="t2">Le sous-type sert</text><text x="380" y="171" class="t2">comme le parent</text>
+            <text x="530" y="155" class="t2">Petites</text><text x="530" y="171" class="t2">interfaces</text>
+            <text x="680" y="155" class="t2">Dépendre</text><text x="680" y="171" class="t2">d'abstractions</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="S · SRP">
+        <p>Une classe doit avoir <b>une seule raison de changer</b> (un seul « propriétaire » métier).</p>
+        <pre><code>// Mauvais : calcule, génère le PDF et envoie l'email
+class FacturaService { calcular(); generarPdf(); enviarEmail(); }
+
+// Bon : chaque classe change pour une raison différente
+class CalculadoraFactura { Factura calcular(Pedido p) { … } }
+class GeneradorPdf { byte[] generar(Factura f) { … } }
+class NotificadorEmail { void enviar(Cliente c, byte[] adjunto) { … } }</code></pre>
+      </div>
+      <div class="tab" data-titulo="O · OCP">
+        <p>Ajouter du comportement <b>sans toucher</b> au code qui fonctionne déjà.</p>
+        <pre><code>interface MetodoEnvio {
+  BigDecimal coste(Pedido pedido);
+}
+
+class EnvioEstandar implements MetodoEnvio { … }
+class EnvioExpres implements MetodoEnvio { … }
+// Nouveau mode = nouvelle classe ; sans toucher à un switch existant
+class RecogidaEnTienda implements MetodoEnvio { … }</code></pre>
+      </div>
+      <div class="tab" data-titulo="L · LSP">
+        <p>Un sous-type doit pouvoir être utilisé <b>là où le type de base est attendu</b>, sans surprise.</p>
+        <pre><code>// Mauvais : casse le contrat de List
+class ListaSoloLectura&lt;T&gt; extends ArrayList&lt;T&gt; {
+  @Override
+  public boolean add(T t) {
+    throw new UnsupportedOperationException();
+  }
+}
+
+// Bon : n'hérite pas ; n'expose que ce que tu peux garantir
+List&lt;Producto&gt; productos = List.copyOf(origen);</code></pre>
+      </div>
+      <div class="tab" data-titulo="I · ISP">
+        <p>Personne ne doit dépendre de <b>méthodes qu'il n'utilise pas</b>.</p>
+        <pre><code>// Mauvais : une interface obèse
+interface Repositorio { leer(); guardar(); borrar(); exportarCsv(); }
+
+// Bon : des interfaces selon le besoin
+interface LectorProductos { Optional&lt;Producto&gt; buscar(String id); }
+interface EscritorProductos { void guardar(Producto p); }</code></pre>
+      </div>
+      <div class="tab" data-titulo="D · DIP">
+        <p>La logique métier dépend d'<b>abstractions</b> ; les détails (BD, HTTP) les implémentent.</p>
+        <pre><code>class ReservarHabitacion {
+  private final Disponibilidad disponibilidad;   // interface
+
+  ReservarHabitacion(Disponibilidad disponibilidad) {
+    this.disponibilidad = disponibilidad;      // injectée
+  }
+}
+
+class DisponibilidadJpa implements Disponibilidad { … }</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Une interface pour tout</b> : une interface avec une seule implémentation et sans raison de changer ne fait qu'ajouter du bruit.</li>
+      <li><b>Confondre SRP et « une méthode par classe »</b> : c'est une raison de changer, pas une seule fonction.</li>
+      <li><b>L'héritage pour réutiliser du code</b> : il casse souvent LSP ; préfère la composition.</li>
+      <li><b>Croire que DIP, c'est juste utiliser Spring</b> : l'injection aide, mais l'essentiel est le sens dans lequel pointent les dépendances.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html">R. C. Martin · Solid Relevance</a><span>L'auteur explique chaque principe et pourquoi il reste d'actualité</span></li>
+      <li><a href="https://martinfowler.com/articles/dipInTheWild.html">martinfowler.com · DIP in the Wild</a><span>L'inversion de dépendances avec de vrais exemples de code</span></li>
+      <li><a href="https://refactoring.guru/es/design-patterns">Refactoring.Guru · Patrons de conception</a><span>Inclut les principes de conception sur lesquels reposent les patterns</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

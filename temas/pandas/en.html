@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pandas · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="pandas">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">pandas</span></h1>
+    <p class="lead">In-memory data tables: read, filter, group and export.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>pandas is the standard library for working with <b>tabular data</b> in Python. Its central object is the <b><code>DataFrame</code></b> (a table with named columns); each column is a <b><code>Series</code></b>.</p>
+      <p>You read a CSV/Excel/SQL source, <b>filter</b> rows, <b>select</b> columns, <b>group</b> with <code>groupby</code>, <b>join</b> tables with <code>merge</code> and export the result. Everything is vectorized: no loops.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <p><code>ventas.groupby("categoria").agg(total=("importe", "sum"), pedidos=("id", "count"))</code></p>
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Before: ventas (6 rows)</span>
+          <div class="tabla-scroll"><table>
+            <thead><tr><th>id</th><th>categoria</th><th>importe</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td style="color:var(--acento)">mugs</td><td>10</td></tr>
+              <tr><td>2</td><td style="color:var(--acento-2)">books</td><td>25</td></tr>
+              <tr><td>3</td><td style="color:var(--acento)">mugs</td><td>12</td></tr>
+              <tr><td>4</td><td style="color:var(--ok)">t-shirts</td><td>18</td></tr>
+              <tr><td>5</td><td style="color:var(--acento-2)">books</td><td>30</td></tr>
+              <tr><td>6</td><td style="color:var(--acento)">mugs</td><td>8</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div>
+          <span class="etq tenue">After: one row per group</span>
+          <div class="tabla-scroll"><table>
+            <thead><tr><th>categoria</th><th>total</th><th>pedidos</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--acento-2)">books</td><td>55</td><td>2</td></tr>
+              <tr><td style="color:var(--acento)">mugs</td><td>30</td><td>3</td></tr>
+              <tr><td style="color:var(--ok)">t-shirts</td><td>18</td><td>1</td></tr>
+            </tbody>
+          </table></div>
+          <p class="tenue">The grouping column becomes the <b>index</b> (use <code>.reset_index()</code> to turn it back into a column).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="informe.py"><code>import pandas as pd
+
+ventas = pd.read_csv("ventas.csv", parse_dates=["fecha"])
+ventas.head()           # first rows
+ventas.info()           # columns, types, nulls
+ventas.describe()       # statistics
+
+# Select columns
+ventas["importe"]                    # Series
+ventas[["id", "importe"]]            # DataFrame
+
+# Filter rows
+caras = ventas[ventas["importe"] &gt; 20]
+tazas_2026 = ventas[(ventas["categoria"] == "mugs") &amp; (ventas["fecha"].dt.year == 2026)]
+ventas.query("importe &gt; 20 and categoria == 'books'")
+ventas.loc[ventas["importe"] &gt; 20, ["id", "importe"]]   # rows + columns
+
+# New columns
+ventas["con_iva"] = ventas["importe"] * 1.21
+
+# Group
+resumen = (ventas.groupby("categoria")
+                 .agg(total=("importe", "sum"), media=("importe", "mean"))
+                 .reset_index()
+                 .sort_values("total", ascending=False))
+
+# Join with another table (like a SQL JOIN)
+productos = pd.read_csv("productos.csv")
+completo = ventas.merge(productos, on="producto_id", how="left")
+
+# Nulls and export
+completo = completo.fillna({"descuento": 0}).dropna(subset=["cliente"])
+resumen.to_csv("resumen.csv", index=False)</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Using <code>and</code>/<code>or</code> when filtering</b>: with Series you use <code>&amp;</code>, <code>|</code>, <code>~</code> and <b>parentheses</b> around each condition.</li>
+      <li><b>Chained assignment</b> (<code>df[df.x &gt; 0]["y"] = 1</code>): it may not modify anything. Use <code>df.loc[df.x &gt; 0, "y"] = 1</code>.</li>
+      <li><b>Looping over rows with <code>for</code> / <code>iterrows</code></b>: it is extremely slow; use column operations.</li>
+      <li><b>Forgetting <code>index=False</code></b> in <code>to_csv</code>: it adds an unnamed index column.</li>
+      <li><b>A <code>merge</code> that multiplies rows</b>: if the key is repeated on both sides, check it with <code>validate="many_to_one"</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas</a><span>Quick official tour of the essentials</span></li>
+      <li><a href="https://pandas.pydata.org/docs/user_guide/groupby.html">Group by: split-apply-combine</a><span>groupby, agg and transform in detail</span></li>
+      <li><a href="https://pandas.pydata.org/docs/user_guide/merging.html">Merge, join, concatenate</a><span>Joining and combining DataFrames</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

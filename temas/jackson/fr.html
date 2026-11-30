@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jackson : JSON en Java · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="jackson">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Jackson : <span class="degradado">JSON</span> en Java</h1>
+    <p class="lead">Convertir des objets Java en JSON et du JSON en objets, et contrôler la conversion avec des annotations.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>De quoi s'agit-il</h2>
+    <div class="que-es">
+      <p><b>Jackson</b> est la bibliothèque JSON par défaut de <a href="../spring-boot/index.html">Spring Boot</a>. Sa pièce centrale est l'<b><code>ObjectMapper</code></b> (dans Jackson 3, <code>JsonMapper</code>) : il <b>sérialise</b> (objet → JSON) et <b>désérialise</b> (JSON → objet).</p>
+      <p>Spring l'utilise automatiquement dans chaque <code>@RestController</code> et dans les clients HTTP. Vous y touchez pour <b>ajuster les noms</b> (<code>@JsonProperty</code>), <b>masquer des champs</b> (<code>@JsonIgnore</code>), <b>formater les dates</b> ou lire du JSON à la main. Il fonctionne avec des classes classiques et avec des <a href="../java-records/index.html">records</a>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Un record Persona avec nombre Ana et edad 30 est sérialisé en JSON avec writeValueAsString ; le JSON est désérialisé en Persona avec readValue">
+        <defs>
+          <marker id="jk-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="40" width="250" height="150" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="145" y="68" text-anchor="middle" font-weight="600">Objet Java</text>
+        <text x="40" y="100" font-family="monospace" font-size="13">record Persona(</text>
+        <text x="60" y="122" font-family="monospace" font-size="13">String nombre,</text>
+        <text x="60" y="144" font-family="monospace" font-size="13">int edad)</text>
+        <text x="40" y="172" class="t2" font-size="12">new Persona("Ana", 30)</text>
+
+        <rect x="450" y="40" width="250" height="150" rx="12" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="575" y="68" text-anchor="middle" font-weight="600">JSON</text>
+        <text x="470" y="100" font-family="monospace" font-size="13">{</text>
+        <text x="490" y="122" font-family="monospace" font-size="13">"nombre": "Ana",</text>
+        <text x="490" y="144" font-family="monospace" font-size="13">"edad": 30</text>
+        <text x="470" y="166" font-family="monospace" font-size="13">}</text>
+
+        <path d="M275,90 L445,90" stroke="var(--acento)" fill="none" marker-end="url(#jk-f)"/>
+        <text x="360" y="80" text-anchor="middle" font-size="12">sérialiser</text>
+        <text x="360" y="110" text-anchor="middle" class="t2" font-size="11">writeValueAsString</text>
+        <path d="M445,150 L275,150" stroke="var(--ok)" fill="none" marker-end="url(#jk-f)"/>
+        <text x="360" y="140" text-anchor="middle" font-size="12">désérialiser</text>
+        <text x="360" y="170" text-anchor="middle" class="t2" font-size="11">readValue</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Lire et écrire">
+        <pre data-archivo="EjemploJson.java"><code>// Dans Spring, injectez celui qui est déjà configuré ; pas de new à chaque usage
+private final ObjectMapper mapper;
+
+String json = mapper.writeValueAsString(new Persona("Ana", 30));
+// {"nombre":"Ana","edad":30}
+
+Persona p = mapper.readValue(json, Persona.class);
+p.nombre();   // "Ana"
+
+// Listes et génériques : TypeReference est nécessaire
+List&lt;Persona&gt; personas = mapper.readValue(jsonLista, new TypeReference&lt;List&lt;Persona&gt;&gt;() {});
+
+// Sans classe : arbre de nœuds
+JsonNode nodo = mapper.readTree(json);
+nodo.get("edad").asInt();   // 30</code></pre>
+      </div>
+      <div class="tab" data-titulo="Annotations">
+        <pre data-archivo="Libro.java"><code>@JsonInclude(JsonInclude.Include.NON_NULL)   // ne pas écrire les champs null
+@JsonIgnoreProperties(ignoreUnknown = true)   // ignorer les champs inconnus
+public record Libro(
+    @JsonProperty("book_title") String titulo,  // nom différent dans le JSON
+    String autor,
+    @JsonFormat(pattern = "yyyy-MM-dd") LocalDate publicado,
+    @JsonIgnore String notaInterna) {}          // n'apparaît jamais dans le JSON</code></pre>
+        <pre><code>{"book_title":"Don Quichotte","autor":"Cervantes","publicado":"1605-01-16"}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Configuration">
+        <pre data-archivo="application.yml"><code>spring:
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false   # déjà la valeur par défaut dans Spring Boot
+    property-naming-strategy: SNAKE_CASE  # nombreCompleto ↔ nombre_completo</code></pre>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Annotation</th><th>À quoi elle sert</th></tr></thead>
+        <tbody>
+          <tr><td><code>@JsonProperty("x")</code></td><td>Changer le nom du champ dans le JSON</td></tr>
+          <tr><td><code>@JsonIgnore</code></td><td>Ni lire ni écrire ce champ</td></tr>
+          <tr><td><code>@JsonInclude(NON_NULL)</code></td><td>Omettre les champs <code>null</code></td></tr>
+          <tr><td><code>@JsonIgnoreProperties(ignoreUnknown = true)</code></td><td>Ne pas échouer si arrivent des champs absents de la classe</td></tr>
+          <tr><td><code>@JsonFormat(pattern = …)</code></td><td>Format des dates et des nombres</td></tr>
+          <tr><td><code>@JsonCreator</code></td><td>Indiquer quel constructeur ou quelle factory utiliser à la lecture</td></tr>
+          <tr><td><code>@JsonAlias({"a", "b"})</code></td><td>Accepter plusieurs noms à la lecture</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Spring Boot 4 utilise <b>Jackson 3</b> : les packages passent de <code>com.fasterxml.jackson.databind</code> à <code>tools.jackson.databind</code>, <code>JsonMapper.builder()</code> est recommandé et les exceptions ne sont plus vérifiées (checked). Les annotations (<code>@JsonProperty</code>…) restent dans <code>com.fasterxml.jackson.annotation</code>.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs fréquentes</h2>
+    <ul>
+      <li><b>Créer un nouvel <code>ObjectMapper</code> à chaque appel</b> : c'est coûteux et on perd la configuration de Spring (dates, noms). Injectez le bean.</li>
+      <li><b>Des dates en nombres bizarres</b> : avec un mapper Jackson 2 non configuré, un <code>LocalDate</code> échoue ou sort sous la forme <code>[2026,11,30]</code>. Utilisez le mapper de Spring ou <code>@JsonFormat</code>.</li>
+      <li><b>Échouer à cause d'un nouveau champ</b> : avec un <code>new ObjectMapper()</code> fait main, si l'autre service ajoute un champ, une <code>UnrecognizedPropertyException</code> est levée (celui de Spring Boot le tolère). Utilisez le bean de Spring ou <code>ignoreUnknown</code> sur les modèles lus depuis l'extérieur.</li>
+      <li><b>Exposer des champs sensibles</b> : renvoyer directement l'entité expose des mots de passe ou des données internes. Utilisez un DTO avec le strict nécessaire ou <code>@JsonIgnore</code>.</li>
+      <li><b>Références circulaires</b> (auteur → livres → auteur) : boucle infinie à la sérialisation. Cassez le cycle avec des DTO ou <code>@JsonManagedReference</code>/<code>@JsonBackReference</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://github.com/FasterXML/jackson">Jackson (FasterXML)</a><span>Page du projet : modules, versions et documentation</span></li>
+      <li><a href="https://github.com/FasterXML/jackson-databind">jackson-databind</a><span>README sur l'utilisation d'<code>ObjectMapper</code>, l'arbre de nœuds et la configuration</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/features/json.html">Spring Boot · JSON</a><span>Autoconfiguration de Jackson, propriétés <code>spring.jackson.*</code> et Jackson 2 vs 3</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

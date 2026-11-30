@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git cheat sheet · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="git-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Git</span> cheat sheet</h1>
+    <p class="lead">Everyday commands and how to undo almost anything.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Git</b> keeps the history of changes to your files. Every change goes through four places: <b>your folder → staging (what's prepared) → local repository (the commits) → remote (GitHub, GitLab…)</b>.</p>
+      <p>Here you'll find only the everyday commands, with the simplest possible examples. Advanced topics have their own page.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 250" role="img" aria-label="The four Git areas: your folder, staging, local repository and remote. git add, git commit and git push move changes to the right; git pull brings them from the remote to your folder">
+        <defs>
+          <marker id="git-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+          <marker id="git-fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento-2)"/>
+          </marker>
+        </defs>
+        <text x="400" y="28" text-anchor="middle" font-size="14">Changes move from left to right</text>
+        <g font-size="13" text-anchor="middle" font-family="monospace">
+          <text x="198" y="80">git add</text>
+          <text x="405" y="80">git commit</text>
+          <text x="612" y="80">git push</text>
+        </g>
+        <g font-size="15" text-anchor="middle">
+          <rect x="10" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="95" y="125" font-weight="bold">Your folder</text>
+          <text x="95" y="145" class="t2" font-size="12">notas.txt edited</text>
+          <rect x="217" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="302" y="125" font-weight="bold">Staging</text>
+          <text x="302" y="145" class="t2" font-size="12">ready to save</text>
+          <rect x="424" y="95" width="170" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="509" y="125" font-weight="bold">Local repo</text>
+          <text x="509" y="145" class="t2" font-size="12">commits on your machine</text>
+          <rect x="631" y="95" width="160" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="711" y="125" font-weight="bold">Remote</text>
+          <text x="711" y="145" class="t2" font-size="12">origin (GitHub…)</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#git-fl)">
+          <path d="M180,130 L215,130"/>
+          <path d="M387,130 L422,130"/>
+          <path d="M594,130 L629,130"/>
+        </g>
+        <path d="M711,165 L711,200 L95,200 L95,167" stroke="var(--acento-2)" stroke-width="2" fill="none" marker-end="url(#git-fl2)"/>
+        <text x="400" y="222" text-anchor="middle" font-size="13" font-family="monospace">git pull   # brings what's new from the remote to your folder</text>
+        <text x="400" y="244" text-anchor="middle" font-size="12" class="t2">git status tells you which area each file is in</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Cheat sheet</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Configure (just once)</h3><pre><code>git config --global user.name "Ana"
+git config --global user.email ana@ejemplo.com
+git config --global init.defaultBranch main
+git config --list              # show the configuration</code></pre><ul><li>The name and email appear in every commit you make.</li></ul></div>
+
+      <div class="caja"><h3>Start a repository</h3><pre><code>git init                       # turns the folder into a repo
+git clone URL                  # downloads an existing repo
+git clone URL mi-carpeta       # ... into another folder</code></pre></div>
+
+      <div class="caja"><h3>See what changed</h3><pre><code>git status                     # what has changed
+git diff                       # changes not yet added
+git diff --staged              # changes already added
+git diff notas.txt             # only one file</code></pre><ul><li>Run <code>git status</code> before every commit: it tells you what will be saved.</li></ul></div>
+
+      <div class="caja"><h3>Save changes (commit)</h3><pre><code>git add notas.txt              # stage one file
+git add .                      # stage everything here
+git commit -m "Add the greeting"
+git commit -am "Fix a typo"    # add + commit
+                               # (only files Git already tracks)</code></pre><ul><li>A short message that says <b>what</b> the change does.</li></ul></div>
+
+      <div class="caja"><h3>History</h3><pre><code>git log                        # commits, newest first
+git log --oneline              # one per line
+git log --oneline --graph      # with the branch graph
+git log notas.txt              # commits for one file
+git show a1b2c3d               # what changed in that commit</code></pre><ul><li><code>a1b2c3d</code> is a commit's identifier (hash); it shows up in <code>git log --oneline</code>.</li></ul></div>
+
+      <div class="caja"><h3>Branches</h3><pre><code>git branch                     # list (* = current one)
+git switch -c mi-rama          # create and switch to it
+git switch main                # switch to main
+git branch -d mi-rama          # delete (already merged)</code></pre><ul><li>A branch is a separate line of work: you experiment without touching <code>main</code>.</li></ul></div>
+
+      <div class="caja"><h3>Push and pull (remote)</h3><pre><code>git remote -v                  # where origin points to
+git pull                       # fetch and merge what's new
+git push                       # upload your commits
+git push -u origin mi-rama     # first push of a branch
+git fetch                      # fetch without touching your branch</code></pre></div>
+
+      <div class="caja"><h3>Combine branches (merge)</h3><pre><code>git switch main
+git pull                       # main up to date
+git merge mi-rama              # brings in the changes from mi-rama
+git push</code></pre><ul><li>In a team you usually merge through a <b>pull request</b> on GitHub/GitLab, not by hand.</li></ul></div>
+
+      <div class="caja"><h3>Update your branch (rebase)</h3><pre><code>git switch mi-rama
+git rebase main                # your commits, on top of main
+git pull --rebase              # pull without a merge commit
+git rebase --abort             # I got lost: go back</code></pre><ul><li><b>merge</b> joins both histories; <b>rebase</b> leaves them in a straight line.</li><li>Don't rebase a branch that others already use.</li></ul></div>
+
+      <div class="caja"><h3>Conflicts</h3><pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Hello
+=======
+Hello, world
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; mi-rama
+
+# keep the right text, remove the markers and:
+git add notas.txt
+git merge --continue           # or: git rebase --continue
+git merge --abort              # cancel and go back</code></pre><ul><li>On top, what you had; below, what's coming in.</li></ul></div>
+
+      <div class="caja"><h3>Save half-done work (stash)</h3><pre><code>git stash                      # puts your changes aside
+git switch main                # ... do something else ...
+git switch mi-rama
+git stash pop                  # gets the changes back
+git stash list                 # show what's set aside</code></pre></div>
+
+      <div class="caja"><h3>Undo before committing</h3><pre><code>git restore notas.txt          # discards the file's changes
+git restore --staged notas.txt # undoes the add (deletes nothing)</code></pre><ul><li>Careful: <code>git restore notas.txt</code> loses whatever you hadn't saved.</li></ul></div>
+
+      <div class="caja"><h3>Undo a commit</h3><pre><code>git commit --amend -m "Add the greeting"  # changes the message
+git commit --amend --no-edit   # adds something you forgot
+git reset --soft HEAD~1        # removes the last commit,
+                               # the changes stay
+git revert a1b2c3d             # new commit that cancels it</code></pre><ul><li><code>--amend</code> and <code>reset</code>: only if you have <b>not yet</b> pushed.</li><li>If you already pushed it, use <code>revert</code>.</li></ul></div>
+
+      <div class="caja"><h3>Dangerous commands</h3><pre><code>git reset --hard HEAD~1        # deletes the last commit
+                               # AND your unsaved changes
+git push --force-with-lease    # overwrites the remote</code></pre><ul><li><b>Warning:</b> <code>reset --hard</code> has no recycle bin; run <code>git status</code> first.</li><li><code>push --force</code> can wipe out other people's work: only on your own branch and knowing what you're doing.</li></ul></div>
+
+      <div class="caja"><h3>Recover after a disaster</h3><pre><code>git reflog                     # everything you've done
+git switch -c rescate a1b2c3d  # branch from that point</code></pre><ul><li><code>reflog</code> is your repo's "move log": use it to rescue a commit you thought was lost.</li></ul></div>
+
+      <div class="caja"><h3>.gitignore</h3><pre><code># files Git should not track
+*.log
+.env
+node_modules/
+fotos/</code></pre><ul><li>If the file was already in Git: <code>git rm --cached notas.txt</code> (keeps it on your disk).</li></ul></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://git-scm.com/book/es/v2">Pro Git (in Spanish)</a><span>The official book, free: from the basics to branches and rebase</span></li>
+      <li><a href="https://git-scm.com/docs">Git · Reference</a><span>Manual for every command and its options</span></li>
+      <li><a href="https://git-scm.com/docs/git-reflog">git reflog</a><span>How to recover "lost" commits and branches</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

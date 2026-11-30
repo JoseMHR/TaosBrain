@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experience APIs (BFF) · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="bff">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Experience APIs <span class="degradado">(BFF)</span></h1>
+    <p class="lead">An API tailored to one screen: it orchestrates several business APIs and gives the front end exactly what it renders.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>A <b>BFF</b> (<i>Backend For Frontend</i>) or <b>experience API</b> is a service designed for <b>one specific channel or screen</b>. It receives a single call from the front end, <b>calls several business APIs in parallel</b> (people, books, grades…), combines the results and returns JSON in exactly the shape the screen needs.</p>
+      <p>Business APIs are <b>generic and reusable</b>; the BFF is <b>specific</b> and holds no business rules, only orchestration and adaptation.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 280" role="img" aria-label="The My profile screen makes a single GET /perfil call to the BFF; the BFF calls the people API, the books API and the grades API in parallel, and returns a single JSON with name, borrowed books and average grade; the grades API is served from a cache">
+        <defs>
+          <marker id="bf-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="15" y="80" width="150" height="120" rx="12" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1.5"/>
+        <text x="90" y="105" text-anchor="middle" font-size="13" font-weight="700">Screen</text>
+        <text x="90" y="122" text-anchor="middle" font-size="12">"My profile"</text>
+        <text x="90" y="148" text-anchor="middle" font-size="11" class="t2">Ana · 30 years old</text>
+        <text x="90" y="165" text-anchor="middle" font-size="11" class="t2">2 books borrowed</text>
+        <text x="90" y="182" text-anchor="middle" font-size="11" class="t2">average grade 8.5</text>
+
+        <rect x="270" y="80" width="190" height="120" rx="12" fill="var(--panel)" stroke="var(--acento)" stroke-width="2"/>
+        <text x="365" y="110" text-anchor="middle" font-size="14" font-weight="700">Profile BFF</text>
+        <text x="365" y="132" text-anchor="middle" font-size="11" class="t2">GET /perfil</text>
+        <text x="365" y="155" text-anchor="middle" font-size="11" class="t2">parallel calls</text>
+        <text x="365" y="172" text-anchor="middle" font-size="11" class="t2">+ combines + adapts</text>
+
+        <g stroke="var(--acento)" stroke-width="1.8" marker-end="url(#bf-fl)" fill="none">
+          <line x1="165" y1="140" x2="266" y2="140"/>
+          <line x1="460" y1="110" x2="556" y2="52"/>
+          <line x1="460" y1="140" x2="556" y2="140"/>
+          <line x1="460" y1="170" x2="556" y2="228"/>
+        </g>
+        <text x="215" y="130" text-anchor="middle" font-size="10" class="t2">1 call</text>
+
+        <g fill="var(--panel-2)" stroke="var(--ok)" stroke-width="1.5">
+          <rect x="560" y="28" width="185" height="48" rx="8"/>
+          <rect x="560" y="116" width="185" height="48" rx="8"/>
+          <rect x="560" y="204" width="185" height="48" rx="8"/>
+        </g>
+        <text x="652" y="49" text-anchor="middle" font-size="12" font-weight="600">People API</text>
+        <text x="652" y="66" text-anchor="middle" font-size="10" class="t2">GET /v1/personas/42</text>
+        <text x="652" y="137" text-anchor="middle" font-size="12" font-weight="600">Books API</text>
+        <text x="652" y="154" text-anchor="middle" font-size="10" class="t2">GET /v1/prestamos?persona=42</text>
+        <text x="652" y="225" text-anchor="middle" font-size="12" font-weight="600">Grades API</text>
+        <text x="652" y="242" text-anchor="middle" font-size="10" class="t2">5 min cache</text>
+        <text x="380" y="240" text-anchor="middle" font-size="11" class="t2">Business APIs:</text>
+        <text x="380" y="256" text-anchor="middle" font-size="11" class="t2">generic and reusable</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="ObtenerPerfilUsecase.java"><code>public Perfil ejecutar(String personaId) {
+  // The three calls don't depend on each other: run them in parallel
+  CompletableFuture&lt;Persona&gt; persona =
+      CompletableFuture.supplyAsync(() -&gt; personas.obtener(personaId), executor);
+  CompletableFuture&lt;List&lt;Libro&gt;&gt; libros =
+      CompletableFuture.supplyAsync(() -&gt; prestamos.deLaPersona(personaId), executor);
+  CompletableFuture&lt;Double&gt; nota =
+      CompletableFuture.supplyAsync(() -&gt; notas.media(personaId), executor);
+
+  CompletableFuture.allOf(persona, libros, nota).join();
+  return new Perfil(persona.join(), libros.join(), nota.join());
+}</code></pre>
+    <p>If a call <b>depends</b> on the result of another (it needs the id returned by the first one), it goes <b>in sequence</b>, not in parallel. Total time becomes that of the slowest call instead of the sum.</p>
+
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Business API</th><th>Experience API (BFF)</th></tr></thead>
+        <tbody>
+          <tr><td>Designed for</td><td>A domain resource (people, books)</td><td>A screen or channel (web, mobile)</td></tr>
+          <tr><td>Reuse</td><td>High: many consumers use it</td><td>Low: one main consumer</td></tr>
+          <tr><td>Logic</td><td>Business rules and data</td><td>Orchestrate, combine, trim, adapt formats</td></tr>
+          <tr><td>Changes when…</td><td>The business changes</td><td>The screen design changes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><b>Cache</b>: data that rarely changes (catalogues, texts, today's grades) is stored with a TTL in <a href="../redis-cache/index.html">Redis</a> so you don't call every time.</li>
+      <li><b>Partial failures</b>: if the grades API doesn't respond, it's better to return the profile without the grade than a total error. Timeouts and a circuit breaker on every call (<a href="../resiliencia/index.html">resilience</a>).</li>
+      <li>In front there is usually an <a href="../api-gateway/index.html">API Gateway</a> that authenticates; the BFF propagates the token or uses its own credentials.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Putting business rules in the BFF</b>: they end up duplicated in the web BFF and the mobile BFF.</li>
+      <li><b>Sequential calls that could run in parallel</b>: the screen takes the sum of all of them.</li>
+      <li><b>Parallelising what depends on something else</b>: if the second call needs the result of the first, don't make it async.</li>
+      <li><b>A "do-everything" BFF</b>: if it serves every screen, it turns into yet another generic API.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://samnewman.io/patterns/architectural/bff/">Sam Newman · Backends For Frontends</a><span>The article that popularised the pattern</span></li>
+      <li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends">Microsoft · Backends for Frontends pattern</a><span>When to use it and issues to watch out for</span></li>
+      <li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html">Java · CompletableFuture</a><span>supplyAsync, allOf, thenCombine for parallel calls</span></li>
+    </ul>
+    <p class="tenue">Related: <a href="../microservicios/index.html">Microservices</a> · <a href="../java-concurrencia/index.html">Java concurrency</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

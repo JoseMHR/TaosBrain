@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The basics summarized: HTML, CSS and JS · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="web-chuleta">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>HTML, CSS and JS: <span class="degradado">the basics</span></h1>
+    <p class="lead">The page for when you can't remember how to do something simple in HTML, CSS or JavaScript.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>HTML</b> says what is on the page (a heading, a paragraph, a button), <b>CSS</b> how it looks (colors, sizes, position) and <b>JavaScript</b> what it does (react to a click, change a text, fetch data).</p>
+      <p>What you use every day in all three, with the simplest possible examples: a heading, a paragraph, a button and a list of fruits.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 520 300" role="img" aria-label="CSS box model: margin on the outside, then border, padding and the content in the center">
+        <rect x="10" y="10" width="500" height="280" rx="8" fill="none" stroke="var(--aviso)" stroke-dasharray="6 4"/>
+        <text x="24" y="34">margin</text>
+        <text x="24" y="52" class="t2">space outside the border</text>
+        <rect x="70" y="64" width="380" height="200" rx="6" fill="var(--panel-2)" stroke="var(--peligro)" stroke-width="4"/>
+        <text x="84" y="88">border</text>
+        <rect x="100" y="100" width="320" height="140" rx="4" fill="none" stroke="var(--acento-2)" stroke-dasharray="4 3"/>
+        <text x="112" y="122">padding</text>
+        <text x="112" y="138" class="t2">space inside</text>
+        <rect x="170" y="150" width="180" height="70" rx="4" fill="var(--acento)" fill-opacity=".25" stroke="var(--acento)"/>
+        <text x="260" y="182" text-anchor="middle">content</text>
+        <text x="260" y="202" text-anchor="middle" class="t2">"Hello" · width × height</text>
+      </svg>
+      <p class="tenue">Every HTML element is a box like this. With <code>box-sizing: border-box</code>, the <code>width</code> already includes padding and border (easier to calculate).</p>
+    </div>
+  </section>
+
+  <section id="chuleta" class="ficha-bloque">
+    <h2>Cheat sheet</h2>
+    <div class="chuleta-rejilla">
+
+      <div class="caja"><h3>Minimal HTML page</h3><pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport"
+    content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;My page&lt;/title&gt;
+  &lt;link rel="stylesheet" href="estilos.css"&gt;
+  &lt;script src="app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><ul><li><code>&lt;head&gt;</code>: page data (not visible). <code>&lt;body&gt;</code>: what you see.</li><li><code>defer</code>: the JS runs once the HTML has loaded.</li></ul></div>
+
+      <div class="caja"><h3>Basic tags</h3><pre><code>&lt;h1&gt;Heading&lt;/h1&gt;  &lt;h2&gt;Subheading&lt;/h2&gt;
+&lt;p&gt;A paragraph with &lt;b&gt;bold&lt;/b&gt;.&lt;/p&gt;
+&lt;ul&gt;
+  &lt;li&gt;Apple&lt;/li&gt;
+  &lt;li&gt;Banana&lt;/li&gt;
+  &lt;li&gt;Orange&lt;/li&gt;
+&lt;/ul&gt;                    &lt;!-- &lt;ol&gt; = numbered --&gt;
+&lt;a href="otra.html"&gt;Go to another page&lt;/a&gt;
+&lt;img src="gato.jpg" alt="A cat"&gt;
+&lt;button&gt;Click&lt;/button&gt;
+&lt;br&gt;  &lt;!-- line break --&gt;</code></pre><ul><li>Almost all of them open and close (<code>&lt;p&gt;…&lt;/p&gt;</code>); <code>&lt;img&gt;</code> and <code>&lt;br&gt;</code> don't.</li></ul></div>
+
+      <div class="caja"><h3>Page structure</h3><pre><code>&lt;header&gt;header&lt;/header&gt;
+&lt;nav&gt;menu&lt;/nav&gt;
+&lt;main&gt;
+  &lt;section&gt;a section&lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;footer&lt;/footer&gt;
+
+&lt;div&gt;generic box&lt;/div&gt;
+&lt;span&gt;piece of text&lt;/span&gt;</code></pre><ul><li>Use the tag with meaning if one exists; <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code> only if not.</li><li>Only one <code>&lt;h1&gt;</code> per page.</li></ul></div>
+
+      <div class="caja"><h3>Attributes</h3><pre><code>&lt;p id="saludo"&gt;Hello&lt;/p&gt;          &lt;!-- unique --&gt;
+&lt;p class="aviso grande"&gt;Careful&lt;/p&gt;   &lt;!-- reusable --&gt;
+&lt;img src="gato.jpg" alt="A cat"&gt;
+&lt;a href="https://ejemplo.com" target="_blank"&gt;Website&lt;/a&gt;
+&lt;button disabled&gt;Not available&lt;/button&gt;
+&lt;li data-color="rojo"&gt;Apple&lt;/li&gt;</code></pre><ul><li><code>alt</code> describes the image for people who can't see it (always include it).</li><li><code>data-*</code>: your own data; in JS, <code>li.dataset.color</code> → <code>"rojo"</code>.</li></ul></div>
+
+      <div class="caja"><h3>Forms</h3><pre><code>&lt;form&gt;
+  &lt;label for="nombre"&gt;Name&lt;/label&gt;
+  &lt;input id="nombre" type="text" required&gt;
+
+  &lt;input type="email" placeholder="ana@example.com"&gt;
+  &lt;input type="number" min="0"&gt;
+  &lt;input type="checkbox"&gt; I agree
+
+  &lt;select&gt;
+    &lt;option&gt;Apple&lt;/option&gt;
+    &lt;option&gt;Banana&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;textarea&gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;</code></pre><ul><li>Each field with its own <code>&lt;label&gt;</code> (the <code>for</code> points to the <code>id</code>).</li><li><code>required</code>: the browser won't submit the form if it is empty.</li></ul></div>
+
+      <div class="caja"><h3>CSS: rules and selectors</h3><pre><code>h1 { color: blue; }           /* every h1 */
+.aviso { color: red; }        /* class="aviso" */
+#saludo { font-size: 20px; }  /* id="saludo" */
+ul li { margin: 4px; }        /* li inside ul */
+h1, h2 { font-family: sans-serif; }
+button:hover { background: yellow; }  /* mouse over it */
+li:first-child { font-weight: bold; } /* the first one */</code></pre><ul><li>If two rules clash, the more specific one wins (<code>#id</code> &gt; <code>.class</code> &gt; tag); if they tie, the last one wins.</li></ul></div>
+
+      <div class="caja"><h3>Colors and text</h3><pre><code>p {
+  color: #333;                 /* text color */
+  background-color: #f5f5f5;   /* background */
+  font-size: 16px;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  text-align: center;          /* left, right */
+  line-height: 1.5;
+}
+/* colors: red  #ff0000  rgb(255, 0, 0) */</code></pre></div>
+
+      <div class="caja"><h3>Box model</h3><pre><code>* { box-sizing: border-box; }
+.caja {
+  width: 300px;
+  padding: 16px;           /* space inside */
+  border: 1px solid #ccc;
+  border-radius: 8px;      /* rounded corners */
+  margin: 16px auto;       /* outside; auto = center */
+}</code></pre><ul><li><code>margin: 8px 16px</code> = 8 top/bottom and 16 on the sides.</li></ul></div>
+
+      <div class="caja"><h3>display and flex</h3><pre><code>display: block;    /* takes the whole line (p, div) */
+display: inline;   /* flows in the line (span, a) */
+display: none;     /* hidden */
+
+.fila {
+  display: flex;               /* children in a row */
+  gap: 10px;                   /* spacing */
+  justify-content: center;     /* horizontally */
+  align-items: center;         /* vertically */
+}
+.columna { display: flex; flex-direction: column; }</code></pre><ul><li>More in <a href="../flexbox-grid/index.html">Flexbox and Grid</a>.</li></ul></div>
+
+      <div class="caja"><h3>Units and mobile</h3><pre><code>width: 300px;     /* fixed */
+width: 50%;       /* half of the container */
+font-size: 1.5rem;  /* 1.5 times the base font size */
+height: 100vh;    /* the full window height */
+
+/* on screens 768px or wider */
+@media (min-width: 768px) {
+  h1 { font-size: 40px; }
+}</code></pre><ul><li><code>@media</code> applies styles depending on the screen size.</li></ul></div>
+
+      <div class="caja"><h3>JS: variables and types</h3><pre><code>const nombre = "Ana";    // text (doesn't change)
+let edad = 30;           // number (can change)
+edad = 31;
+const activo = true;     // boolean
+let nada = null;         // empty on purpose
+let x;                   // undefined (no value)
+typeof nombre;           // "string"
+Number("5");             // 5
+String(5);               // "5"</code></pre><ul><li>Use <code>const</code> whenever you can and <code>let</code> if you are going to change it. Forget about <code>var</code>.</li></ul></div>
+
+      <div class="caja"><h3>Operators and conditions</h3><pre><code>5 + 3;       // 8
+7 % 2;       // 1 (remainder)
+"Hello " + nombre;   // "Hello Ana"
+5 === 5;     // true
+5 === "5";   // false (different type)
+&amp;&amp; (and)   || (or)   ! (not)
+
+if (edad &gt;= 18) {
+  console.log("Adult");
+} else {
+  console.log("Minor");
+}
+const tipo = edad &gt;= 18 ? "adult" : "minor";</code></pre><ul><li>Always compare with <code>===</code> and <code>!==</code> (never <code>==</code>).</li></ul></div>
+
+      <div class="caja"><h3>Strings</h3><pre><code>const s = "Hello world";
+s.length;                 // 11
+s.toUpperCase();          // "HELLO WORLD"
+s.includes("world");      // true
+s.slice(0, 5);            // "Hello"
+s.split(" ");             // ["Hello", "world"]
+s.trim();                 // removes spaces at both ends
+`${nombre} is ${edad} years old`;   // "Ana is 30 years old"</code></pre><ul><li>With backticks (<code>`</code>) you insert variables with <code>${…}</code>.</li></ul></div>
+
+      <div class="caja"><h3>Arrays</h3><pre><code>const frutas = ["Apple", "Banana", "Orange"];
+frutas[0];                // "Apple"
+frutas.length;            // 3
+frutas.push("Pear");      // adds to the end
+frutas.includes("Banana");  // true
+frutas.indexOf("Orange");   // 2
+frutas.join(", ");        // "Apple, Banana, Orange, Pear"
+
+const numeros = [1, 2, 3, 4];
+numeros.map(n =&gt; n * 2);         // [2, 4, 6, 8]
+numeros.filter(n =&gt; n &gt; 2);      // [3, 4]
+numeros.find(n =&gt; n &gt; 2);        // 3</code></pre></div>
+
+      <div class="caja"><h3>Objects</h3><pre><code>const persona = { nombre: "Ana", edad: 30 };
+persona.nombre;           // "Ana"
+persona.edad = 31;        // change
+persona.ciudad = "Madrid";  // add
+const { nombre, edad } = persona;   // extract into variables
+Object.keys(persona);     // ["nombre", "edad", "ciudad"]
+
+const personas = [
+  { nombre: "Ana", edad: 30 },
+  { nombre: "Luis", edad: 25 },
+];
+personas[1].nombre;       // "Luis"</code></pre></div>
+
+      <div class="caja"><h3>Loops and functions</h3><pre><code>for (const fruta of frutas) {
+  console.log(fruta);     // Apple, Banana, Orange
+}
+for (let i = 0; i &lt; 3; i++) {
+  console.log(i);         // 0 1 2
+}
+
+function sumar(a, b) {
+  return a + b;
+}
+const restar = (a, b) =&gt; a - b;   // arrow function
+sumar(2, 3);              // 5
+restar(5, 2);             // 3</code></pre></div>
+
+      <div class="caja"><h3>DOM and events</h3><pre><code>&lt;h1 id="titulo"&gt;Hello&lt;/h1&gt;
+&lt;button id="boton"&gt;Click&lt;/button&gt;
+&lt;ul id="lista"&gt;&lt;/ul&gt;
+
+const titulo = document.querySelector("#titulo");
+const boton = document.querySelector("#boton");
+
+boton.addEventListener("click", () =&gt; {
+  titulo.textContent = "Clicked!";
+  titulo.classList.add("rojo");   // remove, toggle
+});
+
+const li = document.createElement("li");
+li.textContent = "Apple";
+document.querySelector("#lista").append(li);</code></pre><ul><li><code>querySelector</code> uses the same selectors as CSS; <code>querySelectorAll</code> returns all of them.</li><li>With user text, use <code>textContent</code>, not <code>innerHTML</code> (it prevents code injection).</li></ul></div>
+
+      <div class="caja"><h3>fetch and JSON</h3><pre><code>async function cargar() {
+  const resp = await fetch("frutas.json");
+  if (!resp.ok) throw new Error("Error " + resp.status);
+  const frutas = await resp.json();   // ["Apple", …]
+  console.log(frutas);
+}
+
+JSON.stringify({ nombre: "Ana" });  // '{"nombre":"Ana"}'
+JSON.parse('{"nombre":"Ana"}');     // { nombre: "Ana" }</code></pre><ul><li><code>fetch</code> requests data from the server; <code>await</code> waits for the response without blocking the page.</li><li>A 404 or 500 doesn't throw an error: check <code>resp.ok</code>.</li></ul></div>
+
+    </div>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://developer.mozilla.org/es/docs/Learn_web_development">MDN · Learn web development</a><span>A complete HTML, CSS and JS course from scratch</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN · HTML</a><span>Reference for every tag and attribute</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS">MDN · CSS</a><span>Properties, selectors, units and guides</span></li>
+      <li><a href="https://web.dev/learn/accessibility">web.dev · Learn Accessibility</a><span>Practical accessibility: alt, label, ARIA, focus</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

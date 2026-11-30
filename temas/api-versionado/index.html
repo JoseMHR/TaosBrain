@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Versionado y compatibilidad de APIs · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="api-versionado">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Versionado y <span class="degradado">compatibilidad</span> de APIs</h1>
+    <p class="lead">v1, v2 y qué cambios rompen a los clientes (y cuáles no).</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Una API es un <b>contrato</b>: hay clientes que ya la usan y no despliegan a la vez que tú. Un cambio <b>compatible</b> (añadir un campo opcional) no les afecta; un cambio <b>incompatible</b> o <i>breaking change</i> (quitar, renombrar o cambiar el tipo de un campo) les rompe.</p>
+      <p>Para los incompatibles se publica una <b>versión nueva</b> (<code>/v2</code>) que convive con la antigua durante un tiempo, se <b>anuncia la deprecación</b> de la vieja y se retira cuando ya nadie la usa.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Línea de tiempo: la v1 se publica, recibe cambios compatibles 1.1 y 1.2, se publica la v2 con un cambio incompatible, ambas conviven, la v1 se marca como deprecada con fecha de retirada y finalmente se apaga">
+        <line x1="30" y1="70" x2="730" y2="70" stroke="var(--borde)" stroke-width="2"/>
+        <g fill="var(--panel)" stroke-width="2">
+          <circle cx="60" cy="70" r="9" stroke="var(--ok)"/>
+          <circle cx="170" cy="70" r="7" stroke="var(--ok)"/>
+          <circle cx="270" cy="70" r="7" stroke="var(--ok)"/>
+          <circle cx="400" cy="70" r="9" stroke="var(--acento)"/>
+          <circle cx="540" cy="70" r="9" stroke="var(--aviso)"/>
+          <circle cx="690" cy="70" r="9" stroke="var(--peligro)"/>
+        </g>
+        <text x="60" y="45" text-anchor="middle" font-size="12" font-weight="700">v1.0</text>
+        <text x="170" y="45" text-anchor="middle" font-size="12">v1.1</text>
+        <text x="270" y="45" text-anchor="middle" font-size="12">v1.2</text>
+        <text x="400" y="45" text-anchor="middle" font-size="12" font-weight="700">v2.0</text>
+        <text x="540" y="45" text-anchor="middle" font-size="12">v1 deprecada</text>
+        <text x="690" y="45" text-anchor="middle" font-size="12">v1 retirada</text>
+        <text x="60" y="95" text-anchor="middle" font-size="10" class="t2">publicada</text>
+        <text x="170" y="95" text-anchor="middle" font-size="10" class="t2">+ email opcional</text>
+        <text x="270" y="95" text-anchor="middle" font-size="10" class="t2">+ filtro ?edad=</text>
+        <text x="400" y="95" text-anchor="middle" font-size="10" class="t2">nombre → nombreCompleto</text>
+        <text x="540" y="95" text-anchor="middle" font-size="10" class="t2">Deprecation + Sunset</text>
+        <text x="690" y="95" text-anchor="middle" font-size="10" class="t2">410 Gone</text>
+        <!-- convivencia -->
+        <rect x="60" y="125" width="630" height="26" rx="6" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="225" y="143" text-anchor="middle" font-size="12">/v1/personas · solo cambios compatibles</text>
+        <rect x="400" y="160" width="330" height="26" rx="6" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="565" y="178" text-anchor="middle" font-size="12">/v2/personas</text>
+        <text x="380" y="220" text-anchor="middle" font-size="12">Entre v2.0 y la retirada, <tspan font-weight="700">las dos versiones conviven</tspan> y los clientes migran a su ritmo.</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Cambio</th><th>¿Rompe?</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Añadir un campo <b>opcional</b> a la respuesta o a la petición</td><td class="si">No</td><td>Los clientes ignoran lo que no conocen (si su deserializador es tolerante)</td></tr>
+          <tr><td>Añadir un endpoint nuevo</td><td class="si">No</td><td>Nadie lo usaba antes</td></tr>
+          <tr><td>Añadir un valor nuevo a un enum de respuesta</td><td class="parcial">Depende</td><td>Rompe a los clientes que hacen <code>switch</code> sin caso por defecto</td></tr>
+          <tr><td>Hacer obligatorio un campo de entrada</td><td class="no">Sí</td><td>Las peticiones antiguas empiezan a dar 400</td></tr>
+          <tr><td>Quitar o renombrar un campo</td><td class="no">Sí</td><td>El cliente lee <code>nombre</code> y ya no llega</td></tr>
+          <tr><td>Cambiar el tipo (<code>"30"</code> → <code>30</code>)</td><td class="no">Sí</td><td>Falla la deserialización</td></tr>
+          <tr><td>Cambiar códigos de estado o de error</td><td class="no">Sí</td><td>El cliente decide qué hacer según el código</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabs">
+      <div class="tab" data-titulo="En la URL">
+        <pre><code>GET /v1/personas/42
+GET /v2/personas/42</code></pre>
+        <p>Lo más habitual: visible, fácil de enrutar en el <a href="../api-gateway/index.html">API Gateway</a> y de probar con <code>curl</code>. Solo cambia el número <b>mayor</b>.</p>
+      </div>
+      <div class="tab" data-titulo="En una cabecera">
+        <pre><code>GET /personas/42
+API-Version: 2</code></pre>
+        <p>URLs limpias, pero menos visible. Variante: tipo de medio (<code>Accept: application/vnd.ejemplo.v2+json</code>).</p>
+      </div>
+      <div class="tab" data-titulo="Spring Framework 7">
+        <pre data-archivo="Config.java"><code>@Configuration
+class VersionConfig implements WebMvcConfigurer {
+  @Override
+  public void configureApiVersioning(ApiVersionConfigurer configurer) {
+    configurer.useRequestHeader("API-Version");   // también por ruta o parámetro
+  }
+}
+
+@GetMapping(path = "/personas/{id}", version = "2")
+PersonaV2Dto obtener(@PathVariable String id) { … }</code></pre>
+        <p>Spring Framework 7 trae versionado nativo y puede enviar las cabeceras de deprecación.</p>
+      </div>
+    </div>
+
+    <ul>
+      <li><b>SemVer en contratos</b> (<code>MAYOR.MENOR.PARCHE</code>): MAYOR = cambio incompatible (nueva <code>/vN</code>); MENOR = algo nuevo compatible; PARCHE = corrección sin cambio de contrato. Ponlo en <code>info.version</code> del <a href="../openapi/index.html">OpenAPI</a>.</li>
+      <li><b>Deprecación</b>: marca el campo u operación con <code>deprecated: true</code> en OpenAPI, avisa con las cabeceras <code>Deprecation</code> (RFC 9745) y <code>Sunset</code> (RFC 8594, fecha de retirada) y mide quién sigue llamando antes de apagar.</li>
+      <li><b>Regla práctica</b>: en modelos de entrada y salida, <b>añade</b> campos libremente; nunca modifiques ni borres los existentes dentro de la misma versión mayor.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Renombrar "solo un campo" sin subir de versión</b>: es un breaking change aunque parezca pequeño.</li>
+      <li><b>Crear <code>/v2</code> por cualquier cambio</b>: si es compatible, va en la misma versión.</li>
+      <li><b>Clientes estrictos</b> que fallan con campos desconocidos: configura el deserializador para ignorarlos (<code>FAIL_ON_UNKNOWN_PROPERTIES = false</code> en Jackson).</li>
+      <li><b>Retirar la v1 sin avisar ni medir</b>: anuncia fecha, mira las trazas y luego apaga.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://semver.org/lang/es/">Versionado Semántico 2.0.0</a><span>Qué significa cada número de MAYOR.MENOR.PARCHE</span></li>
+      <li><a href="https://cloud.google.com/apis/design/compatibility">Google · API Design Guide: Compatibility</a><span>Lista detallada de cambios compatibles e incompatibles</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/api-version.html">Spring Framework · API Version</a><span>Versionado nativo por cabecera, ruta o parámetro</span></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9745">RFC 9745 · Deprecation header</a><span>Cómo anunciar que un recurso está deprecado (y RFC 8594 para Sunset)</span></li>
+    </ul>
+    <p class="tenue">Relacionado: <a href="../rest-diseno/index.html">Diseño de APIs REST</a> · <a href="../openapi/index.html">OpenAPI</a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

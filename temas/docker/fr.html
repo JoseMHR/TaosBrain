@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="docker">
+<main class="contenido">
+
+  <header class="hero">
+    <h1><span class="degradado">Docker</span></h1>
+    <p class="lead">Empaquetez votre application avec tout ce dont elle a besoin et exécutez-la de la même façon sur n'importe quelle machine.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>Une <b>image</b> est un modèle en lecture seule (système de base + runtime + votre app) construit en <b>couches</b> à partir d'un <b>Dockerfile</b>. Un <b>conteneur</b> est une image <b>en cours d'exécution</b> : un processus isolé avec son propre système de fichiers et son propre réseau.</p>
+      <p>À partir d'une image, vous pouvez démarrer de nombreux conteneurs. Les données qui doivent survivre vont dans des <b>volumes</b> ; pour lancer plusieurs services ensemble, on utilise <b>docker compose</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 250" role="img" aria-label="Un Dockerfile est construit avec docker build en une image à couches, puis docker run démarre plusieurs conteneurs à partir de cette image">
+        <defs>
+          <marker id="dk-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="10" y="40" width="200" height="170" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="110" y="65" text-anchor="middle" font-weight="bold">Dockerfile</text>
+        <g font-family="monospace" font-size="12">
+          <text x="25" y="95">FROM eclipse-temurin</text>
+          <text x="25" y="118">WORKDIR /app</text>
+          <text x="25" y="141">COPY app.jar .</text>
+          <text x="25" y="164">EXPOSE 8080</text>
+          <text x="25" y="187">CMD ["java","-jar",…]</text>
+        </g>
+        <path d="M212,125 L285,125" stroke="var(--acento)" stroke-width="2" marker-end="url(#dk-fl)"/>
+        <text x="248" y="115" text-anchor="middle" font-family="monospace" font-size="12">build</text>
+
+        <text x="390" y="35" text-anchor="middle" font-weight="bold">Image pedidos:1.0</text>
+        <g text-anchor="middle" font-size="12">
+          <rect x="295" y="50" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="390" y="72" font-size="11">couche : app.jar (change souvent)</text>
+          <rect x="295" y="88" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="110">couche : WORKDIR /app</text>
+          <rect x="295" y="126" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="148">couche : JRE</text>
+          <rect x="295" y="164" width="190" height="34" rx="4" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="390" y="186">couche : système de base</text>
+          <text x="390" y="222" class="t2" font-size="11">lecture seule · poussée vers un registre (push)</text>
+        </g>
+
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#dk-fl)">
+          <path d="M487,125 L585,60"/>
+          <path d="M487,125 L585,125"/>
+          <path d="M487,125 L585,190"/>
+        </g>
+        <text x="530" y="117" text-anchor="middle" font-family="monospace" font-size="12">run</text>
+
+        <g font-size="13" text-anchor="middle">
+          <rect x="590" y="35" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="57">conteneur pedidos-1</text>
+          <text x="690" y="75" class="t2" font-size="11">port 8081 → 8080</text>
+          <rect x="590" y="100" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="122">conteneur pedidos-2</text>
+          <text x="690" y="140" class="t2" font-size="11">port 8082 → 8080</text>
+          <rect x="590" y="165" width="200" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="690" y="187">conteneur pedidos-3</text>
+          <text x="690" y="205" class="t2" font-size="11">sa propre couche d'écriture</text>
+        </g>
+      </svg>
+      <p class="tenue">Chaque instruction crée une couche mise en cache : si une couche ne change pas, elle est réutilisée. C'est pourquoi ce qui change peu (les dépendances) va <b>en haut</b> du Dockerfile et votre code <b>en bas</b>.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Dockerfile multi-stage (Java)">
+        <pre data-archivo="Dockerfile"><code># Étape 1 : compiler avec Maven (n'arrive pas dans l'image finale)
+FROM maven:3-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -q dependency:go-offline        # couche en cache tant que le pom ne change pas
+COPY src ./src
+RUN mvn -q package -DskipTests
+
+# Étape 2 : uniquement le JRE et le jar
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /src/target/pedidos.jar app.jar
+EXPOSE 8080
+USER 1000
+ENTRYPOINT ["java", "-jar", "app.jar"]</code></pre>
+        <p class="tenue"><code>ENTRYPOINT</code> fixe l'exécutable ; <code>CMD</code> fournit des arguments par défaut que l'on peut remplacer dans <code>docker run</code>. Ajoutez un <code>.dockerignore</code> (<code>target/</code>, <code>.git/</code>) pour ne pas envoyer de fichiers inutiles au build.</p>
+      </div>
+      <div class="tab" data-titulo="Commandes">
+        <pre><code>docker build -t pedidos:1.0 .                  # construire l'image
+docker images                                  # lister les images
+docker run -d --name pedidos -p 8080:8080 pedidos:1.0
+docker run --rm -it -e SPRING_PROFILES_ACTIVE=local pedidos:1.0
+docker ps            # conteneurs en cours (-a : tous)
+docker logs -f pedidos
+docker exec -it pedidos sh                     # entrer dans le conteneur
+docker stop pedidos &amp;&amp; docker rm pedidos
+docker volume create datos-pg
+docker network create tienda                   # les conteneurs se voient par leur nom
+docker system prune                            # nettoyer ce qui n'est pas utilisé</code></pre>
+      </div>
+      <div class="tab" data-titulo="docker compose">
+        <pre data-archivo="compose.yaml"><code>services:
+  pedidos:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tienda
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on: [db]
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tienda
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos-pg:/var/lib/postgresql/data   # les données survivent au conteneur
+
+volumes:
+  datos-pg:</code></pre>
+        <pre><code>docker compose up -d      # tout démarrer (crée un réseau commun : "db" est un nom DNS)
+docker compose logs -f pedidos
+docker compose down       # arrêter et supprimer les conteneurs (-v supprime aussi les volumes)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Stocker des données dans le conteneur</b> : elles sont perdues quand on le supprime. Utilisez des volumes.</li>
+      <li><b><code>COPY . .</code> au début</b> : le moindre changement invalide le cache et toutes les dépendances sont retéléchargées.</li>
+      <li><b>Utiliser le tag <code>latest</code></b> en production : vous ne savez pas quelle version tourne. Taguez avec une version ou un hash.</li>
+      <li><b>Mettre des secrets dans l'image</b> (<code>ENV PASSWORD=…</code> ou copier <code>.env</code>) : ils restent dans les couches. Passez-les à l'exécution.</li>
+      <li><b>Images énormes</b> contenant le JDK et Maven : utilisez le multi-stage et une base avec seulement le JRE.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/">Docker · Concepts de base</a><span>Images, conteneurs et registres expliqués pas à pas</span></li>
+      <li><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a><span>Toutes les instructions : FROM, COPY, RUN, CMD, ENTRYPOINT…</span></li>
+      <li><a href="https://docs.docker.com/build/building/multi-stage/">Multi-stage builds</a><span>Comment séparer la compilation et l'image finale</span></li>
+      <li><a href="https://docs.docker.com/compose/">Docker Compose</a><span>Définir et lancer plusieurs services avec un YAML</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

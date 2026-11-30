@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OAuth 2 und JWT · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .jwt-partes { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; word-break: break-all; margin: .2rem 0 1rem; }
+    .jwt-partes .h { color: var(--peligro); } .jwt-partes .p { color: var(--acento); } .jwt-partes .s { color: var(--ok); }
+    .jwt-rejilla { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .jwt-rejilla pre { margin: .3rem 0 0; }
+    .jwt-rejilla .h3h { border-top: 3px solid var(--peligro); } .jwt-rejilla .h3p { border-top: 3px solid var(--acento); } .jwt-rejilla .h3s { border-top: 3px solid var(--ok); }
+  </style>
+</head>
+<body data-tema="oauth2-jwt">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>OAuth 2 und <span class="degradado">JWT</span></h1>
+    <p class="lead">Wer das Token ausstellt, was drinsteht und wie eine API es prüft.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>OAuth 2</b> ist ein <b>Autorisierungs</b>protokoll: Eine App (<b>Client</b>) holt sich ein <b>Access Token</b> vom <b>Authorization Server</b>, um im Namen des Nutzers (<b>Resource Owner</b>) eine API (<b>Resource Server</b>) aufzurufen, ohne sein Passwort zu sehen. <b>OpenID Connect</b> baut die <b>Authentifizierung</b> darauf auf: ein <code>id_token</code>, das sagt, wer der Nutzer ist.</p>
+      <p>Die Tokens sind meist <b>JWTs</b>: signiertes JSON in drei Teilen, <code>header.payload.signature</code>, das die API validiert, ohne jemanden zu fragen.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <span class="etq tenue">Authorization-Code-Flow + PKCE</span>
+      <svg viewBox="0 0 720 440" role="img" aria-label="Sequenzdiagramm des Authorization-Code-Flows mit PKCE zwischen Nutzer, Client, Authorization Server und API">
+        <defs>
+          <marker id="oa-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <rect x="20" y="10" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/><text x="90" y="30">Nutzer</text>
+          <rect x="200" y="10" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/><text x="270" y="30">Client</text>
+          <rect x="380" y="10" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/><text x="450" y="30">Authorization</text>
+          <rect x="560" y="10" width="140" height="44" rx="8" fill="var(--panel-2)" stroke="var(--ok)"/><text x="630" y="30">Resource Server</text>
+        </g>
+        <g font-size="11" text-anchor="middle" class="t2">
+          <text x="90" y="46" class="t2">Resource Owner</text><text x="270" y="46" class="t2">App des Shops</text>
+          <text x="450" y="46" class="t2">Server (stellt Tokens aus)</text><text x="630" y="46" class="t2">Bestell-API</text>
+        </g>
+        <g stroke="var(--borde)" stroke-dasharray="4 4">
+          <line x1="90" y1="54" x2="90" y2="430"/><line x1="270" y1="54" x2="270" y2="430"/>
+          <line x1="450" y1="54" x2="450" y2="430"/><line x1="630" y1="54" x2="630" y2="430"/>
+        </g>
+        <g font-size="12">
+          <!-- 1 -->
+          <rect x="205" y="68" width="130" height="34" rx="6" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="270" y="82" text-anchor="middle">1 · erzeugt Verifier</text>
+          <text x="270" y="96" text-anchor="middle" class="t2" font-size="10">challenge = SHA256(verifier)</text>
+          <!-- 2 -->
+          <path d="M270,125 L448,125" stroke="var(--acento)" marker-end="url(#oa-f)"/>
+          <text x="360" y="119" text-anchor="middle">2 · /authorize + code_challenge</text>
+          <!-- 3 -->
+          <path d="M450,165 L92,165" stroke="var(--acento-2)" marker-end="url(#oa-f)"/>
+          <text x="270" y="159" text-anchor="middle">3 · Login und Zustimmung (Scopes)</text>
+          <!-- 4 -->
+          <path d="M450,205 L272,205" stroke="var(--acento-2)" marker-end="url(#oa-f)"/>
+          <text x="360" y="199" text-anchor="middle">4 · Redirect ?code=…</text>
+          <!-- 5 -->
+          <path d="M270,245 L448,245" stroke="var(--acento)" marker-end="url(#oa-f)"/>
+          <text x="360" y="239" text-anchor="middle">5 · POST /token code + verifier</text>
+          <!-- 6 -->
+          <path d="M450,290 L272,290" stroke="var(--acento-2)" marker-end="url(#oa-f)"/>
+          <text x="360" y="278" text-anchor="middle">6 · access_token, refresh_token</text>
+          <text x="360" y="304" text-anchor="middle" class="t2" font-size="11">(+ id_token mit OpenID Connect)</text>
+          <!-- 7 -->
+          <path d="M270,345 L628,345" stroke="var(--acento)" marker-end="url(#oa-f)"/>
+          <text x="450" y="339" text-anchor="middle">7 · GET /pedidos  Authorization: Bearer &lt;access_token&gt;</text>
+          <!-- 8 -->
+          <rect x="545" y="368" width="170" height="50" rx="6" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="630" y="388" text-anchor="middle">8 · prüft Signatur, exp,</text>
+          <text x="630" y="406" text-anchor="middle">iss, aud und scope</text>
+        </g>
+      </svg>
+      <p class="tenue">Der Server prüft in Schritt 5, dass <code>SHA256(verifier)</code> mit dem <code>challenge</code> aus Schritt 2 übereinstimmt: Selbst wenn jemand den <code>code</code> stiehlt, kann er ihn nicht einlösen.</p>
+
+      <span class="etq tenue">Ein dekodiertes JWT</span>
+      <div class="jwt-partes"><span class="h">eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImNsYXZlLTIwMjYtMDEifQ</span>.<span class="p">eyJpc3MiOiJodHRwczovL2F1dGguZWplbXBsby5jb20iLCJzdWIiOiJjbGllbnRlLTQyIiwiYXVkIjoiYXBpLXBlZGlkb3MiLCJleHAiOjE3OTg3NjE2MDAsImlhdCI6MTc5ODc2MDcwMCwic2NvcGUiOiJwZWRpZG9zOmxlZXIifQ</span>.<span class="s">dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk…</span></div>
+      <div class="jwt-rejilla">
+        <div class="caja h3h"><b>Header</b> <span class="tenue">· Algorithmus und Schlüssel</span>
+<pre><code>{
+  "alg": "RS256",
+  "typ": "JWT",
+  "kid": "clave-2026-01"
+}</code></pre></div>
+        <div class="caja h3p"><b>Payload</b> <span class="tenue">· Claims (für jeden lesbar!)</span>
+<pre><code>{
+  "iss": "https://auth.ejemplo.com",
+  "sub": "cliente-42",
+  "aud": "api-pedidos",
+  "exp": 1798761600,
+  "iat": 1798760700,
+  "scope": "pedidos:leer"
+}</code></pre></div>
+        <div class="caja h3s"><b>Signature</b> <span class="tenue">· Integrität</span>
+<pre><code>RSASHA256(
+  base64url(header) + "." +
+  base64url(payload),
+  clave_privada_del_AS
+)
+// die API verifiziert sie mit dem
+// öffentlichen Schlüssel (JWKS)</code></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Konzept</th><th>Was es ist</th></tr></thead>
+        <tbody>
+          <tr><td><b>Authorization code + PKCE</b></td><td>Flow für Apps mit Nutzer (Web, SPA, Mobile). PKCE wird für alle Clients empfohlen.</td></tr>
+          <tr><td><b>Client credentials</b></td><td>Service zu Service, ohne Nutzer: Der Client authentifiziert sich mit seiner ID und seinem Secret und erhält ein Token.</td></tr>
+          <tr><td><b>Access Token</b></td><td>Kurzlebig (Minuten). Wird bei jeder Anfrage an die API geschickt.</td></tr>
+          <tr><td><b>Refresh Token</b></td><td>Langlebig. Wird nur an den Authorization Server geschickt, um ein neues Access Token anzufordern.</td></tr>
+          <tr><td><b>id_token</b> (OIDC)</td><td>JWT für den Client: wer der Nutzer ist. Wird <b>nicht</b> für API-Aufrufe verwendet.</td></tr>
+          <tr><td><b>Scopes</b></td><td>Angeforderte und erteilte Berechtigungen (<code>pedidos:leer</code>). Die API prüft, dass das Token den benötigten Scope hat.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre data-archivo="application.yml"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://auth.ejemplo.com   # entdeckt JWKS und validiert iss
+          audiences: api-pedidos                 # validiert aud</code></pre>
+    <pre data-archivo="PedidoController.java"><code>@GetMapping("/pedidos")
+@PreAuthorize("hasAuthority('SCOPE_pedidos:leer')")
+public List&lt;PedidoDto&gt; listar(@AuthenticationPrincipal Jwt jwt) {
+  return servicio.deCliente(jwt.getSubject());
+}</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Dekodieren ohne die Signatur zu prüfen</b>: Jeder kann einen Payload fälschen. Validiere immer Signatur, <code>exp</code>, <code>iss</code> und <code>aud</code>, und lehne <code>"alg": "none"</code> ab.</li>
+      <li><b>Sensible Daten in den Payload packen</b>: Er steht in Base64url, nicht verschlüsselt. Nur Identifikatoren und Berechtigungen.</li>
+      <li><b>Das <code>id_token</code> als Access Token benutzen</b> oder Tokens akzeptieren, die für eine andere API ausgestellt wurden (<code>aud</code> nicht prüfen).</li>
+      <li><b>Veraltete Flows</b>: Implicit und Password werden nicht mehr empfohlen; nutze Authorization Code + PKCE.</li>
+      <li><b>Tokens in die Logs schreiben</b>: Sie sind Zugangsdaten.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://oauth.net/2/">oauth.net · OAuth 2.0</a><span>Landkarte der Konzepte, Flows und zugehörigen Spezifikationen</span></li>
+      <li><a href="https://datatracker.ietf.org/doc/html/rfc7636">RFC 7636 · PKCE</a><span>Wie code_verifier und code_challenge funktionieren (OAuth 2: RFC 6749)</span></li>
+      <li><a href="https://datatracker.ietf.org/doc/html/rfc7519">RFC 7519 · JSON Web Token</a><span>Aufbau des JWT und registrierte Claims (iss, sub, aud, exp…)</span></li>
+      <li><a href="https://openid.net/developers/how-connect-works/">OpenID · How OpenID Connect Works</a><span>Was OIDC zu OAuth 2 hinzufügt und wozu das id_token dient</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

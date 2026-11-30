@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI/CD mit GitHub Actions · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="github-actions">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>CI/CD mit <span class="degradado">GitHub Actions</span></h1>
+    <p class="lead">Workflows, Jobs und Steps, um bei jeder Änderung zu bauen, zu testen und zu deployen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was es ist</h2>
+    <div class="que-es">
+      <p><b>CI</b> (Continuous Integration) = jede Änderung wird <b>automatisch gebaut und getestet</b>. <b>CD</b> (Continuous Delivery/Deployment) = was die CI besteht, ist <b>deploybar</b> oder wird automatisch deployt.</p>
+      <p>In GitHub Actions definiert man das mit einem <b>Workflow</b>-YAML in <code>.github/workflows/</code>: Er wird durch <b>Events</b> ausgelöst (<code>push</code>, <code>pull_request</code>…), hat <b>Jobs</b>, die auf <b>Runnern</b> (Maschinen) laufen, und jeder Job ist eine Liste von <b>Steps</b>: Befehle oder wiederverwendbare <b>Actions</b>.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · Commit</b>Push oder Pull Request</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Build</b>mvn compile</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Test</b>Unit- und Integrationstests</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · Analyse</b>Qualität, Coverage, Dependencies</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Deployment</b>Image + Umgebung</div>
+      </div>
+      <p class="tenue">Schritte 1–4 = <b>CI</b> (bei jedem PR). Schritt 5 = <b>CD</b> (meist nur beim Merge auf <code>main</code> oder beim Erstellen eines Tags). Schlägt ein Schritt fehl, stoppt alles und der PR kann nicht gemergt werden.</p>
+      <pre data-archivo=".github/workflows/ci.yml"><code>name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest           # von GitHub gehosteter Runner
+    steps:
+      - uses: actions/checkout@v7    # wiederverwendbare Action: lädt den Code
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven               # Cache für ~/.m2 zwischen den Läufen
+      - run: mvn -B verify           # baut + Tests + Checks</code></pre>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo=".github/workflows/cd.yml"><code>name: CD
+on:
+  push:
+    tags: ["v*"]                     # deployt beim Veröffentlichen einer Version
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [21, 25]               # derselbe Job mit jeder Version
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "${{ matrix.java }}", cache: maven }
+      - run: mvn -B verify
+
+  deploy:
+    needs: test                      # wartet, bis test erfolgreich fertig ist
+    runs-on: ubuntu-latest
+    environment: produccion          # kann manuelle Freigabe verlangen
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t registro.ejemplo.com/pedidos:${{ github.ref_name }} .
+      - run: echo "$REGISTRY_TOKEN" | docker login registro.ejemplo.com -u ci --password-stdin
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}   # nie im Klartext im YAML
+      - run: docker push registro.ejemplo.com/pedidos:${{ github.ref_name }}</code></pre>
+    <ul>
+      <li><b>Secrets</b>: <em>Settings → Secrets and variables → Actions</em>; gelesen werden sie mit <code>${{ secrets.NOMBRE }}</code> und erscheinen maskiert in den Logs.</li>
+      <li><b>Jobs</b> laufen parallel, außer du nutzt <code>needs</code>; die <b>Steps</b> eines Jobs laufen der Reihe nach auf derselben Maschine.</li>
+      <li><b>Wiederverwenden</b>: Actions aus dem Marketplace (<code>uses:</code>) oder wiederverwendbare Workflows (<code>workflow_call</code>).</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Kein Dependency-Cache</b>: Jeder Lauf lädt das halbe Internet herunter. Nutze <code>cache: maven</code> in <code>setup-java</code>.</li>
+      <li><b>Secrets ausgeben</b> oder an PRs von Forks weitergeben: Workflows von <code>pull_request</code> aus Forks erhalten keine Secrets, und das ist gut so.</li>
+      <li><b>Drittanbieter-Actions ohne feste Version</b> (<code>@main</code>): Pinne eine Version oder besser den Commit-Hash.</li>
+      <li><b>Langsame oder flaky Tests</b>: Am Ende ignoriert jeder die rote CI. Halte die Pipeline schnell und zuverlässig.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.github.com/de/actions/get-started/understand-github-actions">GitHub Actions verstehen</a><span>Konzepte: Workflows, Events, Jobs, Steps, Runner</span></li>
+      <li><a href="https://docs.github.com/de/actions/reference/workflows-and-actions/workflow-syntax">Workflow-Syntax</a><span>Vollständige YAML-Referenz: on, jobs, matrix, needs…</span></li>
+      <li><a href="https://docs.github.com/de/actions/tutorials/build-and-test-code/java-with-maven">Java mit Maven bauen und testen</a><span>Offizieller Leitfaden mit Cache und Artefakt-Veröffentlichung</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

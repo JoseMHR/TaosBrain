@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parameter Store y Secrets Manager · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="aws-parameter-store">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Parameter Store y <span class="degradado">Secrets</span> Manager</h1>
+    <p class="lead">Sacar la configuración y las contraseñas del código y guardarlas en AWS, por entorno.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>SSM Parameter Store</b> (parte de AWS Systems Manager) guarda parámetros con nombre en <b>jerarquía</b>, como rutas: <code>/tareas/dev/url-api</code>. Cada uno es <b>String</b> (texto normal), <b>StringList</b> (lista separada por comas) o <b>SecureString</b> (cifrado con KMS, el servicio de claves de AWS).</p>
+      <p><b>Secrets Manager</b> está pensado solo para <b>secretos</b> (contraseñas, tokens) y añade <b>rotación automática</b>. La app lee ambos <b>al arrancar</b>, con los permisos de su rol IAM.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 800 260" role="img" aria-label="Árbol de parámetros /tareas/dev y /tareas/prod con claves; la aplicación de cada entorno lee solo su rama al arrancar y la contraseña de base de datos viene de Secrets Manager con rotación">
+        <defs>
+          <marker id="ps-fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <text x="20" y="24" font-weight="bold" font-size="13">Parameter Store</text>
+        <g font-family="monospace" font-size="12">
+          <text x="20" y="52">/tareas</text>
+          <text x="40" y="78">├─ /dev</text>
+          <text x="70" y="100">├─ url-api<tspan x="200" class="t2">String</tspan></text>
+          <text x="70" y="122">└─ max-tareas<tspan x="200" class="t2">String = 50</tspan></text>
+          <text x="40" y="150">└─ /prod</text>
+          <text x="70" y="172">├─ url-api<tspan x="200" class="t2">String</tspan></text>
+          <text x="70" y="194">└─ clave-correo<tspan x="200" class="t2">SecureString</tspan></text>
+        </g>
+        <rect x="10" y="34" width="330" height="175" rx="10" fill="none" stroke="var(--acento-2)"/>
+
+        <rect x="40" y="222" width="300" height="32" rx="8" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="190" y="243" font-size="12" text-anchor="middle">Secrets Manager · tareas/prod/db (rota sola)</text>
+
+        <g font-size="13" text-anchor="middle">
+          <rect x="560" y="60" width="220" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="670" y="82">App en desarrollo</text>
+          <text x="670" y="99" font-size="11" class="t2">lee /tareas/dev/*</text>
+          <rect x="560" y="160" width="220" height="50" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+          <text x="670" y="182">App en producción</text>
+          <text x="670" y="199" font-size="11" class="t2">lee /tareas/prod/* + secreto</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" fill="none" marker-end="url(#ps-fl)">
+          <path d="M342,90 L558,85"/>
+          <path d="M342,170 L558,180"/>
+          <path d="M342,238 L558,200"/>
+        </g>
+        <text x="450" y="80" font-size="11" text-anchor="middle" class="t2">al arrancar</text>
+      </svg>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Parameter Store</th><th>Secrets Manager</th></tr></thead>
+        <tbody>
+          <tr><td>Para</td><td>Configuración (y secretos sencillos con SecureString)</td><td>Secretos: contraseñas, tokens, claves</td></tr>
+          <tr><td>Rotación automática</td><td class="no">No</td><td class="si">Sí (p. ej. contraseña de RDS)</td></tr>
+          <tr><td>Coste</td><td class="si">Parámetros estándar sin coste</td><td class="parcial">Se paga por secreto y por llamadas</td></tr>
+          <tr><td>Formato típico</td><td>Un valor por clave</td><td>Un JSON con varios campos (usuario, contraseña…)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="CLI">
+        <pre><code># Crear
+aws ssm put-parameter --name /tareas/dev/max-tareas --type String --value 50
+aws ssm put-parameter --name /tareas/prod/clave-correo --type SecureString --value "${CLAVE_CORREO}"
+
+# Leer uno (SecureString descifrado)
+aws ssm get-parameter --name /tareas/prod/clave-correo --with-decryption \
+  --query Parameter.Value --output text
+
+# Leer toda una rama
+aws ssm get-parameters-by-path --path /tareas/dev --recursive
+
+# Secrets Manager
+aws secretsmanager get-secret-value --secret-id tareas/prod/db \
+  --query SecretString --output text   # {"username":"app","password":"…"}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Spring Boot">
+        <pre data-archivo="application.yaml"><code>spring:
+  config:
+    import:
+      - "aws-parameterstore:/tareas/${ENTORNO}/"
+      - "optional:aws-secretsmanager:tareas/${ENTORNO}/db"</code></pre>
+        <p class="tenue">Con <b>Spring Cloud AWS</b>, <code>/tareas/dev/max-tareas</code> queda disponible como la propiedad <code>max-tareas</code> al arrancar, igual que si estuviera en el YAML. Ver <a href="../spring-boot/index.html">Spring Boot</a>.</p>
+      </div>
+    </div>
+    <ul>
+      <li>Usa la jerarquía <b><code>/app/entorno/clave</code></b>: así das permisos por rama (<code>ssm:GetParametersByPath</code> sobre <code>/tareas/prod/*</code>).</li>
+      <li>El rol IAM de la app necesita <code>ssm:GetParameter*</code> y, para SecureString, <code>kms:Decrypt</code>. Ver <a href="../aws-iam/index.html">AWS IAM</a>.</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Guardar contraseñas como <code>String</code></b>: cualquiera con lectura las ve en claro. Usa SecureString o Secrets Manager.</li>
+      <li><b>Olvidar <code>--with-decryption</code></b>: obtienes el valor cifrado, no el real.</li>
+      <li><b>Escribir el valor del secreto en logs</b> al arrancar "para comprobar que llega".</li>
+      <li><b>Cambiar un parámetro y esperar que la app lo note</b>: normalmente se lee al arrancar; hay que reiniciar (o configurar recarga).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html">AWS Systems Manager Parameter Store</a><span>Tipos, jerarquías y permisos</span></li>
+      <li><a href="https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html">AWS Secrets Manager</a><span>Guardar, leer y rotar secretos</span></li>
+      <li><a href="https://docs.aws.amazon.com/cli/latest/reference/ssm/get-parameter.html">aws ssm get-parameter</a><span>Referencia del comando de la CLI</span></li>
+      <li><a href="https://docs.awspring.io/spring-cloud-aws/docs/current/reference/html/index.html">Spring Cloud AWS</a><span>Integración con Spring Boot (Parameter Store, Secrets Manager)</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Security · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-security">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring <span class="degradado">Security</span></h1>
+    <p class="lead">A chain of filters that decides who you are and what you can do before the request reaches your controller.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p>Spring Security protects the application with a <b>filter chain</b> (<code>SecurityFilterChain</code>) that runs before the <code>DispatcherServlet</code>. It separates two questions: <b>authentication</b> (who are you? → 401 if it fails) and <b>authorization</b> (are you allowed to do this? → 403 if not).</p>
+      <p>A REST API usually acts as a <b>resource server</b>: there is no login of its own, it just <b>validates the JWT</b> that arrives in <code>Authorization: Bearer …</code> and reads its roles.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="An HTTP request goes through the filter chain: CORS, CSRF, BearerTokenAuthenticationFilter that validates the JWT, ExceptionTranslationFilter and AuthorizationFilter; if the token is invalid you get 401, if a permission is missing you get 403; if everything is fine it reaches the DispatcherServlet and the controller with @PreAuthorize">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+          <marker id="flp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--peligro)"/></marker>
+        </defs>
+        <!-- request -->
+        <rect x="10" y="80" width="80" height="60" rx="8" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="50" y="106" text-anchor="middle" font-size="13" font-weight="700">GET</text>
+        <text x="50" y="124" text-anchor="middle" font-size="11" class="t2">/pedidos</text>
+        <!-- chain frame -->
+        <rect x="105" y="40" width="470" height="140" rx="10" fill="none" stroke="var(--acento)" stroke-dasharray="6 4"/>
+        <text x="340" y="30" text-anchor="middle" font-size="13" font-weight="700">SecurityFilterChain</text>
+        <!-- filters -->
+        <rect x="115" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="154" y="107" text-anchor="middle" font-size="12">Cors</text>
+        <text x="154" y="123" text-anchor="middle" font-size="10" class="t2">origins</text>
+        <rect x="205" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="244" y="107" text-anchor="middle" font-size="12">Csrf</text>
+        <text x="244" y="123" text-anchor="middle" font-size="10" class="t2">off in APIs</text>
+        <rect x="295" y="80" width="88" height="60" rx="6" fill="var(--acento)" fill-opacity=".18" stroke="var(--acento)"/>
+        <text x="339" y="103" text-anchor="middle" font-size="12" font-weight="700">BearerToken</text>
+        <text x="339" y="118" text-anchor="middle" font-size="10">validates JWT</text>
+        <text x="339" y="132" text-anchor="middle" font-size="10" class="t2">authentication</text>
+        <rect x="395" y="80" width="78" height="60" rx="6" fill="var(--panel-2)" stroke="var(--borde)"/>
+        <text x="434" y="103" text-anchor="middle" font-size="11">Exception</text>
+        <text x="434" y="118" text-anchor="middle" font-size="11">Translation</text>
+        <text x="434" y="132" text-anchor="middle" font-size="10" class="t2">401 / 403</text>
+        <rect x="485" y="80" width="82" height="60" rx="6" fill="var(--acento-2)" fill-opacity=".18" stroke="var(--acento-2)"/>
+        <text x="526" y="103" text-anchor="middle" font-size="12" font-weight="700">Authorization</text>
+        <text x="526" y="118" text-anchor="middle" font-size="10">URL rules</text>
+        <text x="526" y="132" text-anchor="middle" font-size="10" class="t2">authorization</text>
+        <!-- main arrows -->
+        <line x1="90" y1="110" x2="113" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <line x1="575" y1="110" x2="598" y2="110" stroke="var(--acento)" stroke-width="2" marker-end="url(#fl)"/>
+        <!-- destination -->
+        <rect x="600" y="70" width="150" height="80" rx="8" fill="var(--ok)" fill-opacity=".15" stroke="var(--ok)"/>
+        <text x="675" y="96" text-anchor="middle" font-size="12">DispatcherServlet</text>
+        <text x="675" y="114" text-anchor="middle" font-size="12" font-weight="700">PedidoController</text>
+        <text x="675" y="132" text-anchor="middle" font-size="10" class="t2">@PreAuthorize</text>
+        <!-- error exits -->
+        <line x1="339" y1="140" x2="339" y2="212" stroke="var(--peligro)" stroke-width="2" marker-end="url(#flp)"/>
+        <text x="339" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="var(--peligro)">401 Unauthorized</text>
+        <text x="339" y="250" text-anchor="middle" font-size="10" class="t2">no token, expired or bad signature</text>
+        <line x1="526" y1="140" x2="526" y2="212" stroke="var(--peligro)" stroke-width="2" marker-end="url(#flp)"/>
+        <text x="526" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="var(--peligro)">403 Forbidden</text>
+        <text x="526" y="250" text-anchor="middle" font-size="10" class="t2">valid token, role missing</text>
+      </svg>
+      <p class="tenue">Filters run in order. If one stops the request, it never reaches your code.</p>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <pre data-archivo="SeguridadConfig.java"><code>package com.ejemplo.tienda.config;
+
+@Configuration
+@EnableMethodSecurity   // enables @PreAuthorize
+public class SeguridadConfig {
+
+  @Bean
+  SecurityFilterChain api(HttpSecurity http) throws Exception {
+    http
+        .csrf(csrf -&gt; csrf.disable())                 // stateless API with Bearer: no session cookies
+        .cors(Customizer.withDefaults())              // uses the CorsConfigurationSource below
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -&gt; auth
+            .requestMatchers("/actuator/health").permitAll()
+            .requestMatchers(HttpMethod.GET, "/productos/**").permitAll()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()));
+    return http.build();
+  }
+
+  @Bean
+  CorsConfigurationSource cors() {
+    var config = new CorsConfiguration();
+    config.setAllowedOrigins(List.of("https://tienda.example.com"));
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+    config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    var source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+  }
+}</code></pre>
+    <pre data-archivo="application.yml"><code>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH_ISSUER_URI}   # downloads the public keys (JWKS) and validates iss/exp</code></pre>
+    <pre data-archivo="PedidoController.java"><code>@GetMapping("/pedidos/{id}")
+@PreAuthorize("hasRole('ADMIN') or @permisos.esDueno(#id, authentication)")
+public PedidoDto obtener(@PathVariable String id) { … }</code></pre>
+    <div class="nota consejo">By default the JWT <i>scopes</i> become <code>SCOPE_xxx</code> authorities. If your roles come in a different claim, configure a <code>JwtAuthenticationConverter</code>.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Mixing up 401 and 403</b>: 401 = I don't know who you are; 403 = I know who you are and you're not allowed.</li>
+      <li><b>Disabling CSRF in a web app with session cookies</b>: it's only safe to turn it off if authentication goes in a header (Bearer), not in a cookie.</li>
+      <li><b><code>hasRole("ROLE_ADMIN")</code></b>: <code>hasRole</code> already adds the <code>ROLE_</code> prefix; use <code>hasRole("ADMIN")</code> or <code>hasAuthority("ROLE_ADMIN")</code>.</li>
+      <li><b><code>@PreAuthorize</code> that does nothing</b>: <code>@EnableMethodSecurity</code> is missing, or the method is called from the same class (the proxy doesn't intercept it).</li>
+      <li><b>CORS with <code>*</code> and credentials</b>: the browser rejects it; list the specific origins.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/architecture.html">Spring Security · Architecture</a><span>How the filter chain works and the order of each filter</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html">OAuth 2.0 Resource Server JWT</a><span>JWT validation, issuer-uri and converting claims into authorities</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html">Method Security</a><span>@PreAuthorize, @PostAuthorize and SpEL expressions</span></li>
+      <li><a href="https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html">CSRF</a><span>When CSRF protection is needed and when it can be disabled</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

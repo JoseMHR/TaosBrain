@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aspekte, Filter und Interceptors · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-aop">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Aspekte, Filter und <span class="degradado">Interceptors</span></h1>
+    <p class="lead">Drei Wege, Code rund um jede Anfrage oder jede Methode auszuführen, ohne ihn überall zu wiederholen.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p>Es gibt Code, der nicht fachlich ist, aber alles berührt: Logs, Zeiten, Correlation-IDs, Berechtigungen. Damit du ihn nicht in jede Methode kopierst, bietet Spring drei "Ummantelungen" auf verschiedenen Ebenen:</p>
+      <p>einen Servlet-<b>Filter</b> (umhüllt <b>die ganze HTTP-Anfrage</b>), einen <b>HandlerInterceptor</b> von Spring MVC (umhüllt den Aufruf <b>des Controllers</b>) und einen <b>AOP-Aspekt</b> mit <code>@Around</code> (umhüllt <b>jede Methode eines Beans</b>, ob Web oder nicht).</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 740 270" role="img" aria-label="Ausführungsreihenfolge bei einer Anfrage. Hinweg: HTTP-Anfrage, Filter (Code davor), DispatcherServlet, Interceptor preHandle, Aspekt @Around vor proceed und der Controller. Rückweg: Aspekt nach proceed, Interceptor postHandle, Interceptor afterCompletion, Filter Code danach und Antwort.">
+        <defs><marker id="flecha-aop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <text x="15" y="22" font-size="12" class="t2">Hinweg →</text>
+        <text x="15" y="258" font-size="12" class="t2">← Rückweg</text>
+        <g font-size="12" text-anchor="middle">
+          <!-- Hinweg -->
+          <rect x="15" y="40" width="105" height="56" rx="8" fill="var(--panel)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="67" y="64" font-weight="700">1 · Anfrage</text><text x="67" y="82" font-size="11" class="t2">HTTP</text>
+          <rect x="135" y="40" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="187" y="64" font-weight="700">2 · Filter</text><text x="187" y="82" font-size="11" class="t2">Code davor</text>
+          <rect x="255" y="40" width="105" height="56" rx="8" fill="var(--panel)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="307" y="64" font-weight="700" font-size="11">3 · Dispatcher</text><text x="307" y="82" font-size="11" class="t2">Servlet</text>
+          <rect x="375" y="40" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="427" y="64" font-weight="700">4 · Interceptor</text><text x="427" y="82" font-size="11" class="t2">preHandle</text>
+          <rect x="495" y="40" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="547" y="64" font-weight="700">5 · @Around</text><text x="547" y="82" font-size="11" class="t2">vor proceed</text>
+          <!-- Controller -->
+          <rect x="615" y="40" width="110" height="196" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="670" y="130" font-weight="700">6 · Controller</text><text x="670" y="150" font-size="11" class="t2">(und die Services,</text><text x="670" y="165" font-size="11" class="t2">die er aufruft)</text>
+          <!-- Rückweg -->
+          <rect x="495" y="180" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="547" y="204" font-weight="700">7 · @Around</text><text x="547" y="222" font-size="11" class="t2">nach proceed</text>
+          <rect x="375" y="180" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="427" y="204" font-weight="700">8 · Interceptor</text><text x="427" y="222" font-size="11" class="t2">postHandle</text>
+          <rect x="255" y="180" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="307" y="204" font-weight="700">9 · Interceptor</text><text x="307" y="222" font-size="11" class="t2">afterCompletion</text>
+          <rect x="135" y="180" width="105" height="56" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="187" y="204" font-weight="700">10 · Filter</text><text x="187" y="222" font-size="11" class="t2">Code danach</text>
+          <rect x="15" y="180" width="105" height="56" rx="8" fill="var(--panel)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="67" y="204" font-weight="700">11 · Antwort</text><text x="67" y="222" font-size="11" class="t2">HTTP</text>
+        </g>
+        <g stroke="var(--acento)" stroke-width="2" marker-end="url(#flecha-aop)">
+          <line x1="120" y1="68" x2="133" y2="68"/><line x1="240" y1="68" x2="253" y2="68"/><line x1="360" y1="68" x2="373" y2="68"/><line x1="480" y1="68" x2="493" y2="68"/><line x1="600" y1="68" x2="613" y2="68"/>
+          <line x1="615" y1="208" x2="602" y2="208"/><line x1="495" y1="208" x2="482" y2="208"/><line x1="375" y1="208" x2="362" y2="208"/><line x1="255" y1="208" x2="242" y2="208"/><line x1="135" y1="208" x2="122" y2="208"/>
+        </g>
+        <text x="307" y="145" font-size="11" text-anchor="middle" class="t2">Hier wirkt Spring Security (es ist ein Filter) und, innerhalb</text>
+        <text x="307" y="160" font-size="11" text-anchor="middle" class="t2">des DispatcherServlets, der @ControllerAdvice bei Fehlern</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="comparativa" class="ficha-bloque">
+    <h2>Welchen nehme ich?</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th></th><th>Filter</th><th>HandlerInterceptor</th><th>Aspekt (@Around)</th></tr></thead>
+      <tbody>
+        <tr><td>Ebene</td><td>Servlet (vor Spring MVC)</td><td>Spring MVC</td><td>Jeder Spring-Bean</td></tr>
+        <tr><td>Umhüllt</td><td>Jede HTTP-Anfrage (auch Statisches und Fehler)</td><td>Den Aufruf eines Controllers</td><td>Die Methoden, die der <i>Pointcut</i> wählt (die Regel, welche Methoden abgefangen werden)</td></tr>
+        <tr><td>Sieht</td><td>Rohe <code>HttpServletRequest</code> / <code>Response</code></td><td>Anfrage + welche Controller-Methode ausgeführt wird</td><td>Argumente und Ergebnis der Java-Methode</td></tr>
+        <tr><td>Typische Einsätze</td><td>Correlation-ID, CORS, Security, Log jeder Anfrage, Kompression</td><td>Prüfungen pro Route, Pflicht-Header, Messen pro Endpoint</td><td>Logs und Zeiten von Methoden, Auditing, Retries; so funktionieren <code>@Transactional</code> und <code>@Cacheable</code></td></tr>
+        <tr><td>Außerhalb des Webs</td><td class="no">Nein</td><td class="no">Nein</td><td class="si">Ja (Jobs, Kafka-Listener…)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Filter">
+<pre data-archivo="CorrelacionFilter.java"><code>@Component
+@Order(1)                                      // kleinere Zahl = weiter außen
+public class CorrelacionFilter extends OncePerRequestFilter {   // einmal pro Anfrage
+
+  @Override
+  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+      FilterChain chain) throws ServletException, IOException {
+    String id = Optional.ofNullable(req.getHeader("X-Correlation-Id"))
+        .orElse(UUID.randomUUID().toString());
+    MDC.put("correlationId", id);              // erscheint in jeder Logzeile
+    res.setHeader("X-Correlation-Id", id);
+    try {
+      chain.doFilter(req, res);                // ← hier läuft alles Übrige
+    } finally {
+      MDC.remove("correlationId");             // der Thread wird wiederverwendet: immer aufräumen
+    }
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="HandlerInterceptor">
+<pre data-archivo="TiempoInterceptor.java"><code>@Slf4j
+@Component
+public class TiempoInterceptor implements HandlerInterceptor {
+
+  @Override
+  public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+    req.setAttribute("inicio", System.nanoTime());
+    return true;                               // false = hier abbrechen (erreicht den Controller nicht)
+  }
+
+  @Override
+  public void afterCompletion(HttpServletRequest req, HttpServletResponse res,
+      Object handler, Exception ex) {
+    long ms = (System.nanoTime() - (long) req.getAttribute("inicio")) / 1_000_000;
+    log.info("{} {} → {} in {} ms", req.getMethod(), req.getRequestURI(), res.getStatus(), ms);
+  }
+}</code></pre>
+<pre data-archivo="WebConfig.java"><code>@Configuration
+@RequiredArgsConstructor
+public class WebConfig implements WebMvcConfigurer {
+  private final TiempoInterceptor tiempoInterceptor;
+
+  @Override
+  public void addInterceptors(InterceptorRegistry registry) {
+    registry.addInterceptor(tiempoInterceptor).addPathPatterns("/api/**");
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Aspekt @Around">
+<pre data-archivo="Cronometrado.java"><code>@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Cronometrado {}             // eigene Annotation zum Markieren von Methoden</code></pre>
+<pre data-archivo="CronometradoAspect.java"><code>@Slf4j
+@Aspect
+@Component
+public class CronometradoAspect {
+
+  // Pointcut: Methoden mit @Cronometrado (der Parameter bindet die Annotation über ihren Namen)
+  @Around("@annotation(cronometrado)")
+  public Object medir(ProceedingJoinPoint pjp, Cronometrado cronometrado) throws Throwable {
+    long inicio = System.nanoTime();
+    try {
+      return pjp.proceed();                    // ← führt die echte Methode aus
+    } finally {
+      long ms = (System.nanoTime() - inicio) / 1_000_000;
+      log.info("{} dauerte {} ms", pjp.getSignature().toShortString(), ms);
+    }
+  }
+}
+
+// Nutzung
+@Service
+public class LibroService {
+  @Cronometrado
+  public List&lt;Libro&gt; buscar(String titulo) { … }
+}</code></pre>
+        <p>Abhängigkeit: <code>spring-boot-starter-aspectj</code> (vor Boot 4 hieß sie <code>spring-boot-starter-aop</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Selbstaufruf</b>: Der Aspekt funktioniert, weil Spring einen <b>Proxy</b> vor den Bean setzt. Ruft eine Methode eine andere <b>derselben Klasse</b> auf (<code>this.buscar()</code>), geht das nicht über den Proxy und der Aspekt läuft nicht. Dasselbe gilt für <code>private</code>-, <code>final</code>- oder <code>static</code>-Methoden.</li>
+      <li><b><code>proceed()</code> vergessen</b> oder sein Ergebnis nicht zurückgeben: Die echte Methode läuft nicht oder der Aufrufer bekommt <code>null</code>.</li>
+      <li><b>Die Antwort in <code>postHandle</code> anfassen</b> bei <code>@RestController</code>: Der Body ist schon geschrieben. Zum Ändern nutze einen <code>ResponseBodyAdvice</code> oder einen Filter. Außerdem wird <code>postHandle</code> bei einer Exception nicht aufgerufen; <code>afterCompletion</code> schon.</li>
+      <li><b>Den <code>MDC</code> oder ein <code>ThreadLocal</code> im Filter nicht aufräumen</b>: Der nächste Nutzer des Threads erbt den Wert.</li>
+      <li><b>Fachlogik in einem Aspekt</b>: Sie bleibt versteckt und niemand findet sie. Nutze sie nur für Querschnittsthemen.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/aop.html">Spring Framework · AOP</a><span>Konzepte, @Aspect, Pointcuts und Advice-Typen</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/aop/proxying.html">Spring Framework · Proxying Mechanisms</a><span>Warum der Selbstaufruf scheitert</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html">Spring Framework · Interceptors</a><span>HandlerInterceptor registrieren und ihre Grenzen</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/web/servlet.html">Spring Boot · Servlet Web Applications</a><span>Filter registrieren und ihre Reihenfolge</span></li>
+    </ul>
+    <p class="tenue">Verwandt: <a href="../spring-inyeccion/index.html">IoC, Beans und Injection</a> · <a href="../spring-rest/index.html">REST API</a> · <a href="../spring-security/index.html">Spring Security</a> · <a href="../observabilidad/index.html">Observability</a> · <a href="../patrones-diseno/index.html">Design Patterns</a> (Proxy, Decorator).</p>
+  </section>
+
+</main>
+</body>
+</html>

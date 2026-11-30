@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OWASP Top 10 web · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="owasp-top10">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>OWASP <span class="degradado">Top 10</span> web</h1>
+    <p class="lead">Les dix risques de sécurité les plus critiques des applications web et comment se protéger de chacun.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p>L'<b>OWASP Top 10</b> est le document de référence qui recense les <b>risques de sécurité les plus critiques</b> des applications web, établi par la fondation OWASP à partir de données réelles de vulnérabilités. L'édition en vigueur est celle de <b>2025</b>.</p>
+      <p>Ce n'est pas une checklist complète, mais le <b>minimum</b> que tout développeur doit connaître : si ton API tombe dans l'un d'eux, c'est une faille grave.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <div class="tabla-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Risque (2025)</th><th>En une ligne</th><th>Défense type</th></tr></thead>
+          <tbody>
+            <tr><td>A01</td><td><b>Broken Access Control</b></td><td>L'utilisateur accède à ce qui ne lui appartient pas (<code>/pedidos/1002</code> d'un autre client). Inclut le SSRF.</td><td>Refuser par défaut et vérifier côté serveur que la ressource appartient à l'utilisateur.</td></tr>
+            <tr><td>A02</td><td><b>Security Misconfiguration</b></td><td>Options par défaut, consoles ouvertes, traces d'erreur visibles, CORS <code>*</code>.</td><td>Configuration durcie et revue, minimum de fonctionnalités actives, identique dans tous les environnements.</td></tr>
+            <tr><td>A03</td><td><b>Software Supply Chain Failures</b></td><td>Dépendances, images ou pipeline compromis ou vulnérables.</td><td>Inventaire des dépendances (SBOM), scan de vulnérabilités, versions figées, CI protégée.</td></tr>
+            <tr><td>A04</td><td><b>Cryptographic Failures</b></td><td>Données sensibles non chiffrées ou avec des algorithmes faibles.</td><td>TLS partout, chiffrement au repos, mots de passe avec bcrypt/Argon2, pas de MD5/SHA-1.</td></tr>
+            <tr><td>A05</td><td><b>Injection</b></td><td>Texte de l'utilisateur interprété comme du code : SQL, commandes, XSS.</td><td>Requêtes paramétrées, validation par listes autorisées, échappement de la sortie.</td></tr>
+            <tr><td>A06</td><td><b>Insecure Design</b></td><td>La faille est dans la conception, pas dans le code (p. ex. aucune limite de tentatives).</td><td>Modélisation des menaces, cas d'abus et patterns sûrs dès la conception.</td></tr>
+            <tr><td>A07</td><td><b>Authentication Failures</b></td><td>Mots de passe faibles, force brute, sessions ou tokens mal gérés.</td><td>MFA, limite de tentatives, protocoles standard (OIDC), sessions qui expirent.</td></tr>
+            <tr><td>A08</td><td><b>Software or Data Integrity Failures</b></td><td>On fait confiance à du code ou à des données non vérifiés (désérialisation, mises à jour).</td><td>Signatures et vérification d'intégrité ; ne pas désérialiser de données non fiables.</td></tr>
+            <tr><td>A09</td><td><b>Security Logging and Alerting Failures</b></td><td>Une attaque a lieu et personne ne s'en rend compte.</td><td>Journaliser les événements de sécurité (sans données sensibles) et alerter dessus.</td></tr>
+            <tr><td>A10</td><td><b>Mishandling of Exceptional Conditions</b></td><td>Erreurs mal gérées : échouer « en mode ouvert », divulguer des détails internes, états à moitié faits.</td><td>Gestionnaire d'erreurs global, échouer en mode fermé, rollback complet, limites de ressources.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <p>Le classique de A05 : l'injection SQL.</p>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Vulnérable : concaténer du texte</span>
+        <pre data-archivo="PedidoDao.java"><code>// email = "x' OR '1'='1"  → renvoie TOUTES les commandes
+String sql = "SELECT id, total FROM pedidos "
+    + "WHERE email = '" + email + "'";
+ResultSet rs = conn.createStatement().executeQuery(sql);</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Sûr : requête paramétrée</span>
+        <pre data-archivo="PedidoDao.java"><code>String sql = "SELECT id, total FROM pedidos WHERE email = ?";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setString(1, email);   // toujours une valeur, jamais du SQL
+ResultSet rs = ps.executeQuery();
+
+// Spring Data JPA : paramétré aussi
+@Query("select p from Pedido p where p.email = :email")
+List&lt;Pedido&gt; porEmail(@Param("email") String email);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Vérifier les permissions uniquement dans le front</b> : cacher un bouton ne protège rien ; l'API doit vérifier chaque requête (A01).</li>
+      <li><b>Concaténer en JPQL/HQL</b> en croyant que l'ORM protège déjà : on peut aussi y injecter. Utilise des paramètres (A05).</li>
+      <li><b>Renvoyer la stack trace de l'exception au client</b> : ça donne des indices à l'attaquant (A02, A10).</li>
+      <li><b>Ne pas mettre à jour les dépendances</b> ou ignorer les alertes de vulnérabilités (A03).</li>
+      <li><b>Écrire des mots de passe, des tokens ou des données personnelles dans les logs</b> (A09).</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a><span>La liste officielle avec description, exemples et prévention de chaque risque</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP · SQL Injection Prevention Cheat Sheet</a><span>Requêtes paramétrées et défenses secondaires</span></li>
+      <li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a><span>Guides pratiques par thème : authentification, XSS, logging, erreurs…</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

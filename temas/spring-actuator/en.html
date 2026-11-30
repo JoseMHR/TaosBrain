@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring Boot Actuator · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-actuator">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring Boot <span class="degradado">Actuator</span></h1>
+    <p class="lead">Ready-made endpoints to know whether your application is alive, healthy and how it behaves.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>What it is</h2>
+    <div class="que-es">
+      <p><b>Actuator</b> is a <a href="../spring-boot/index.html">Spring Boot</a> starter that adds <b>management endpoints</b> under <code>/actuator</code>: <b>health</b> (am I OK?), <b>metrics</b> (counters and timings), <b>info</b> (version, commit), <b>loggers</b> (change the log level at runtime)…</p>
+      <p>It's used by Kubernetes (<b>liveness</b>/<b>readiness</b> probes) and by <a href="../observabilidad/index.html">observability</a> tools (Prometheus, Dynatrace…) through <b>Micrometer</b>, the metrics library that comes included.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 270" role="img" aria-label="The application exposes /actuator/health, /actuator/metrics, /actuator/prometheus and /actuator/info; Kubernetes queries health and Prometheus queries prometheus">
+        <defs>
+          <marker id="ac-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/>
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="300" height="230" rx="12" fill="var(--panel-2)" stroke="var(--acento)"/>
+        <text x="170" y="48" text-anchor="middle" font-weight="600">Your Spring Boot application</text>
+        <rect x="45" y="65" width="250" height="34" rx="6" fill="none" stroke="var(--ok)"/>
+        <text x="60" y="87" font-size="13">/actuator/health</text>
+        <text x="280" y="87" text-anchor="end" class="t2" font-size="12">UP / DOWN</text>
+        <rect x="45" y="107" width="250" height="34" rx="6" fill="none" stroke="var(--borde)"/>
+        <text x="60" y="129" font-size="13">/actuator/metrics</text>
+        <text x="280" y="129" text-anchor="end" class="t2" font-size="12">JVM, HTTP</text>
+        <rect x="45" y="149" width="250" height="34" rx="6" fill="none" stroke="var(--aviso)"/>
+        <text x="60" y="171" font-size="13">/actuator/prometheus</text>
+        <text x="280" y="171" text-anchor="end" class="t2" font-size="12">text format</text>
+        <rect x="45" y="191" width="250" height="34" rx="6" fill="none" stroke="var(--borde)"/>
+        <text x="60" y="213" font-size="13">/actuator/info</text>
+        <text x="280" y="213" text-anchor="end" class="t2" font-size="12">version</text>
+
+        <rect x="470" y="40" width="230" height="70" rx="10" fill="var(--panel-2)" stroke="var(--ok)"/>
+        <text x="585" y="68" text-anchor="middle" font-weight="600">Kubernetes</text>
+        <text x="585" y="90" text-anchor="middle" class="t2" font-size="12">liveness / readiness probes</text>
+        <rect x="470" y="150" width="230" height="70" rx="10" fill="var(--panel-2)" stroke="var(--aviso)"/>
+        <text x="585" y="178" text-anchor="middle" font-weight="600">Prometheus / APM</text>
+        <text x="585" y="200" text-anchor="middle" class="t2" font-size="12">collects metrics every X s</text>
+
+        <path d="M468,78 L298,82" stroke="var(--ok)" fill="none" marker-end="url(#ac-f)"/>
+        <text x="385" y="70" text-anchor="middle" font-size="12">alive?</text>
+        <path d="M468,185 L298,167" stroke="var(--aviso)" fill="none" marker-end="url(#ac-f)"/>
+        <text x="385" y="200" text-anchor="middle" font-size="12">scrape</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In practice</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Dependency">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;!-- Optional: /actuator/prometheus endpoint --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;io.micrometer&lt;/groupId&gt;
+  &lt;artifactId&gt;micrometer-registry-prometheus&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+      </div>
+      <div class="tab" data-titulo="Configuration">
+        <pre data-archivo="application.yml"><code>management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus   # only what's needed
+  endpoint:
+    health:
+      probes:
+        enabled: true          # /actuator/health/liveness and /readiness
+      show-details: never      # don't show internal details publicly
+  server:
+    port: 8081                 # separate management port (optional)</code></pre>
+      </div>
+      <div class="tab" data-titulo="Custom health">
+        <pre data-archivo="LibrosHealthIndicator.java"><code>@Component
+public class LibrosHealthIndicator implements HealthIndicator {
+
+  @Override
+  public Health health() {
+    boolean hayConexion = comprobarCatalogoDeLibros();
+    return hayConexion
+        ? Health.up().withDetail("catalogo", "ok").build()
+        : Health.down().withDetail("catalogo", "no response").build();
+  }
+}</code></pre>
+      </div>
+      <div class="tab" data-titulo="Custom metric">
+        <pre data-archivo="TareaService.java"><code>@Service
+public class TareaService {
+
+  private final Counter tareasCreadas;
+
+  public TareaService(MeterRegistry registry) {
+    this.tareasCreadas = registry.counter("tareas.creadas");
+  }
+
+  public void crear(String titulo) {
+    // ... save the task
+    tareasCreadas.increment();   // shows up in /actuator/metrics/tareas.creadas
+  }
+}</code></pre>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Endpoint</th><th>What for</th><th>Expose it?</th></tr></thead>
+        <tbody>
+          <tr><td><code>health</code> (+ <code>/liveness</code>, <code>/readiness</code>)</td><td>Status and Kubernetes probes</td><td class="si">Yes</td></tr>
+          <tr><td><code>info</code></td><td>Version, commit, build data</td><td class="si">Yes</td></tr>
+          <tr><td><code>metrics</code>, <code>prometheus</code></td><td>JVM, HTTP and custom metrics</td><td class="parcial">Yes, on the internal network</td></tr>
+          <tr><td><code>loggers</code></td><td>View and change log levels at runtime</td><td class="parcial">Only if protected</td></tr>
+          <tr><td><code>env</code>, <code>configprops</code>, <code>heapdump</code>, <code>threaddump</code></td><td>Configuration and memory/thread dumps</td><td class="no">Not publicly</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b><code>include: "*"</code> in production</b>: it exposes <code>env</code> or <code>heapdump</code>, which can reveal configuration and secrets. List only what's needed and protect it with <a href="../spring-security/index.html">Spring Security</a>.</li>
+      <li><b>Liveness that checks external dependencies</b>: if the database goes down, Kubernetes restarts every pod without fixing anything. Liveness = "the process responds"; dependencies belong in <b>readiness</b>.</li>
+      <li><b>Metrics with unbounded tags</b> (a user id as a tag): each value creates a new series and blows up the metrics system's memory.</li>
+      <li><b>Slow health</b>: an indicator that takes seconds makes the probes fail. Keep it fast and with a timeout.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>References</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-boot/reference/actuator/index.html">Spring Boot · Production-ready Features</a><span>Official Actuator guide</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/actuator/endpoints.html">Spring Boot · Endpoints</a><span>List of endpoints, exposure, health groups and probes</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/actuator/metrics.html">Spring Boot · Metrics</a><span>Micrometer, supported registries and custom metrics</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

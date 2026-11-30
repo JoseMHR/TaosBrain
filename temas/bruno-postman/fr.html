@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bruno et Postman · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="bruno-postman">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Bruno et <span class="degradado">Postman</span></h1>
+    <p class="lead">Des clients graphiques pour enregistrer, organiser et rejouer des requêtes vers une API, avec environnements, variables et tests.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qu'est-ce que c'est</h2>
+    <div class="que-es">
+      <p><b>Postman</b> et <b>Bruno</b> sont des applications pour tester des API sans écrire <a href="../curl/index.html">curl</a> à la main. Tu regroupes les requêtes en <b>collections</b>, tu changes d'<b>environnement</b> (local, recette…) en un clic et tu ajoutes des <b>scripts</b> et des <b>tests</b>.</p>
+      <p>La grande différence : <b>Bruno enregistre tout dans des fichiers texte</b> à l'intérieur de ton repo (versionnable avec Git) ; <b>Postman</b> l'enregistre par défaut <b>dans son cloud</b>, lié à un compte.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuel</h2>
+    <div class="visual">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Une collection avec des dossiers et des requêtes utilise la variable baseUrl ; l'environnement choisi (local ou recette) lui donne sa valeur. Bruno enregistre la collection sous forme de fichiers dans le dépôt Git ; Postman la synchronise avec son cloud">
+        <g font-size="13">
+          <rect x="20" y="20" width="250" height="180" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="36" y="44" font-weight="700">Collection "Personas API"</text>
+          <text x="36" y="70" class="t2">Dossier : personas</text>
+          <text x="52" y="92" font-family="var(--mono)" font-size="12"><tspan fill="var(--ok)" font-weight="700">GET</tspan> {{baseUrl}}/personas</text>
+          <text x="52" y="114" font-family="var(--mono)" font-size="12"><tspan fill="var(--aviso)" font-weight="700">POST</tspan> {{baseUrl}}/personas</text>
+          <text x="52" y="136" font-family="var(--mono)" font-size="12"><tspan fill="var(--peligro)" font-weight="700">DELETE</tspan> {{baseUrl}}/personas/7</text>
+          <text x="36" y="164" font-size="12" class="t2">Chaque requête : en-têtes, corps,</text>
+          <text x="36" y="182" font-size="12" class="t2">script pre/post et tests</text>
+
+          <rect x="330" y="20" width="180" height="80" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="346" y="44" font-weight="700" font-size="12">Environnement : local</text>
+          <text x="346" y="66" font-family="var(--mono)" font-size="11">baseUrl =</text>
+          <text x="346" y="84" font-family="var(--mono)" font-size="11">http://localhost:8080</text>
+          <rect x="330" y="120" width="180" height="80" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="346" y="144" font-weight="700" font-size="12">Environnement : recette</text>
+          <text x="346" y="166" font-family="var(--mono)" font-size="11">baseUrl =</text>
+          <text x="346" y="184" font-family="var(--mono)" font-size="11">https://api.ejemplo.com</text>
+          <g stroke="var(--acento-2)" stroke-width="2" fill="var(--acento-2)">
+            <line x1="328" y1="60" x2="282" y2="90"/><path d="M276 94 l11 -2 l-5 -8 z"/>
+          </g>
+          <text x="530" y="56" font-size="12" class="t2">Tu choisis un environnement</text>
+          <text x="530" y="74" font-size="12" class="t2">et {{baseUrl}} prend sa valeur</text>
+
+          <rect x="20" y="222" width="330" height="62" rx="10" fill="var(--panel-2)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="36" y="246" font-weight="700">Bruno → fichiers .bru dans le repo</text>
+          <text x="36" y="268" font-size="12" class="t2">relus en PR comme le reste du code</text>
+          <rect x="370" y="222" width="330" height="62" rx="10" fill="var(--panel-2)" stroke="var(--aviso)" stroke-width="2"/>
+          <text x="386" y="246" font-weight="700" font-size="12">Postman → espace de travail dans le cloud</text>
+          <text x="386" y="268" font-size="12" class="t2">partagé en invitant au compte de l'équipe</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="comparativa" class="ficha-bloque">
+    <h2>Comparatif rapide</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th></th><th>Bruno</th><th>Postman</th><th>Insomnia</th></tr></thead>
+        <tbody>
+          <tr><td>Où sont stockées les données</td><td class="si">Fichiers texte sur ton disque</td><td class="parcial">Cloud (compte obligatoire pour presque tout)</td><td class="parcial">Local, cloud ou Git (selon la configuration)</td></tr>
+          <tr><td>Versionner avec Git</td><td class="si">Naturel : la collection vit dans le repo</td><td class="parcial">En exportant en JSON ou via des intégrations</td><td class="parcial">Avec sa synchronisation Git</td></tr>
+          <tr><td>Scripts et tests</td><td>JavaScript (<code>bru</code>, <code>res</code>)</td><td>JavaScript (<code>pm</code>)</td><td>JavaScript</td></tr>
+          <tr><td>Ligne de commande / CI</td><td><code>bru run</code></td><td>Postman CLI / Newman</td><td><code>inso</code></td></tr>
+          <tr><td>Import</td><td colspan="3">Les trois importent des collections Postman, de l'OpenAPI et des commandes curl</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Insomnia</b> (de Kong) est une autre alternative avec une interface similaire. Choisissez-en une par équipe et partagez la collection avec le code ou le contrat <a href="../openapi/index.html">OpenAPI</a>.</p>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En pratique</h2>
+    <div class="tabs">
+      <div class="tab" data-titulo="Bruno">
+        <p>Une collection est un dossier ; chaque requête, un fichier <code>.bru</code> :</p>
+<pre data-archivo="personas-api/personas/crear-persona.bru"><code>meta {
+  name: Créer une personne
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/personas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nombre": "Ana",
+    "edad": 30
+  }
+}
+
+script:post-response {
+  bru.setVar("personaId", res.getBody().id);
+}
+
+tests {
+  test("renvoie 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("enregistre le nom", function () {
+    expect(res.getBody().nombre).to.equal("Ana");
+  });
+}</code></pre>
+<pre data-archivo="personas-api/environments/local.bru"><code>vars {
+  baseUrl: http://localhost:8080
+  token: {{process.env.TOKEN}}
+}</code></pre>
+        <p>Le token vient d'un fichier <code>.env</code> à la racine de la collection (<code>TOKEN=&lt;ton-token&gt;</code>), ajouté au <code>.gitignore</code>.</p>
+      </div>
+      <div class="tab" data-titulo="Postman">
+        <p>Variables avec <code>{{baseUrl}}</code> comme dans Bruno. Les scripts vont dans les onglets <i>Pre-request</i> et <i>Post-response</i> (anciennement <i>Tests</i>) :</p>
+<pre data-archivo="Post-response"><code>pm.test("renvoie 201", function () {
+  pm.response.to.have.status(201);
+});
+
+const persona = pm.response.json();
+pm.test("enregistre le nom", function () {
+  pm.expect(persona.nombre).to.eql("Ana");
+});
+
+// Garder l'id pour la requête suivante
+pm.collectionVariables.set("personaId", persona.id);</code></pre>
+<pre data-archivo="Pre-request"><code>// Par exemple, un horodatage pour le corps
+pm.variables.set("ahora", new Date().toISOString());</code></pre>
+        <p>Portées des variables, de la plus générale à la plus précise : <b>global → collection → environnement → local</b>. La plus précise l'emporte.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Erreurs courantes</h2>
+    <ul>
+      <li><b>Enregistrer des secrets dans la collection</b> (tokens, mots de passe) : avec Bruno, ils finissent dans Git ; avec Postman, synchronisés dans le cloud et visibles par tout l'espace de travail. Utilise un <code>.env</code> ignoré (Bruno) ou des variables de type secret / vault avec une valeur uniquement locale (Postman).</li>
+      <li><b>Des URL écrites à la main</b> dans chaque requête : utilise <code>{{baseUrl}}</code> et change d'environnement.</li>
+      <li><b>Des collections que personne ne met à jour</b> : si l'API change, la collection ment. Garde-la avec le code pour la relire dans la même PR.</li>
+      <li><b>Des requêtes qui dépendent de l'ordre</b> sans le dire : si « Supprimer » a besoin de l'id de « Créer », documente-le ou enchaîne-les avec des variables.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Références</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.usebruno.com/">Bruno · Documentation</a><span>Collections, format .bru, environnements, scripts et CLI</span></li>
+      <li><a href="https://docs.usebruno.com/testing/script/javascript-reference">Bruno · Référence des scripts</a><span>API de <code>bru</code>, <code>req</code> et <code>res</code></span></li>
+      <li><a href="https://learning.postman.com/docs/">Postman · Learning Center</a><span>Collections, variables, scripts et tests</span></li>
+      <li><a href="https://developer.konghq.com/insomnia/">Insomnia · Documentation</a><span>L'alternative de Kong</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

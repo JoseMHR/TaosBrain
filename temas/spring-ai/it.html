@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spring AI da zero · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+  <style>
+    .cadena { display: grid; gap: .5rem; margin: 1.2rem 0; }
+    .cadena .capa { display: grid; grid-template-columns: 170px 1fr; gap: .8rem; align-items: center; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .9rem; }
+    .cadena .capa b { color: var(--acento); }
+    .cadena .capa.app { border-left: 4px solid #3fb57f; }
+    .cadena .capa.sai { border-left: 4px solid #7c9cff; }
+    .cadena .capa.ext { border-left: 4px solid #e0559b; }
+    .cadena .baja { text-align: center; color: var(--tenue); line-height: 1; }
+    @media (max-width: 700px) { .cadena .capa { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-tema="spring-ai">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Spring AI <span class="degradado">da zero</span></h1>
+    <p class="lead">Che cos'è, come si inserisce in Spring Boot, quali componenti ha e come costruire passo passo un assistente che classifica le segnalazioni, interroga i tuoi servizi e risponde con la tua documentazione.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Che cos'è</h2>
+    <p>È un <b>progetto indipendente</b> sotto <code>spring-projects/spring-ai</code>, con un proprio ciclo di rilascio, che si integra con Spring Boot tramite <b>autoconfigurazione</b>. L'idea è quella di sempre in Spring: <b>astrarre il provider</b>.</p>
+    <div class="rejilla dos">
+      <div class="caja"><span class="etq">Analogia</span><h4>Come JDBC / Spring Data, ma per l'IA</h4><p>Con JDBC scrivi contro <code>DataSource</code> e passi da Oracle a Postgres cambiando driver. Con Spring AI scrivi contro <code>ChatClient</code> / <code>ChatModel</code> e passi da OpenAI ad Anthropic od Ollama cambiando starter.</p></div>
+      <div class="caja"><span class="etq">Versioni</span><h4>Compatibilità</h4>
+        <table><thead><tr><th>Spring AI</th><th>Spring Boot</th></tr></thead>
+        <tbody><tr><td>2.0.x (stabile, 2.0.2)</td><td>4.0.x / 4.1.x</td></tr><tr><td>2.1 (RC1, ott-2026)</td><td>4.2</td></tr><tr><td>1.1.x</td><td>3.5.x</td></tr></tbody></table></div>
+    </div>
+    <div class="nota empresa">Prima di usarlo in un microservizio, verifica quale versione di Spring Boot usa (o porta con sé il suo parent POM): è questo a decidere se ti serve il ramo 1.1.x o il 2.x. E la chiamata a un LLM esterno è un'<b>uscita di dati</b>: serve l'approvazione di sicurezza e architettura (quali dati escono, verso quale provider, con quale contratto).</div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Schema</h2>
+    <div class="visual">
+      <svg viewBox="0 0 700 300" role="img" aria-label="Spring AI ruota attorno a ChatClient, dentro la tua applicazione Spring Boot: parla con il modello di qualsiasi provider e aggiunge memoria, tool, RAG, MCP e output strutturato.">
+        <defs>
+          <marker id="fl-spring-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <line x1="350" y1="120" x2="350" y2="72" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="350" y1="180" x2="350" y2="228" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="260" y1="135" x2="200" y2="70" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="260" y1="165" x2="200" y2="230" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="440" y1="135" x2="500" y2="70" stroke="var(--acento)" stroke-width="2"/>
+        <line x1="440" y1="165" x2="500" y2="230" stroke="var(--acento)" stroke-width="2"/>
+        <rect x="260" y="18" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="350" y="41" text-anchor="middle" font-size="14" font-weight="600">Memoria</text>
+        <text x="350" y="59" text-anchor="middle" class="t2" font-size="12">ricorda la conversazione</text>
+        <rect x="260" y="228" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="350" y="251" text-anchor="middle" font-size="14" font-weight="600">MCP</text>
+        <text x="350" y="269" text-anchor="middle" class="t2" font-size="12">strumenti per agenti</text>
+        <rect x="20" y="26" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--acento-2)" stroke-width="2"/>
+        <text x="110" y="49" text-anchor="middle" font-size="14" font-weight="600">Modello</text>
+        <text x="110" y="67" text-anchor="middle" class="t2" font-size="12">OpenAI · Anthropic · Ollama</text>
+        <rect x="20" y="220" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="110" y="243" text-anchor="middle" font-size="14" font-weight="600">Output strutturato</text>
+        <text x="110" y="261" text-anchor="middle" class="t2" font-size="12">risposta → record Java</text>
+        <rect x="500" y="26" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="590" y="49" text-anchor="middle" font-size="14" font-weight="600">Tool</text>
+        <text x="590" y="67" text-anchor="middle" class="t2" font-size="12">@Tool: i tuoi metodi</text>
+        <rect x="500" y="220" width="180" height="54" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="1"/>
+        <text x="590" y="243" text-anchor="middle" font-size="14" font-weight="600">RAG</text>
+        <text x="590" y="261" text-anchor="middle" class="t2" font-size="12">VectorStore + i tuoi doc</text>
+        <rect x="260" y="120" width="180" height="60" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2.5"/>
+        <text x="350" y="146" text-anchor="middle" font-size="14" font-weight="600">ChatClient</text>
+        <text x="350" y="164" text-anchor="middle" class="t2" font-size="12">nella tua app Spring Boot</text>
+
+      </svg>
+    </div>
+  </section>
+
+  <section id="resumen">
+    <h2 data-corto="In 1 minuto">In un minuto</h2>
+    <div class="tldr"><strong>TL;DR</strong>
+      <ul>
+        <li><b>Spring AI</b> è un <b>progetto ufficiale dell'ecosistema Spring</b> (come Spring Data o Spring Security), non una parte di Spring Framework. Si aggiunge con un <b>BOM</b> e gli <b>starter</b> di Spring Boot.</li>
+        <li>Ti offre un'<b>API unica e portabile</b> per parlare con i modelli di IA (OpenAI, Anthropic, Google, Bedrock, Ollama…): cambi provider cambiando dipendenza e configurazione, non il codice.</li>
+        <li>Componente centrale: <code>ChatClient</code>, un'API fluente: <code>prompt().user(...).call().content()</code>. Attorno: <b>output strutturato</b> (risposta &rarr; POJO), <b>tool</b> (il modello chiama i tuoi metodi), <b>memoria</b>, <b>RAG</b> con database vettoriali, <b>MCP</b> e <b>osservabilità</b>.</li>
+        <li>Versione stabile: <b>2.0.x</b> (GA 12-giu-2026, per Spring Boot 4.0/4.1). Per Boot 3.5 esiste il ramo <b>1.1.x</b>. La 2.1 è in RC1.</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="para-que">
+    <h2>A cosa serve?</h2>
+    <div class="rejilla">
+      <div class="caja"><span class="etq">Testo &rarr; dati</span><h4>Estrarre e classificare</h4><p>Trasformare un'email o una segnalazione in un oggetto Java (<code>categoria</code>, <code>prioridad</code>, <code>resumen</code>).</p></div>
+      <div class="caja"><span class="etq">RAG</span><h4>Rispondere con la tua documentazione</h4><p>Un assistente che risponde usando manuali, Confluence o normative interne, non ciò che il modello "si inventa".</p></div>
+      <div class="caja"><span class="etq">Tool</span><h4>Agenti che usano le tue API</h4><p>Il modello decide di chiamare <code>consultarEstadoServicio()</code> e risponde con dati reali.</p></div>
+      <div class="caja"><span class="etq">MCP</span><h4>Esporre i tuoi servizi agli agenti</h4><p>Pubblicare metodi del tuo microservizio come strumenti MCP utilizzabili da Devin, Claude, ecc.</p></div>
+      <div class="caja"><span class="etq">Altro</span><h4>Riassumere, tradurre, moderare</h4><p>Embedding, immagini, audio (trascrizione e voce) e moderazione con la stessa filosofia.</p></div>
+    </div>
+  </section>
+
+  <section id="piezas">
+    <h2>I componenti e come si incastrano</h2>
+    <div class="cadena">
+      <div class="capa app"><b>Il tuo codice</b><span>Controller &rarr; Usecase &rarr; <b>Facade</b> (qui usi <code>ChatClient</code>)</span></div>
+      <div class="baja">&darr;</div>
+      <div class="capa sai"><b>ChatClient</b><span>API fluente: system, user, opzioni, <code>.call()</code> / <code>.stream()</code>, <code>.content()</code> / <code>.entity()</code></span></div>
+      <div class="baja">&darr;</div>
+      <div class="capa sai"><b>Advisor</b><span>Catena di interceptor: memoria, RAG (<code>QuestionAnswerAdvisor</code>), log (<code>SimpleLoggerAdvisor</code>), ciclo dei tool (<code>ToolCallingAdvisor</code>)…</span></div>
+      <div class="baja">&darr;</div>
+      <div class="capa sai"><b>ChatModel</b><span>Implementazione per provider: <code>OpenAiChatModel</code>, <code>AnthropicChatModel</code>, <code>OllamaChatModel</code>…</span></div>
+      <div class="baja">&darr;</div>
+      <div class="capa ext"><b>Provider</b><span>API di OpenAI / Anthropic / Google / Bedrock o un Ollama locale</span></div>
+    </div>
+    <div class="tabla-scroll">
+    <table>
+      <thead><tr><th>Componente</th><th>A cosa serve</th><th>Chiave nel codice</th></tr></thead>
+      <tbody>
+        <tr><td>ChatClient</td><td>Parlare con il modello</td><td><code>chatClient.prompt().user(q).call().content()</code></td></tr>
+        <tr><td>Prompt template</td><td>Template con parametri</td><td><code>.user(u -&gt; u.text("… {x}").param("x", v))</code></td></tr>
+        <tr><td>Structured output</td><td>Risposta &rarr; record/POJO</td><td><code>.call().entity(Clasificacion.class)</code></td></tr>
+        <tr><td>Tool calling</td><td>Il modello chiede di eseguire i tuoi metodi</td><td><code>@Tool</code>, <code>@ToolParam</code>, <code>.tools(obj)</code></td></tr>
+        <tr><td>Chat memory</td><td>Ricordare la conversazione</td><td><code>MessageChatMemoryAdvisor</code> + <code>ChatMemory.CONVERSATION_ID</code></td></tr>
+        <tr><td>Embedding + VectorStore</td><td>Cercare per significato</td><td><code>VectorStore</code> (PGvector, Redis, Elasticsearch, Oracle…)</td></tr>
+        <tr><td>ETL</td><td>Caricare documenti suddivisi in chunk</td><td><code>DocumentReader</code> &rarr; <code>TokenTextSplitter</code> &rarr; <code>VectorStore</code></td></tr>
+        <tr><td>RAG</td><td>Rispondere con i tuoi documenti</td><td><code>QuestionAnswerAdvisor.builder(vectorStore)</code></td></tr>
+        <tr><td>MCP</td><td>Consumare o pubblicare strumenti per agenti</td><td><code>spring-ai-starter-mcp-client</code> / <code>-mcp-server-webmvc</code>, <code>@McpTool</code></td></tr>
+        <tr><td>Osservabilità</td><td>Metriche e tracce (token, latenza)</td><td>Micrometer, automatico</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="nota hecho">Nella 2.0 il ciclo dei tool diventa un advisor come gli altri (<code>ToolCallingAdvisor</code>), al posto dei cicli interni di ogni <code>ChatModel</code> della 1.x. Nella 2.1 (RC1) <code>ChatMemory</code> è marcato come deprecated a favore di una nuova <b>session memory</b>.</div>
+  </section>
+
+  <section id="ejemplo">
+    <h2>Esempio pratico: assistente per le segnalazioni</h2>
+    <p>Costruiamo, in 6 passi, un servizio che: <b>(1)</b> risponde alle domande, <b>(2)</b> classifica le segnalazioni in un oggetto Java, <b>(3)</b> interroga lo stato reale di un servizio con un tool, <b>(4)</b> ricorda la conversazione e <b>(5)</b> risponde con la documentazione interna (RAG). Struttura secondo un'architettura esagonale:</p>
+    <pre><code>com.example.asistente
+├── incidencia/controller/ClasificarIncidenciaController.java   Dto ↔ dominio
+├── incidencia/usecase/ClasificarIncidenciaUsecase.java          solo dominio
+├── common/domain/incidencia/Clasificacion.java                  record di dominio
+├── common/facade/asistente/AsistenteIaFacade.java               ← ChatClient vive qui
+├── common/facade/asistente/EstadoServiciosTools.java            tool (@Tool)
+└── common/config/ChatClientConfig.java                          bean ChatClient</code></pre>
+    <div class="nota empresa">L'LLM è un <b>sistema esterno</b>, proprio come un Feign client: va nella <b>facade/adapter</b>, mai nello usecase. Lo usecase vede solo un metodo di dominio come <code>clasificar(String texto)</code>.</div>
+
+    <h3>Passo 0 · Dipendenze e configurazione</h3>
+    <div class="tabs">
+      <div class="tab" data-titulo="Ollama (locale, senza chiave)">
+        <p>Per imparare senza inviare dati all'esterno: installa <a href="https://ollama.com">Ollama</a>, scarica un modello (<code>ollama pull qwen3</code> o quello che preferisci) e:</p>
+        <pre data-archivo="pom.xml"><code>&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-ai-bom&lt;/artifactId&gt;
+      &lt;version&gt;2.0.2&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+
+&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-starter-model-ollama&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        <pre data-archivo="application.yml"><code>spring:
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen3</code></pre>
+      </div>
+      <div class="tab" data-titulo="OpenAI">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        <pre data-archivo="application.yml"><code>spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}   # variabile d'ambiente, mai il valore nel file
+      chat:
+        model: gpt-6-luna</code></pre>
+      </div>
+      <div class="tab" data-titulo="Anthropic">
+        <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-starter-model-anthropic&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        <pre data-archivo="application.yml"><code>spring:
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY}</code></pre>
+        <p class="tenue">Nella 2.0 il modulo Anthropic è stato migrato all'SDK Java ufficiale: controlla le sue proprietà nella guida di migrazione linkata nelle fonti.</p>
+      </div>
+    </div>
+    <div class="nota consejo">Il codice Java dei passi successivi <b>non cambia</b> tra le schede: è proprio questo il bello di Spring AI.</div>
+
+    <h3>Passo 1 · Il bean e la prima chiamata</h3>
+    <pre data-archivo="ChatClientConfig.java"><code>@Configuration
+public class ChatClientConfig {
+
+  @Bean
+  ChatClient chatClient(ChatClient.Builder builder) {
+    return builder
+        .defaultSystem("""
+            Sei l'assistente di supporto di un negozio online.
+            Rispondi in italiano, in modo breve e senza inventare dati.""")
+        .defaultAdvisors(new SimpleLoggerAdvisor())
+        .build();
+  }
+}</code></pre>
+    <pre data-archivo="AsistenteIaFacade.java"><code>@Component
+@RequiredArgsConstructor
+public class AsistenteIaFacade {
+
+  private final ChatClient chatClient;
+
+  public String preguntar(String pregunta) {
+    return chatClient.prompt()
+        .user(pregunta)
+        .call()
+        .content();
+  }
+}</code></pre>
+    <p><code>ChatClient.Builder</code> viene autoconfigurato dallo starter. <code>.call()</code> è sincrono; <code>.stream()</code> restituisce un <code>Flux</code> per mostrare la risposta man mano che arriva.</p>
+
+    <h3>Passo 2 · Output strutturato: dal testo all'oggetto</h3>
+    <pre data-archivo="Clasificacion.java"><code>public record Clasificacion(
+    Categoria categoria,
+    Prioridad prioridad,
+    String resumen) {
+
+  public enum Categoria { TARJETAS, TRANSFERENCIAS, ACCESO, OTRO }
+  public enum Prioridad { BAJA, MEDIA, ALTA }
+}</code></pre>
+    <pre data-archivo="AsistenteIaFacade.java"><code>public Clasificacion clasificar(String texto) {
+  return chatClient.prompt()
+      .user(u -&gt; u.text("""
+          Classifica questa segnalazione di un cliente.
+          Segnalazione: {texto}""")
+          .param("texto", texto))
+      .call()
+      .entity(Clasificacion.class);
+}</code></pre>
+    <p>Spring AI genera un <b>JSON Schema</b> a partire dal record, lo chiede al modello e converte la risposta. Per le liste: <code>.entity(new ParameterizedTypeReference&lt;List&lt;Clasificacion&gt;&gt;() {})</code>.</p>
+
+    <h3>Passo 3 · Tool: il modello interroga i tuoi servizi</h3>
+    <pre data-archivo="EstadoServiciosTools.java"><code>@Component
+@RequiredArgsConstructor
+public class EstadoServiciosTools {
+
+  private final MonitorizacionClient monitorizacionClient;
+
+  @Tool(description = "Restituisce lo stato attuale (OK, DEGRADADO, CAIDO) "
+      + "di un servizio del negozio")
+  public String estadoServicio(
+      @ToolParam(description = "Nome del servizio, es. transferencias")
+      String servicio) {
+    return monitorizacionClient.estado(servicio);
+  }
+}</code></pre>
+    <pre data-archivo="AsistenteIaFacade.java"><code>public String responderConDatos(String pregunta) {
+  return chatClient.prompt()
+      .user(pregunta)
+      .tools(estadoServiciosTools)
+      .call()
+      .content();
+}
+// "Perché i bonifici non mi funzionano?"
+//  → il modello chiede estadoServicio("transferencias") → Spring AI lo esegue
+//  → il modello risponde con il dato reale</code></pre>
+    <div class="nota aviso">È il modello a <b>decidere</b> quale tool chiamare e con quali argomenti: tratta quegli argomenti come <b>input non affidabile</b> (valida, limita i permessi, niente tool che cancellano o spostano denaro senza conferma). La 2.1 aggiunge la <b>conferma delle tool call</b> proprio per questo.</div>
+
+    <h3>Passo 4 · Memoria della conversazione</h3>
+    <pre data-archivo="AsistenteIaFacade.java"><code>private final ChatMemory chatMemory;   // autoconfigurato (in memoria)
+
+public String conversar(String conversacionId, String mensaje) {
+  return chatClient.prompt()
+      .user(mensaje)
+      .advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+      .advisors(a -&gt; a.param(ChatMemory.CONVERSATION_ID, conversacionId))
+      .call()
+      .content();
+}</code></pre>
+    <p>Senza memoria ogni chiamata riparte da zero: <b>il modello non ricorda nulla</b>. L'advisor aggiunge la cronologia al prompt. Esistono repository per JDBC, Cassandra, MongoDB, Redis…</p>
+
+    <h3>Passo 5 · RAG: rispondere con la tua documentazione</h3>
+    <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-ai-vector-store-advisor&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;!-- + un VectorStore: es. spring-ai-starter-vector-store-pgvector --&gt;</code></pre>
+    <pre data-archivo="CargaDocumentacion.java"><code>// Una volta (all'avvio o in un batch): leggere → suddividere → salvare con gli embedding
+List&lt;Document&gt; docs = new TextReader(manualResource).get();
+vectorStore.write(TokenTextSplitter.builder().build().split(docs));</code></pre>
+    <pre data-archivo="AsistenteIaFacade.java"><code>public String responderConManual(String pregunta) {
+  return chatClient.prompt()
+      .user(pregunta)
+      .advisors(QuestionAnswerAdvisor.builder(vectorStore)
+          .searchRequest(SearchRequest.builder()
+              .similarityThreshold(0.7d).topK(4).build())
+          .build())
+      .call()
+      .content();
+}</code></pre>
+    <div class="flujo">
+      <div class="paso"><b>Domanda</b>"Come si blocca una carta?"</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Ricerca</b>il VectorStore restituisce i 4 chunk più simili</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Prompt aumentato</b>domanda + chunk</div><div class="flecha">&rarr;</div>
+      <div class="paso"><b>Risposta</b>basata sul tuo manuale</div>
+    </div>
+
+    <h3>Passo 6 · Bonus: pubblicare i tuoi tool via MCP</h3>
+    <pre data-archivo="pom.xml + application.yml"><code>&lt;artifactId&gt;spring-ai-starter-mcp-server-webmvc&lt;/artifactId&gt;
+
+spring.ai.mcp.server.protocol: STREAMABLE</code></pre>
+    <pre data-archivo="EstadoServiciosMcp.java"><code>@Component
+public class EstadoServiciosMcp {
+
+  @McpTool(description = "Stato attuale di un servizio del negozio")
+  public String estadoServicio(
+      @McpToolParam(description = "Nome del servizio") String servicio) {
+    return "OK";
+  }
+}</code></pre>
+    <div class="nota aviso">I trasporti HTTP del server MCP espongono un endpoint <b>senza autenticazione di default</b>: chiunque lo raggiunga può elencare e invocare i tool. Mettici davanti della sicurezza prima di uscire da <code>localhost</code>.</div>
+  </section>
+
+  <section id="pruebas">
+    <h2>Testare senza dipendere dal modello</h2>
+    <ul>
+      <li><b>Unit test</b>: la facade è il confine; nei test dello usecase fai il mock della facade come di qualsiasi altra.</li>
+      <li><b>Facade</b>: mock di <code>ChatClient</code> con <code>Mockito.mock(ChatClient.class, RETURNS_DEEP_STUBS)</code> per la catena fluente, oppure un <code>ChatModel</code> finto.</li>
+      <li><b>Integrazione</b>: Testcontainers con Ollama (è nella documentazione) o Docker Model Runner.</li>
+      <li><b>Qualità delle risposte</b>: gli <i>evaluator</i> di Spring AI (es. pertinenza) e il pattern LLM-as-a-judge.</li>
+    </ul>
+    <div class="nota inferencia">Le risposte di un LLM <b>non sono deterministiche</b>: non fare assert sul testo esatto. Verifica la struttura (il record è valorizzato, la categoria è valida) o usa un evaluator.</div>
+  </section>
+
+  <section id="buenas-practicas">
+    <h2>Buone pratiche ed errori tipici</h2>
+    <div class="rejilla dos">
+      <div class="caja"><h4>Da fare</h4><ul>
+        <li>Chiavi tramite variabile d'ambiente o vault: <code>${OPENAI_API_KEY}</code>.</li>
+        <li>Prompt di sistema esplicito: lingua, tono, "non inventare".</li>
+        <li><code>.entity()</code> invece di fare il parsing del testo a mano.</li>
+        <li>Tieni d'occhio token e latenza con l'osservabilità (Micrometer).</li>
+        <li>Fissa la versione con il BOM e leggi le <i>upgrade notes</i> quando aggiorni.</li>
+      </ul></div>
+      <div class="caja"><h4>Da evitare</h4><ul>
+        <li>Inviare PII o dati dei clienti a un provider esterno senza approvazione.</li>
+        <li>Loggare i prompt completi in produzione (<code>SimpleLoggerAdvisor</code> solo in sviluppo).</li>
+        <li>Tool con effetti pericolosi senza conferma umana.</li>
+        <li><code>ChatClient</code> dentro lo usecase.</li>
+        <li>Contare sul fatto che il modello "ricordi": senza advisor di memoria non c'è memoria.</li>
+      </ul></div>
+    </div>
+    <div class="nota hecho">Spring AI 2.0.1 ha corretto diverse CVE (lettura di PDF, cache ONNX, isolamento nella cache semantica, injection nella memoria Redis, tool non dichiarati tramite prompt injection). <b>Tienilo aggiornato</b> come qualsiasi altra dipendenza.</div>
+  </section>
+
+  <section id="autoevaluacion">
+    <h2>Autovalutazione</h2>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Che cos'è Spring AI rispetto a Spring?</p>
+      <ol><li>Un package dentro Spring Framework 7</li><li>Un progetto indipendente dell'ecosistema Spring, integrato con Boot tramite starter e autoconfigurazione</li><li>Una libreria di OpenAI per Java</li></ol>
+      <p class="explicacion">Vive in <code>spring-projects/spring-ai</code> con versioni e BOM propri, come Spring Data o Security.</p>
+    </div>
+    <div class="quiz" data-correcta="3">
+      <p class="pregunta">Vuoi che il modello restituisca un <code>record</code> Java. Cosa usi?</p>
+      <ol><li><code>.content()</code> e Jackson a mano</li><li>Un advisor di memoria</li><li><code>.call().entity(MiRecord.class)</code></li></ol>
+      <p class="explicacion"><code>entity()</code> genera lo schema, lo chiede al modello e converte la risposta.</p>
+    </div>
+    <div class="quiz" data-correcta="1">
+      <p class="pregunta">In un'architettura esagonale, dove va il <code>ChatClient</code>?</p>
+      <ol><li>Nella facade/adapter, come qualsiasi sistema esterno</li><li>Nello usecase, perché è logica di business</li><li>Nel controller</li></ol>
+      <p class="explicacion">Lo usecase conosce solo il dominio; l'LLM è infrastruttura esterna.</p>
+    </div>
+    <div class="quiz" data-correcta="2">
+      <p class="pregunta">Cosa fa <code>QuestionAnswerAdvisor</code>?</p>
+      <ol><li>Salva la cronologia della conversazione</li><li>Cerca nel VectorStore i chunk rilevanti e li aggiunge al prompt (RAG)</li><li>Verifica che la risposta sia corretta</li></ol>
+      <p class="explicacion">È l'advisor di RAG pronto all'uso.</p>
+    </div>
+  </section>
+
+  <section id="siguientes">
+    <h2>Per approfondire</h2>
+    <ul>
+      <li>Guida ufficiale <i>Building Effective Agents</i> (pattern di agenti con Spring AI).</li>
+      <li><i>Getting Started with MCP</i> e <i>Dynamic Tool Discovery</i>.</li>
+      <li>Possibili argomenti futuri qui: "RAG con PGvector in un microservizio", "Spring AI + MCP per esporre un microservizio a Devin".</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Riferimenti</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-ai/reference/getting-started.html">Spring AI · Getting Started</a><span>Versione 2.0.2 e compatibilità con Spring Boot · consultata il 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/chatclient.html">Chat Client API</a><span>L'API fluente per parlare con il modello · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/tools.html">Tool Calling</a><span>ToolCallingAdvisor e MCP · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html">RAG</a><span>Rispondere con i tuoi documenti · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html">ETL Pipeline</a><span>Caricare e suddividere documenti · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/mcp/mcp-server-boot-starter-docs.html">MCP Server Boot Starter</a><span>Pubblicare strumenti MCP · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/chat/ollama-chat.html">Ollama Chat</a><span>Modelli locali · 2026-10-30</span></li>
+      <li><a href="https://docs.spring.io/spring-ai/reference/api/chat/openai-chat.html">OpenAI Chat</a><span>Configurazione del provider OpenAI · 2026-10-30</span></li>
+      <li><a href="https://github.com/spring-projects/spring-ai/releases">Release su GitHub</a><span>2.0.0 GA 12-giu-2026; 2.0.2 e 2.1.0-RC1 23-ott-2026 · 2026-10-30</span></li>
+      <li><a href="https://spring.io/blog/2026/08/21/spring-ai-2-0-1-available-now">Spring AI 2.0.1 Available Now</a><span>CVE corrette · 2026-10-30</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript moderno · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="javascript-moderno">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>JavaScript <span class="degradado">moderno</span></h1>
+    <p class="lead">La sintaxis de ES2015+ que se usa en cualquier proyecto actual.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p>Desde ES2015 (ES6) JavaScript recibe mejoras cada año. Las que hay que dominar: <b>let/const</b>, <b>arrow functions</b>, <b>template literals</b>, <b>desestructuración</b>, <b>spread/rest</b>, <b>optional chaining</b> y <b>??</b>, <b>módulos</b>, <b>clases</b> y <b>async/await</b>.</p>
+      <p>Hacen el código más corto, más seguro frente a <code>undefined</code> y el código asíncrono legible como si fuera secuencial.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <div class="rejilla dos" style="margin:0">
+        <div>
+          <span class="etq tenue">Antes: callback hell</span>
+          <pre><code>obtenerCliente(id, function (err, cliente) {
+  if (err) return mostrar(err);
+  obtenerCarrito(cliente, function (err, carrito) {
+    if (err) return mostrar(err);
+    calcularTotal(carrito, function (err, total) {
+      if (err) return mostrar(err);
+      pagar(total, function (err, recibo) {
+        // … y seguimos hacia la derecha
+      });
+    });
+  });
+});</code></pre>
+        </div>
+        <div>
+          <span class="etq tenue">Ahora: async/await</span>
+          <pre><code>async function comprar(id) {
+  try {
+    const cliente = await obtenerCliente(id);
+    const carrito = await obtenerCarrito(cliente);
+    const total   = await calcularTotal(carrito);
+    return await pagar(total);
+  } catch (err) {
+    mostrar(err);   // un único sitio para errores
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <pre data-archivo="carrito.js"><code>// Módulos: import/export (en el navegador: &lt;script type="module"&gt;)
+import { formatearPrecio } from './utilidades.js';
+
+const IVA = 0.21;          // const: no se reasigna (por defecto)
+let unidades = 0;          // let: se reasigna; ámbito de bloque. Nunca var
+
+// Arrow function + template literal
+const etiqueta = (p) =&gt; `${p.nombre}: ${formatearPrecio(p.precio)}`;
+
+// Desestructuración (con valor por defecto y renombrado)
+const { nombre, precio = 0, stock: disponibles } = producto;
+const [primero, ...resto] = productos;           // rest en arrays
+
+// Spread: copiar y combinar sin mutar
+const carrito2 = [...carrito, nuevo];
+const actualizado = { ...producto, precio: 9.95 };
+
+// Optional chaining y nullish coalescing
+const ciudad = pedido.cliente?.direccion?.ciudad ?? 'Sin ciudad';
+const cantidad = linea.cantidad ?? 1;            // 0 se respeta; con || no
+
+// Clases
+export class Carrito {
+  #lineas = [];                                   // campo privado
+  agregar(producto, cantidad = 1) { this.#lineas.push({ producto, cantidad }); }
+  get total() { return this.#lineas.reduce((t, l) =&gt; t + l.producto.precio * l.cantidad, 0); }
+}
+
+// Promesas en paralelo
+const [productos, ofertas] = await Promise.all([
+  fetch('/api/productos').then(r =&gt; r.json()),
+  fetch('/api/ofertas').then(r =&gt; r.json()),
+]);</code></pre>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b>Creer que <code>const</code> congela el objeto</b>: impide reasignar la variable, no modificar su contenido (usa <code>Object.freeze</code> o copias).</li>
+      <li><b>Usar <code>||</code> para valores por defecto</b>: trata <code>0</code> y <code>''</code> como vacíos. Usa <code>??</code>.</li>
+      <li><b><code>await</code> en serie sin necesidad</b>: si las llamadas son independientes, lánzalas juntas con <code>Promise.all</code>.</li>
+      <li><b>Olvidar el <code>try/catch</code></b> (o el <code>.catch</code>): una promesa rechazada sin capturar se pierde en la consola.</li>
+      <li><b>Arrow functions como métodos</b>: no tienen su propio <code>this</code>; en métodos de objeto usa la sintaxis normal.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide">MDN · JavaScript Guide</a><span>Guía completa del lenguaje, capítulo a capítulo</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules">MDN · JavaScript modules</a><span>import/export, módulos en el navegador</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises">MDN · Using promises</a><span>Promesas, encadenado, errores y Promise.all</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function">MDN · async function</a><span>Referencia de async/await con ejemplos</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

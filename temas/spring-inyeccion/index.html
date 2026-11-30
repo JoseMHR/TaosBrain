@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IoC, beans e inyección · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="spring-inyeccion">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>IoC, beans e <span class="degradado">inyección</span></h1>
+    <p class="lead">Tú declaras las piezas; el contenedor de Spring las crea y las conecta.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Qué es</h2>
+    <div class="que-es">
+      <p><b>Inversión de control (IoC)</b>: tus clases no hacen <code>new</code> de sus dependencias; las <b>reciben</b>. Quien las crea es el <b>contenedor</b> (<code>ApplicationContext</code>), y cada objeto que gestiona es un <b>bean</b>.</p>
+      <p>Spring encuentra los beans escaneando clases anotadas (<code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@RestController</code>) o métodos <code>@Bean</code> dentro de una <code>@Configuration</code>, y los <b>inyecta por constructor</b> donde se piden. Por defecto cada bean es <b>singleton</b>: una sola instancia compartida.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visual</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 270" role="img" aria-label="El ApplicationContext escanea clases anotadas y métodos Bean, crea los beans y conecta PedidoController con PedidoService, y este con PedidoRepository y Clock">
+        <defs>
+          <marker id="fi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker>
+        </defs>
+        <!-- fuentes -->
+        <g font-size="12">
+          <rect x="10" y="40" width="180" height="90" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="20" y="62" font-weight="700">1 · Escaneo</text>
+          <text x="20" y="82" class="t2">@RestController</text>
+          <text x="20" y="99" class="t2">@Service</text>
+          <text x="20" y="116" class="t2">@Repository</text>
+          <rect x="10" y="150" width="180" height="80" rx="10" fill="var(--panel-2)" stroke="var(--borde)"/>
+          <text x="20" y="172" font-weight="700">2 · @Configuration</text>
+          <text x="20" y="192" class="t2">@Bean Clock reloj()</text>
+          <text x="20" y="209" class="t2">(clases que no son tuyas)</text>
+        </g>
+        <line x1="192" y1="85" x2="245" y2="120" stroke="var(--acento)" stroke-width="2" marker-end="url(#fi)"/>
+        <line x1="192" y1="190" x2="245" y2="160" stroke="var(--acento)" stroke-width="2" marker-end="url(#fi)"/>
+        <!-- contenedor -->
+        <rect x="250" y="15" width="500" height="245" rx="14" fill="none" stroke="var(--acento)" stroke-width="2" stroke-dasharray="7 5"/>
+        <text x="265" y="38" font-size="14" font-weight="700">ApplicationContext · 3 · crea e inyecta</text>
+        <g font-size="13" text-anchor="middle">
+          <rect x="280" y="115" width="150" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="355" y="142">PedidoController</text>
+          <rect x="465" y="115" width="130" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento)"/>
+          <text x="530" y="142">PedidoService</text>
+          <rect x="620" y="60" width="120" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="680" y="87">PedidoRepository</text>
+          <rect x="620" y="175" width="120" height="44" rx="8" fill="var(--panel-2)" stroke="var(--acento-2)"/>
+          <text x="680" y="202">Clock</text>
+        </g>
+        <line x1="432" y1="137" x2="462" y2="137" stroke="var(--acento)" stroke-width="2" marker-end="url(#fi)"/>
+        <line x1="597" y1="130" x2="618" y2="95" stroke="var(--acento)" stroke-width="2" marker-end="url(#fi)"/>
+        <line x1="597" y1="145" x2="618" y2="182" stroke="var(--acento)" stroke-width="2" marker-end="url(#fi)"/>
+        <text x="500" y="248" font-size="12" class="t2" text-anchor="middle">la flecha = "recibe en su constructor"</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>En la práctica</h2>
+    <div class="rejilla dos" style="margin:0">
+      <div>
+        <span class="etq tenue">Inyección por constructor (recomendada)</span>
+        <pre data-archivo="PedidoService.java"><code>package com.ejemplo.tienda.pedido;
+
+@Service
+public class PedidoService {
+
+  private final PedidoRepository repo;
+  private final Clock reloj;
+
+  // Con un solo constructor no hace falta @Autowired
+  public PedidoService(PedidoRepository repo, Clock reloj) {
+    this.repo = repo;
+    this.reloj = reloj;
+  }
+}</code></pre>
+      </div>
+      <div>
+        <span class="etq tenue">Bean de una clase que no es tuya</span>
+        <pre data-archivo="RelojConfig.java"><code>@Configuration
+public class RelojConfig {
+
+  @Bean
+  public Clock reloj() {
+    return Clock.systemUTC();
+  }
+}
+
+// Evitar: inyección en campo
+@Autowired
+private PedidoRepository repo;  // no final, oculta
+                                // dependencias, test difícil</code></pre>
+      </div>
+    </div>
+    <p><b>Por qué constructor y no <code>@Autowired</code> en campo</b>: los campos pueden ser <code>final</code> (inmutables), las dependencias quedan a la vista, el objeto nunca existe a medio construir y en un test unitario basta con <code>new PedidoService(mockRepo, relojFijo)</code>, sin Spring. Con Lombok, <code>@RequiredArgsConstructor</code> genera ese constructor.</p>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Scope</th><th>Instancias</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><code>singleton</code> (defecto)</td><td>Una por contenedor</td><td>Servicios sin estado: casi todo</td></tr>
+          <tr><td><code>prototype</code></td><td>Una nueva cada vez que se pide</td><td>Objetos con estado propio</td></tr>
+          <tr><td><code>request</code> / <code>session</code></td><td>Una por petición HTTP / sesión</td><td>Datos ligados a la petición (web)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tenue">Varios beans del mismo tipo: elige con <code>@Primary</code> o <code>@Qualifier("nombre")</code>. Pedir <code>List&lt;Tipo&gt;</code> inyecta todos.</p>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Errores típicos</h2>
+    <ul>
+      <li><b><code>NoSuchBeanDefinitionException</code></b>: la clase no tiene anotación o está fuera del paquete escaneado (por debajo de la clase <code>@SpringBootApplication</code>).</li>
+      <li><b><code>NoUniqueBeanDefinitionException</code></b>: hay dos candidatos del mismo tipo; usa <code>@Primary</code> o <code>@Qualifier</code>.</li>
+      <li><b>Dependencias circulares</b> (A necesita B y B necesita A): con constructor fallan al arrancar, y es buena señal; separa responsabilidades.</li>
+      <li><b>Guardar estado mutable en un singleton</b>: lo comparten todos los hilos y peticiones.</li>
+      <li><b>Hacer <code>new</code> de un bean</b>: ese objeto no lo gestiona Spring, así que no recibe dependencias ni <code>@Transactional</code>.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referencias</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans.html">Spring Framework · The IoC Container</a><span>Contenedor, definición de beans y configuración</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html">Spring Framework · Dependency Injection</a><span>Constructor vs setter y por qué se recomienda el constructor</span></li>
+      <li><a href="https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html">Spring Framework · Bean Scopes</a><span>singleton, prototype y scopes web</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SonarQube und Quality Gates · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="sonarqube">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>SonarQube und <span class="degradado">Quality Gates</span></h1>
+    <p class="lead">Eine automatische Codeanalyse bei jedem PR und eine Tür, die vor dem Merge "ja" oder "nein" sagt.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>SonarQube</b> (oder die Cloud-Variante SonarQube Cloud) analysiert den Code und findet <b>Bugs</b>, <b>Vulnerabilities</b>, <b>Code Smells</b> (Code, der funktioniert, aber schwer zu pflegen ist) und <b>duplizierten Code</b>; außerdem liest es die <b>Test-Coverage</b> aus.</p>
+      <p>Das <b>Quality Gate</b> ist ein Satz von Bedingungen (z.&nbsp;B. "Coverage des neuen Codes ≥ 80 %"), den die Analyse erfüllen muss. Schlägt sie fehl, wird der PR rot und <b>sollte nicht gemergt werden</b>. Es schaut vor allem auf den <b>neuen Code</b>: Es verlangt nicht, alles Alte zu reparieren, sondern es nicht schlechter zu machen.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Ablauf: Du öffnest einen PR, die Pipeline baut und führt die Tests aus und erzeugt den JaCoCo-Coverage-Report, der Sonar-Scanner schickt die Analyse an den Server, der Server bewertet das Quality Gate auf dem neuen Code, und das Ergebnis – grün oder rot – erscheint im PR und entscheidet, ob gemergt werden darf.">
+        <defs><marker id="sf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acento)"/></marker></defs>
+        <g font-size="13" text-anchor="middle">
+          <rect x="10" y="40" width="120" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="70" y="70" font-weight="700">PR</text><text x="70" y="90" font-size="11" class="t2">neuer Code</text>
+          <line x1="130" y1="75" x2="163" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="165" y="40" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--borde)" stroke-width="2"/>
+          <text x="240" y="66" font-weight="700">Pipeline</text><text x="240" y="85" font-size="11" class="t2">Build + Tests</text><text x="240" y="100" font-size="11" class="t2">+ JaCoCo-Report</text>
+          <line x1="315" y1="75" x2="348" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="350" y="40" width="150" height="70" rx="10" fill="var(--panel-2)" stroke="var(--acento)" stroke-width="2"/>
+          <text x="425" y="66" font-weight="700">SonarQube</text><text x="425" y="85" font-size="11" class="t2">Bugs · Vuln. · Smells</text><text x="425" y="100" font-size="11" class="t2">Duplikate · Coverage</text>
+          <line x1="500" y1="75" x2="533" y2="75" stroke="var(--acento)" stroke-width="2" marker-end="url(#sf)"/>
+          <rect x="535" y="25" width="215" height="100" rx="10" fill="var(--panel)" stroke="var(--acento-2)" stroke-width="2"/>
+          <text x="642" y="48" font-weight="700">Quality Gate (neuer Code)</text>
+          <text x="642" y="70" font-size="11">Zeilen-Coverage ≥ 80 %</text>
+          <text x="642" y="86" font-size="11">Branch-Coverage ≥ 80 %</text>
+          <text x="642" y="102" font-size="11">0 neue Issues · Dupl. ≤ 3 %</text>
+          <rect x="560" y="150" width="80" height="34" rx="17" fill="var(--ok)" opacity=".3"/><text x="600" y="172" font-weight="700">Passed</text>
+          <rect x="650" y="150" width="80" height="34" rx="17" fill="var(--peligro)" opacity=".3"/><text x="690" y="172" font-weight="700">Failed</text>
+          <text x="600" y="205" font-size="11" class="t2">Merge möglich</text>
+          <text x="690" y="205" font-size="11" class="t2">fixen und wiederholen</text>
+        </g>
+        <text x="10" y="232" font-size="12" class="t2">Das Ergebnis kehrt als Kommentar oder Check zum PR zurück (PR-Dekoration).</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="metricas" class="ficha-bloque">
+    <h2>Was es misst</h2>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th>Typ</th><th>Was es ist</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td><b>Bug</b> (Zuverlässigkeit)</td><td>Code, der wahrscheinlich fehlschlägt</td><td>Mögliche <code>NullPointerException</code>; <code>equals</code> ohne <code>hashCode</code></td></tr>
+          <tr><td><b>Vulnerability</b> (Sicherheit)</td><td>Ausnutzbarer Sicherheitsfehler</td><td>SQL mit verkettetem Nutzertext</td></tr>
+          <tr><td><b>Security Hotspot</b></td><td>Sensibler Code, den ein Mensch <b>reviewen</b> muss (kann okay sein)</td><td>Nutzung eines Zufallsgenerators, offenes CORS</td></tr>
+          <tr><td><b>Code Smell</b> (Wartbarkeit)</td><td>Funktioniert, ist aber schwer zu lesen oder zu ändern</td><td>Methode mit 200 Zeilen, ungenutzte Variable, hohe Komplexität</td></tr>
+          <tr><td><b>Duplikate</b></td><td>% der in Blöcken wiederholten Zeilen</td><td>Derselbe Validierungs-<code>if</code> in 3 Klassen kopiert</td></tr>
+          <tr><td><b>Coverage</b></td><td>% der von Tests ausgeführten Zeilen und Branches (berechnet <a href="../cobertura/index.html">JaCoCo</a>, Sonar liest sie nur)</td><td>Ein <code>else</code>, das kein Test durchläuft</td></tr>
+          <tr><td><b>Technische Schuld</b></td><td>Geschätzte Zeit, um die Code Smells zu beheben</td><td>"2 h Schuld"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jede verletzte Regel heißt <b>Issue</b> und hat einen Schweregrad. Die Regeln sind pro Sprache in einem <b>Quality Profile</b> gruppiert (das Standard-Profil heißt <i>Sonar way</i>).</p>
+    <div class="nota hecho">Das Standard-Gate (<i>Sonar way</i>) folgt dem Ansatz <b>Clean as You Code</b>: Für neuen Code verlangt es keine neuen Issues, reviewte Hotspots, Coverage ≥ 80 % und Duplikate ≤ 3 %. Viele Organisationen definieren ein eigenes Gate, etwa mit <b>Zeilen-Coverage ≥ 80 %</b> und <b>Branch-Coverage ≥ 80 %</b> getrennt.</div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <p>Die Analyse-Konfiguration steht in <code>sonar-project.properties</code> (oder als Maven-/Gradle-Properties). Das Nützlichste: was analysiert und was <b>ausgeschlossen</b> wird.</p>
+<pre data-archivo="sonar-project.properties"><code>sonar.projectKey=com.ejemplo:biblioteca
+sonar.projectName=Biblioteca
+sonar.sources=src/main/java
+sonar.tests=src/test/java
+sonar.java.binaries=target/classes
+
+# Von JaCoCo erzeugter Coverage-Report
+sonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+# Weder analysiert noch gezählt
+sonar.exclusions=**/generated/**,**/*MapperImpl.java
+# Wird analysiert, zählt aber nicht für die Coverage (Konfiguration, Start, Modelle)
+sonar.coverage.exclusions=**/config/**,**/*Application.java,**/model/**
+# Zählt nicht für Duplikate
+sonar.cpd.exclusions=**/model/**</code></pre>
+<pre><code># Mit Maven (das Token immer aus einer Variable oder einem Pipeline-Secret)
+mvn clean verify sonar:sonar -Dsonar.host.url=${SONAR_HOST_URL} -Dsonar.token=${SONAR_TOKEN}</code></pre>
+    <ul>
+      <li><b>Analyse im PR</b>: Die Pipeline (z.&nbsp;B. <a href="../github-actions/index.html">GitHub Actions</a>) startet die Analyse bei jedem PR; Sonar vergleicht mit dem Ziel-Branch und veröffentlicht das Ergebnis im PR. Ein rotes Gate blockiert den Merge, wenn die Branch-Schutzregel es verlangt.</li>
+      <li><b>In der IDE</b>: Das Plugin <i>SonarQube for IDE</i> (früher SonarLint) markiert Issues schon beim Schreiben, bevor etwas hochgeladen wird.</li>
+      <li><b>False Positives</b>: In Sonar mit Kommentar als solche markieren oder die Regel im Code mit Begründung unterdrücken (<code>@SuppressWarnings("java:S1234")</code>). Nie en bloc, um "das Gate grün zu machen".</li>
+    </ul>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Coverage 0 % in Sonar bei grünen Tests</b>: Das JaCoCo-XML wurde nicht erzeugt oder der Pfad in <code>sonar.coverage.jacoco.xmlReportPaths</code> ist falsch.</li>
+      <li><b>Ausschließen, um zu bestehen</b>: Klassen mit Logik in <code>sonar.coverage.exclusions</code> packen, nur um den Prozentsatz hochzudrücken. Schließe generierten Code und Konfiguration aus, nicht Logik.</li>
+      <li><b>Tests ohne Asserts</b>, nur um Zeilen abzudecken: Das Gate geht durch und sie schützen nichts (siehe <a href="../cobertura/index.html">Coverage</a>).</li>
+      <li><b>Das Gate ignorieren, "weil der alte Code schlecht ist"</b>: Das Gate schaut nur auf neuen Code; gefordert ist, es nicht schlechter zu machen.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/">SonarQube Server · Dokumentation</a><span>Installation, Analyse, Regeln und PR-Integration</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates/">SonarQube · Quality Gates</a><span>Was ein Gate ist, das Standard-Gate und wie du dein eigenes definierst</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/analysis-parameters/">SonarQube · Analysis Parameters</a><span>Alle Properties: Exclusions, Coverage-Pfade, Tokens</span></li>
+      <li><a href="https://docs.sonarsource.com/sonarqube-server/latest/user-guide/code-metrics/metrics-definition/">SonarQube · Metrics Definition</a><span>Wie Coverage, Duplikate und Schuld berechnet werden</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

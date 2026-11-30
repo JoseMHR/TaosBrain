@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testcontainers · TaosBrain</title>
+  <link rel="stylesheet" href="../../_comun/tema.css">
+  <script src="../../catalogo.js"></script>
+  <script src="../../_comun/tema.js"></script>
+</head>
+<body data-tema="testcontainers">
+<main class="contenido">
+
+  <header class="hero">
+    <h1>Test<span class="degradado">containers</span></h1>
+    <p class="lead">Integrationstests gegen eine echte Datenbank, die mit dem Test geboren wird und mit ihm stirbt.</p>
+  </header>
+
+  <section id="que-es" class="ficha-bloque">
+    <h2><span class="num">1</span>Was ist das</h2>
+    <div class="que-es">
+      <p><b>Testcontainers</b> ist eine Bibliothek, die aus dem Test heraus <b>wegwerfbare Docker-Container</b> startet (PostgreSQL, Redis, Kafka…), wartet, bis sie bereit sind, dir ihre URL und einen zufälligen Port gibt und sie <b>am Ende zerstört</b>.</p>
+      <p>Du testest gegen <b>dieselbe Engine wie in Produktion</b> (kein H2), ohne geteilte Umgebungen und ohne Datenreste. Du brauchst nur Docker (oder eine kompatible Runtime) auf dem Rechner und im CI.</p>
+    </div>
+  </section>
+
+  <section id="visual" class="ficha-bloque">
+    <h2><span class="num">2</span>Visuell</h2>
+    <div class="visual">
+      <div class="flujo">
+        <div class="paso"><b>1 · Startet</b>JUnit sieht <code>@Testcontainers</code> und startet <code>postgres:17-alpine</code> in Docker</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>2 · Wartet</b>bis die DB Verbindungen annimmt (zufälliger Port, z. B. 54871)</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>3 · Verbindet</b><code>@ServiceConnection</code> füllt den <code>DataSource</code> von Spring</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>4 · Testet</b>Flyway migriert, der Test fügt ein und fragt in einem echten PostgreSQL ab</div>
+        <div class="flecha">&rarr;</div>
+        <div class="paso"><b>5 · Zerstört</b>am Ende wird der Container gestoppt und gelöscht (Ryuk räumt auf, selbst wenn der Prozess stirbt)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="practica" class="ficha-bloque">
+    <h2>In der Praxis</h2>
+    <pre data-archivo="pom.xml"><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+  &lt;artifactId&gt;spring-boot-testcontainers&lt;/artifactId&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+  &lt;artifactId&gt;testcontainers-postgresql&lt;/artifactId&gt;   &lt;!-- in 1.x: postgresql --&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;org.testcontainers&lt;/groupId&gt;
+  &lt;artifactId&gt;testcontainers-junit-jupiter&lt;/artifactId&gt;
+  &lt;scope&gt;test&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+    <pre data-archivo="PedidoRepositoryIT.java"><code>package com.ejemplo.tienda.pedido;
+
+@SpringBootTest
+@Testcontainers
+class PedidoRepositoryIT {
+
+  @Container
+  @ServiceConnection   // Spring Boot liest URL, Benutzer und Passwort aus dem Container
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
+
+  @Autowired private PedidoRepository pedidoRepository;
+
+  @Test
+  void guardaYRecuperaPedido() {
+    pedidoRepository.save(new PedidoEntity("P-1", "cliente-7", new BigDecimal("59.90")));
+
+    assertThat(pedidoRepository.findById("P-1"))
+        .get()
+        .extracting(PedidoEntity::getClienteId)
+        .isEqualTo("cliente-7");
+  }
+}</code></pre>
+    <div class="nota">Ohne <code>@ServiceConnection</code> (oder in älteren Boot-Versionen) ging das manuell mit <code>@DynamicPropertySource</code>: <code>registry.add("spring.datasource.url", postgres::getJdbcUrl)</code>, und dasselbe für Benutzer und Passwort.</div>
+    <div class="nota consejo">Das <b><code>static</code></b>-Feld teilt einen Container für alle Tests der Klasse. Um ihn zwischen Klassen zu teilen, lege ihn in einer <code>@TestConfiguration</code> als <code>@Bean @ServiceConnection</code> ab und importiere sie; Spring nutzt Kontext und Container wieder.</div>
+  </section>
+
+  <section id="errores" class="ficha-bloque">
+    <h2>Typische Fehler</h2>
+    <ul>
+      <li><b>Das Tag <code>latest</code> benutzen</b>: Der Test ändert sich eines Tages von selbst. Pinne die Image-Version genau wie in Produktion.</li>
+      <li><b>Feld nicht <code>static</code></b>: Für jeden Test startet ein neuer Container und alles wird quälend langsam.</li>
+      <li><b>Fester Port 5432 in der Konfiguration</b>: Der Port ist zufällig; lass <code>@ServiceConnection</code> oder <code>getJdbcUrl()</code> ihn auflösen.</li>
+      <li><b>Daten, die zwischen Tests überbleiben</b>: Der Container lebt die ganze Klasse lang; leere Tabellen oder nutze <code>@Transactional</code> im Test.</li>
+      <li><b>CI ohne Docker</b>: Der Job schlägt mit „Could not find a valid Docker environment" fehl. Der Runner braucht verfügbares Docker.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="ficha-bloque">
+    <h2><span class="num">3</span>Referenzen</h2>
+    <ul class="referencias">
+      <li><a href="https://java.testcontainers.org/">Testcontainers for Java</a><span>Offizielle Doku: JUnit-5-Integration, Lebenszyklus und Module</span></li>
+      <li><a href="https://java.testcontainers.org/modules/databases/postgres/">PostgreSQL-Modul</a><span>Dependency, kompatible Images und Container-Optionen</span></li>
+      <li><a href="https://docs.spring.io/spring-boot/reference/testing/testcontainers.html">Spring Boot · Testcontainers</a><span>@ServiceConnection, @DynamicPropertySource und Container als Beans</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>
